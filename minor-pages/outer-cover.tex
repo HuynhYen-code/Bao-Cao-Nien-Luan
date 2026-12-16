@@ -1,0 +1,39 @@
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture, overlay]
+        % Viền ngoài màu đen với các khoảng cách chuẩn
+        \draw[line width=4pt, color=black, rounded corners=0pt]
+            ($(current page.north west) + (3cm,-3cm)$)
+            rectangle
+            ($(current page.south east) + (-2cm,3cm)$);
+    \end{tikzpicture}
+
+    \begin{center}
+        \fontsize{14}{16}\selectfont{
+        \vspace{-0.3cm}
+        \text{\universityName}\\
+        \textbf{\schoolName}}\\[1.2cm]
+
+        \includegraphics[width=3cm]{images/logo.png}\\[1.4cm]
+
+        \fontsize{15}{18}\selectfont{
+        \textbf{\reportType}\\[0.2cm]
+        \textbf{\majorName}\\}
+        \vspace{1.3cm}
+
+        \fontsize{15}{20}\selectfont{
+        \textbf{Đề tài}\\[0.3cm]
+        \textbf{\titleVi}\\[0.2cm]
+        \textbf{\titleEn}}
+        \vspace{1.6cm}
+
+        \fontsize{14}{18}\selectfont{
+        \textbf{Sinh viên thực hiện:}\\
+        \textbf{\studentOneName{} -- MSSV: \studentOneId}\\
+        \textbf{\studentTwoName{} -- MSSV: \studentTwoId}\\
+        \textbf{Khóa: \studentCourse}\\
+        \textbf{Giảng viên hướng dẫn: \advisorName}}
+        \vspace{2.0cm}
+
+        \fontsize{15}{20}\selectfont{\textbf{\reportLocationDate}}
+    \end{center}
+\end{titlepage}

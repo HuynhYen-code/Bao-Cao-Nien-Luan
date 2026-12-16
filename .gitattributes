@@ -1,0 +1,17 @@
+* text=auto
+
+# Text & LaTeX sources: normalize to LF to avoid noisy cross-OS diffs
+*.tex text eol=lf
+*.bib text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+.latexmkrc text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.editorconfig text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary

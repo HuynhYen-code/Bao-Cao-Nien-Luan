@@ -1,0 +1,34 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.ps
+*.pyg
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+_minted-*/
+build/
+
+# Compiled report PDF at repo root (keep PDF diagrams inside images/)
+/main.pdf
+
+# OS / Editor temp files
+.DS_Store
+Thumbs.db
+*.swp
+*~

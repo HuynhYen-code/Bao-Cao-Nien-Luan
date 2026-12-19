@@ -1,0 +1,30 @@
+% [Phân công chính: Phi Yên]
+\subsection{5. Cài đặt hệ thống, tối ưu hóa huấn luyện và đo lường Pareto}
+
+\subsubsection{5.1. Pipeline EK100 tiết kiệm RAM (\texttt{khmt}) và đối chứng \texttt{ek100\_dev\_80v} (Colab Pro)}
+\indent\indent Để huấn luyện toàn bộ $67\,217$ đoạn EK100 trên máy chủ giới hạn RAM ($\approx 16$\,GB, $1\times$ RTX 4090), hệ thống (\texttt{custom\_pipeline/ek100\_probe\_train/}) chuyển mã $633$ video một lần sang \texttt{320p $\le 30$\,fps CFR} bằng \texttt{h264\_nvenc} (tăng tốc $\sim 20\times$), giải mã streaming từng chunk qua Decord kèm \texttt{POSIX\_FADV\_DONTNEED} và \texttt{malloc\_trim(0)}, sau đó chấm audit cuối khóa trực tiếp trên $1080$p gốc. Riêng tập phân tầng \texttt{ek100\_dev\_80v} ($13{,}42$\,GB ở $320$p) áp dụng chiến lược trích đặc trưng backbone một lượt ra bộ nhớ đệm SSD/memmap trên Colab Pro (L4/A100) giúp tiết kiệm compute unit khi chạy toàn bộ bảng đối chứng \texttt{Linear/MeanPool}, \texttt{B0}, \texttt{V4}, \texttt{V5A}, \texttt{V5B} và \texttt{V5+}.
+
+\subsubsection{5.2. Asymmetric Memmap Store và \texttt{JointMultiProbeTrainer} trên Phòng Máy}
+\indent\indent Trên bộ dữ liệu Phòng Máy ($448$p\_$8$fps), pipeline chép MP4 sang NVMe SSD cục bộ, giải mã một lượt qua PyAV \texttt{Strict-PTS} và lưu kho đặc trưng bất đối xứng (\emph{Asymmetric Compact Multi-Layer Memmap Store}): giữ nguyên $100\%$ độ phân giải không-thời gian ($24\times 24 = 576$ ô) cho tầng cuối \texttt{enc\_last} và \texttt{pred} $1\,664$-D, đồng thời nén $2\times$ thời gian $\times$ $2\times$ không gian cho $3$ tầng trung gian. Kết hợp \texttt{bfloat16}, \texttt{TF32}, FlashAttention-2/SDPA và vòng lặp đọc dữ liệu dùng chung \texttt{JointMultiProbeTrainer}, hệ thống giảm $\sim 8\times$ chi phí I/O SSD/PCIe khi huấn luyện song song nhiều biến thể probe cho cả nhánh AC lẫn AA.
+
+\subsubsection{5.3. Phương pháp đo lường cô lập Hiệu năng $\times$ Chi phí tính toán}
+\indent\indent Mọi số liệu phần cứng trong báo cáo được đo độc lập cho từng kiến trúc bằng \texttt{benchmark\_isolated\_probe\_runtime()} sử dụng \texttt{torch.cuda.Event}, \texttt{FlopCounterMode} và \texttt{reset\_peak\_memory\_stats()} nhằm phản ánh chính xác biên Pareto (\texttt{Params}, \texttt{GFLOPs/clip}, \texttt{Train s/epoch}, \texttt{Latency ms/clip @ bs=1}, \texttt{Peak VRAM}). Bảng~\ref{tab:env-specs} tóm tắt hạ tầng thực nghiệm.
+
+\begin{table}[H]
+    \centering
+    \caption{Cấu hình môi trường phần cứng và phần mềm cho các cụm thực nghiệm.}
+    \label{tab:env-specs}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{7pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lll}
+        \hline
+        \textbf{Thành phần}\rule{0pt}{14pt} & \textbf{Cụm Full EK100 (\texttt{khmt})} & \textbf{Cụm Phòng Máy AC/AA, \texttt{dev80} \& XAI} \\
+        \hline
+        GPU & $1\times$ NVIDIA RTX 4090 (24\,GB) & Google Colab Pro: L4 (24\,GB) / A100 (40--80\,GB) \\
+        Nền tảng phần mềm & Python 3.12, PyTorch (CUDA), Decord & Python 3.12, PyTorch \texttt{bfloat16}/TF32, PyAV \\
+        Backbone chính & V-JEPA~2 ViT-L/16 (@256px) & V-JEPA~2.1 ViT-L/16 \& ViT-B/16 (@384px) \\
+        Công cụ bổ trợ & FFmpeg (\texttt{h264\_nvenc}), PyArrow & BORIS, OpenCV, Scikit-learn (PCA, Silhouette) \\
+        \hline
+    \end{tabular}}
+\end{table}

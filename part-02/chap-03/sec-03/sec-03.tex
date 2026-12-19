@@ -1,0 +1,63 @@
+% [Phân công chính: Phi Yên]
+\subsection{3. Kết quả Dự đoán sớm hành động (AA) trên bộ dữ liệu Phòng Máy}
+
+\subsubsection{3.1. Kết quả tiền đề AA (V3 trên V-JEPA~2 @256px) so với Prior Markov}
+\indent\indent Thử nghiệm sớm V3 ($6$ video, $8$ nhãn, $n=459$ clip AA) cho thấy các probe lớn trên V-JEPA~2 @256px hầu như chỉ tiệm cận mô hình chuyển tiếp phi thị giác \texttt{Markov\_Prior} (Top-1 $0{,}673$, Macro-F1 $0{,}306$): \texttt{M0 Baseline} ($49{,}3$\,M) đạt Macro-F1 $0{,}406$ / Top-1 $0{,}647$, \texttt{M1 +L1} ($50{,}4$\,M) đạt $0{,}411$ / $0{,}675$, còn \texttt{M2 Full} ($50{,}4$\,M) tụt xuống $0{,}287$ do quá tham số. F1 các lớp đuôi hầu như bằng $0$.
+
+\subsubsection{3.2. Đối chứng toàn diện chuỗi \texttt{B0 $\rightarrow$ V5} và biên Pareto Hiệu năng $\times$ Chi phí}
+\indent\indent Bảng~\ref{tab:phongmay-v5-pareto} trình bày kết quả hoàn chỉnh trên mốc $18$ video (\texttt{448p\_8fps}, V-JEPA~2.1 @384px, NVIDIA L4, $3\,030$ clip train / $924$ clip val thuộc \texttt{N02, N07}, $0\%$ rò rỉ) kèm các dòng cập nhật cho tập chốt $20+$ giờ và \texttt{V5+}.
+
+\begin{table}[H]
+    \centering
+    \caption{Đối chứng Hiệu năng $\times$ Chi phí tính toán của chuỗi V5-AA trên Phòng Máy (NVIDIA L4; Primary $n=616$, Benchmark 1\,s $n=308$).}
+    \label{tab:phongmay-v5-pareto}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lcccccc|cccccc}
+        \hline
+        \textbf{Mô hình AA}\rule{0pt}{14pt} & \textbf{Params} & \textbf{Tokens} & \textbf{GFLOPs} & \textbf{s/ep} & \textbf{ms/clip} & \textbf{VRAM} & \textbf{Macro-F1} & \textbf{Tail-6} & \textbf{Core-3} & \textbf{BalAcc} & \textbf{Cross-F1} & \textbf{F1@1s} \\
+        \hline
+        \texttt{Markov\_Prior} & 0,00 & -- & -- & -- & -- & -- & 0,277 & 0,167 & 0,497 & 0,290 & 0,305 & 0,277 \\
+        \texttt{B0\_Meta} (Focal) & 49,35 & 9\,792 & 1958,6 & 483,5 & 46,5 & 11\,321 & 0,477 & 0,431 & 0,569 & 0,518 & 0,537 & 0,365 \\
+        \texttt{B1\_Meta} (+LA) & 49,35 & 9\,792 & 1958,6 & 484,6 & 46,8 & 11\,321 & 0,486 & 0,444 & 0,569 & 0,547 & 0,507 & 0,297 \\
+        \texttt{V4\_Core} & 7,29 & 3\,190 & 12,9 & 28,8 & 6,7 & 1\,653 & 0,484 & 0,453 & 0,544 & 0,503 & 0,506 & 0,360 \\
+        \texttt{V5A} (4L+B-AGA) & 9,46 & 3\,190 & 17,9 & 44,6 & 9,4 & 2\,340 & 0,513 & 0,460 & \textbf{0,619} & 0,566 & \textbf{0,584} & 0,330 \\
+        \texttt{V5B} (MF+CILA) & 9,46 & 3\,190 & 17,9 & 45,1 & 9,8 & 2\,340 & \textbf{0,531} & \textbf{0,518} & 0,559 & 0,574 & 0,559 & 0,352 \\
+        \texttt{V5C} (Dual-AGA) & 11,10 & 3\,190 & 19,6 & 48,2 & 11,2 & 2\,363 & 0,483 & 0,439 & 0,572 & 0,508 & 0,502 & 0,309 \\
+        \texttt{V5Full} (3-Seed) & 33,30 & 3\,190 & 19,6 & 149,3 & 33,5 & 2\,363 & \textbf{0,536} & \textbf{0,524} & 0,560 & \textbf{0,614} & 0,560 & \textbf{0,412} \\
+        \hline
+        \texttt{Linear/MeanPool} (20+h) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \texttt{V5B / V5+} (20+h Chốt) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\indent\indent Biến thể đơn hạt giống \textbf{\texttt{V5B\_MultiFuture\_CILA}} ($9{,}46$\,M tham số) đạt biên Pareto nổi bật: vượt \texttt{B0\_Meta} tới $+5{,}44$\,pp Macro-F1 ($0{,}531$ so với $0{,}477$) và $+8{,}65$\,pp Tail-6 F1 ($0{,}518$ so với $0{,}431$), giảm \textbf{109$\times$ GFLOPs} ($17{,}9$ so với $1\,958{,}6$), tăng tốc huấn luyện \textbf{10,7$\times$} và giảm \textbf{4,8$\times$ VRAM}. Khi gộp $3$ hạt giống, \texttt{V5Full} đạt đỉnh Macro-F1 $0{,}536$, Top-1 $0{,}791$ và F1@1.0s $0{,}412$.
+
+\subsubsection{3.3. Phân tích theo tầm dự đoán, chủ thể (\texttt{N02} vs. \texttt{N07}) và \texttt{LOSO-CV}}
+\begin{table}[H]
+    \centering
+    \caption{Macro-F1 / Tail-6 F1 theo tầm dự đoán $\tau_a$ và phân rã theo chủ thể Val (\texttt{N02} so với \texttt{N07}).}
+    \label{tab:phongmay-horizon-subj}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lccccc}
+        \hline
+        \textbf{Mô hình AA}\rule{0pt}{14pt} & \textbf{$\tau_a=0{,}25$\,s (F1 / T6)} & \textbf{$\tau_a=0{,}50$\,s (F1 / T6)} & \textbf{$\tau_a=1{,}00$\,s (F1 / T6)} & \textbf{N02 F1 (506)} & \textbf{N07 F1 (110)} \\
+        \hline
+        \texttt{B0\_Meta} & 0,522 / 0,480 & 0,417 / 0,361 & 0,365 / 0,306 & 0,510 & 0,301 \\
+        \texttt{B1\_Meta+LA} & 0,525 / 0,492 & 0,442 / 0,389 & 0,297 / 0,204 & 0,523 & 0,325 \\
+        \texttt{V4\_Core} & 0,505 / 0,468 & 0,454 / 0,427 & 0,360 / 0,304 & 0,457 & 0,383 \\
+        \texttt{V5A} & 0,545 / 0,484 & 0,473 / 0,426 & 0,330 / 0,264 & 0,535 & 0,330 \\
+        \texttt{V5B} & \textbf{0,558} / \textbf{0,547} & 0,505 / 0,489 & 0,352 / 0,288 & 0,563 & 0,321 \\
+        \texttt{V5C} & 0,465 / 0,398 & 0,494 / 0,469 & 0,309 / 0,221 & 0,508 & \textbf{0,384} \\
+        \texttt{V5Full} (3-Seed) & 0,542 / 0,529 & \textbf{0,530} / \textbf{0,519} & \textbf{0,412} / \textbf{0,381} & \textbf{0,582} & 0,360 \\
+        \hline
+        \texttt{LOSO-CV} / \texttt{V5+} (20+h) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\indent\indent Khoảng tin cậy Bootstrap 95\% ở mốc $18$ video cho \texttt{V5Full} là $\text{Macro-F1} = 0{,}536\ [0{,}396;\ 0{,}607]$ và $\text{Tail-6 F1} = 0{,}524\ [0{,}313;\ 0{,}633]$. Việc chốt dữ liệu $20+$ giờ kèm chạy đa hạt giống / \texttt{LOSO-CV} (paired bootstrap $p$-value) sẽ thu hẹp khoảng tin cậy này và kiểm chứng mức khắc phục \texttt{use\_phone} (hiện F1 $0{,}00$--$0{,}21$) cũng như domain shift trên \texttt{N07}.

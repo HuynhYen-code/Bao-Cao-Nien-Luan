@@ -1,0 +1,57 @@
+% [Phân công chính: Phi Yên]
+\subsection{3. Thiết kế và cải tiến nhánh Dự đoán sớm hành động (AA -- Họ Probe V4--V5)}
+
+\indent\indent Nhánh AA kế thừa bài học đa tầng từ AC nhưng phải giải quyết thêm hai thách thức đặc thù: \emph{chỉ được quan sát trước khi hành động bắt đầu} ($\tau_a > 0$) và \emph{vận hành hiệu quả xuyên miền} trên cả Phòng Máy ($20+$ giờ) lẫn \texttt{ek100\_dev\_80v} ($3\,568$ lớp tổ hợp). Toàn bộ kiến trúc được cài đặt không xâm lấn tại \texttt{custom\_pipeline/ek100\_probe\_train/probes\_v5.py}.
+
+% Mẫu chèn sơ đồ kiến trúc V4 -> V5B -> V5C:
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.95\linewidth]{images/part-02/chap-02/v5_architecture.png}
+%     \vspace{0.3cm}
+%     \caption{Sơ đồ kiến trúc tổng thể họ Probe gọn nhẹ V4--V5 cho bài toán Dự đoán sớm hành động (AA).}
+%     \label{fig:v5-arch}
+% \end{figure}
+
+\subsubsection{3.1. Bộ chuyển tiếp đa luồng không xâm lấn (\texttt{MultiStreamBackboneAdapter})}
+\indent\indent Do \texttt{AnticipativeWrapper} mặc định cắt cụt đầu ra predictor của V-JEPA~2.1 từ $1\,664$ chiều về $1\,024$ chiều và bỏ qua các tầng trung gian, \texttt{MultiStreamBackboneAdapter} gắn forward hook không xâm lấn để trích xuất đồng thời bốn tầng độ sâu encoder ($[5, 11, 17, 23]$ trên ViT-L hoặc $[2, 5, 8, 11]$ trên ViT-B) cùng toàn bộ tensor dự đoán tương lai $1\,664$-D.
+
+\subsubsection{3.2. Nén bảo toàn chuyển động (HaloTok), MATA và cổng TRS (\texttt{V4\_Core})}
+\indent\indent Nhằm giảm mạnh số lượng token từ $9\,792$ token gốc (@384px) mà không làm nhòe tín hiệu tay/vật thể nhỏ trước lúc khởi phát hành động, biến thể \textbf{\texttt{V4\_Core}} ($\approx 7{,}29$\,M tham số, nút cổ chai $384$-D) gồm ba mô-đun:
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{\texttt{HaloSpatioTemporalCompressor} (HaloTok):} Gộp token nền tĩnh theo tương đồng cosine dọc trục thời gian, kết hợp điểm nổi bật học được cùng năng lượng chuyển động và cơ chế \emph{3$\times$3 Halo Promotion} bảo toàn độ phân giải quanh vùng tiền cảnh động (còn $3\,190$ token hiệu dụng).
+    \item \textbf{\texttt{MATATemporalAdapter}:} Bộ thích nghi thời gian căn chỉnh chuyển động gồm mã hóa pha thời gian tương đối, tích chập sâu \texttt{depthwise Conv1d} và kết nối thặng dư khởi tạo bằng không.
+    \item \textbf{\texttt{TRSBiasedCrossAttentionBlock}:} Cross-Attention tích hợp cổng tin cậy theo thời gian (TRS) ưu tiên các khung hình gần mốc dự đoán $t_s - \tau_a$ với độ ổn định softmax \texttt{fp32}.
+\end{itemize}
+
+\subsubsection{3.3. Hợp nhất đa tầng có cổng và Backward-AGA (\texttt{V5A})}
+\indent\indent Biến thể \textbf{\texttt{V5A}} ($\approx 9{,}46$\,M tham số) bổ sung \texttt{GatedResidualMultiLayerFusion} (hợp nhất có điều kiện bốn tầng encoder V-JEPA~2.1) và cơ chế \textbf{Backward Anticipation-Guided Attention (Backward-AGA)}, dùng biểu diễn dự đoán tương lai $1\,664$-D làm truy vấn soi ngược về các vùng đối tượng liên quan trong quá khứ kèm độ dịch chuyển tiềm ẩn (\emph{latent displacement}).
+
+\subsubsection{3.4. Truy vấn đa tương lai ($K=4$) và hàm mất mát CILA (\texttt{V5B})}
+\indent\indent Do hành vi tương lai sau $\tau_a$ giây mang tính bất định đa phương thức, \textbf{\texttt{V5B}} ($\approx 9{,}46$\,M tham số) mở rộng bộ giải mã với $K=4$ truy vấn tương lai trực giao (tổng hợp \texttt{LogSumExp} kèm ràng buộc trực giao) và hàm mất mát \textbf{CILA} điều chỉnh logit theo mức nhầm lẫn từng mẫu. Đây là kiến trúc lõi thống nhất 1-1 giữa Phòng Máy ($20+$ giờ) và \texttt{ek100\_dev\_80v}.
+
+\subsubsection{3.5. Mở rộng \texttt{V5C} (Dual-AGA) và nhánh cải tiến \texttt{V5+} sau XAI}
+\indent\indent Riêng cho camera tĩnh, \textbf{\texttt{V5C}} ($\approx 11{,}10$\,M) bổ sung nhánh \emph{Dual-AGA} kèm đầu phụ \emph{Stay/Transition}. Hệ thống cũng kiểm chứng thêm baseline siêu nhẹ \texttt{Linear/MeanPool} và hai kỹ thuật hậu xử lý \texttt{BS-cRT}, \texttt{TransPrior}, đồng thời dành nhánh \textbf{\texttt{V5+}} tích hợp các điều chỉnh trực tiếp từ kết quả White-Box XAI (Mục~4). Bảng~\ref{tab:probe-ladder} tóm tắt toàn bộ chuỗi đối chứng nhánh AA.
+
+\begin{table}[H]
+    \centering
+    \caption{Thang đối chứng kiến trúc nhánh Dự đoán sớm hành động (AA) từ Baseline đến V5 và V5+.}
+    \label{tab:probe-ladder}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{llccc}
+        \hline
+        \textbf{Phiên bản AA}\rule{0pt}{14pt} & \textbf{Thành phần cốt lõi} & \textbf{Đặc trưng đầu vào} & \textbf{Loss / Hậu xử lý} & \textbf{Phạm vi} \\
+        \hline
+        \texttt{Markov\_Prior} & Ma trận chuyển tiếp $P(a_{\text{next}} \mid a_{\text{prev}})$ & Phi thị giác & Laplace Prior & Phòng Máy \\
+        \texttt{Linear/MeanPool} & Gộp trung bình + Linear head & Tầng cuối (enc) & CE / Logit-Adj & Phòng Máy \& \texttt{dev80} \\
+        \texttt{B0\_Meta} & \texttt{AttentivePooler} gốc (49,35M) & Tầng cuối + pred 1024-D & Sigmoid Focal & EK100 \& Phòng Máy \\
+        \texttt{B1\_Meta+LA} & \texttt{AttentivePooler} gốc (49,35M) & Tầng cuối + pred 1024-D & Logit-Adjusted CE & Phòng Máy \\
+        \texttt{V4\_Core} & 384-D + HaloTok + MATA + TRS (7,29M) & Tầng cuối + pred 1664-D & Logit-Adjusted CE & Phòng Máy \& \texttt{dev80} \\
+        \texttt{V5A} & V4 + Gated 4L + Backward-AGA (9,46M) & 4 tầng + pred 1664-D & Logit-Adjusted CE & Phòng Máy \& \texttt{dev80} \\
+        \texttt{V5B} & V5A + Multi-Future $K=4$ (9,46M) & 4 tầng + pred 1664-D & CILA Loss & Phòng Máy \& \texttt{dev80} \\
+        \texttt{V5C} & V5B + Dual-AGA + Stay/Trans (11,10M) & 4 tầng + pred 1664-D & CILA + Aux & Phòng Máy \\
+        \texttt{V5+} & V5A/V5B cải tiến theo chẩn đoán XAI & 4 tầng + pred 1664-D & CILA / Khử chủ thể & Phòng Máy \& \texttt{dev80} \\
+        \hline
+    \end{tabular}}
+\end{table}

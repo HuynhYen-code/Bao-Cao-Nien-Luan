@@ -1,3 +1,10 @@
+% [Phân công chính: Kiệt]
 \subsection{4. Đối tượng và phạm vi nghiên cứu}
 
-\indent\indent [Xác định rõ đối tượng nghiên cứu (dữ liệu, mô hình, hệ thống) và giới hạn phạm vi thực hiện của đề tài.]
+\indent\indent Phạm vi thực hiện của đề tài được xác định rõ theo bốn chiều:\vspace{-0.1cm}
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Bộ dữ liệu:} (1) Bộ dữ liệu \textbf{Phòng Máy} góc nhìn thứ ba cố định (mốc sơ bộ $18$ video / $14{,}2$ giờ / $8$ chủ thể / $9$ nhãn / $1\,364$ sự kiện, chốt hoàn thiện \textbf{20+ giờ video} với các lớp đuôi dài cân bằng hơn) phục vụ đồng thời cả hai bài toán \textbf{AC} và \textbf{AA}; (2) Bộ dữ liệu chuẩn \textbf{EPIC-KITCHENS-100} dùng toàn tập $633$ video cho kiểm toán giao thức và baseline AA sạch, kết hợp tập phân tầng \texttt{ek100\_dev\_80v} ($80$ video / $24{,}4$ giờ, phủ $97/97$ động từ, $0$ trùng val chính thức) cho đối chứng xuyên miền V4--V5/V5+.
+    \item \textbf{Mô hình nền tảng (Backbone đóng băng):} V-JEPA~2 (ViT-L/16 @256px) và V-JEPA~2.1 (ViT-B/16 và ViT-L/16 @384px), giữ nguyên trọng số đóng băng để đánh giá công bằng năng lực biểu diễn và thiết kế probe.
+    \item \textbf{Hai bài toán mục tiêu:} \textbf{AC} trên Phòng Máy gồm cả chế độ phân loại đoạn hành động (tương tự chuẩn Diving48) và chế độ nhận dạng liên tục nhân quả có lớp nền \texttt{IDLE}; \textbf{AA} trên EK100 ($\tau_a = 1{,}00$\,s) và Phòng Máy ($\tau_a \in \{0{,}25;\ 0{,}50;\ 1{,}00\}$\,s) dưới điều kiện cứng $0\%$ rò rỉ tương lai.
+    \item \textbf{Hạ tầng tính toán:} Máy chủ GPU cục bộ \texttt{khmt} ($1\times$ RTX 4090, $24$\,GB VRAM) cho kiểm toán và huấn luyện EK100; Google Colab Pro (L4 $24$\,GB / A100 $40$--$80$\,GB) cho các chuỗi thực nghiệm AC, AA, \texttt{ek100\_dev\_80v} và White-Box XAI.
+\end{itemize}

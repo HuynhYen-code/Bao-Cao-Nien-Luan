@@ -1,0 +1,26 @@
+% [Phân công chính: Phi Yên]
+\subsection{3. Kiểm toán giao thức đánh giá AA trên EK100 và thiết kế tập phân tầng \texttt{dev80}}
+
+\subsubsection{3.1. Phân tích nguyên nhân rò rỉ tương lai theo FPS và lỗi sharding 64-GPU}
+\indent\indent Quá trình tái lập mốc công bố $32{,}7\%$ Class-Mean Recall@5 của V-JEPA~2 ViT-L/16 (@256px) trên tập kiểm định EK100 phát hiện hai lỗi hệ thống trong giao thức đánh giá mặc định (\texttt{orig\_meta}):
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Rò rỉ tương lai do giả định FPS cố định:} Mã nguồn lấy mẫu tính chỉ số khung hình kết thúc dựa trên giả định danh định $30$\,fps thay vì đọc bảng dấu thời gian PTS thực tế. Vì $9\,142 / 9\,236$ clip hợp lệ ($99{,}0\%$) của tập kiểm định EK100 có tốc độ thực là $59{,}94$\,fps, cửa sổ quan sát bị trượt vào tương lai, khiến $90{,}09\%$ clip chồng lấn lên chính hành động mục tiêu và $100\%$ vi phạm biên $\tau_a = 1{,}0$\,s.
+    \item \textbf{Sai lệch sharding phân tán 64-GPU:} Thiết lập chia lô mặc định (\texttt{bs=2}, \texttt{ipe=72}) làm rơi ngẫu nhiên $\approx 3\,058$--$3\,070$ mã sự kiện ($\approx 33\%$) và lặp lại $\approx 2\,927$ mã khác ($\approx 32\%$) trong mỗi vòng đánh giá.
+\end{itemize}
+
+\subsubsection{3.2. Thiết kế giao thức nhân quả Strict-PTS Exact-1x và kiểm định độ phân giải}
+\indent\indent Để cô lập từng nguồn sai lệch mà không chỉnh sửa mã nguồn gốc \texttt{vjepa2-main}, đề tài triển khai bộ kiểm toán độc lập (\texttt{ek100\_probe\_train/sampling.py} và \texttt{audit.py}) với ba chế độ đối chứng trên cùng checkpoint:
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{\texttt{orig\_meta}:} Tái lập logic lấy mẫu gốc của Meta làm mốc so sánh.
+    \item \textbf{\texttt{frame\_fixed\_clean}:} Sửa theo số khung hình cố định dựa trên FPS danh định (giảm chồng lấn ở $59{,}94$\,fps xuống $7{,}48\%$, nhưng vẫn còn $72{,}37\%$ vi phạm biên $1{,}0$\,s).
+    \item \textbf{\texttt{strict\_pts\_clean} (Exact-1x):} Đọc chính xác mảng PTS từng khung hình (cache \texttt{.npz}), cưỡng bức ràng buộc $t_{\max} < t_s - 1{,}0$\,s và chia tải cân bằng LPT ($0$ rơi, $0$ lặp), đưa tỷ lệ chồng lấn về $0{,}09\%$ và vi phạm $1{,}0$\,s về $0{,}27\%$.
+\end{itemize}
+\indent\indent Song song đó, nghiên cứu đối sánh cặp ID hợp lệ chung giữa $292$p và $1080$p ($n = 9\,248$ ở \texttt{orig\_meta}; $n = 9\,281$ ở \texttt{strict\_pts\_clean}), kết hợp phân tích nhóm Head/Tail/Singleton và Bootstrap 95\% CI ($2\,000$ lần lấy mẫu lại) nhằm lượng hóa chính xác vai trò của độ phân giải.
+
+\subsubsection{3.3. Thiết kế tập phát triển phân tầng \texttt{ek100\_dev\_80v} cho đối chứng xuyên miền}
+\indent\indent Do một lần huấn luyện đầy đủ trên toàn bộ $633$ video EK100 tiêu tốn $107{,}46$ giờ trên $1\times$ RTX 4090, đề tài trích xuất tập phát triển phân tầng \texttt{ek100\_dev\_80v} hoàn toàn từ tập huấn luyện gốc (\texttt{EPIC\_100\_train.csv}) để kiểm chứng nhanh chuỗi kiến trúc V4--V5/V5+ trên Google Colab Pro:
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Quy mô và dung lượng:} $80$ video ($64$ train / $16$ val, $17\,515$ clip train / $4\,247$ clip val đã lọc theo lớp có mặt ở train), tổng thời lượng $24{,}4$ giờ, chỉ chiếm $\approx 13{,}42$\,GB ở độ phân giải $320$p.
+    \item \textbf{Không rò rỉ tập kiểm định chính thức:} Số video trùng lặp với tập validation chính thức của EK100 bằng $0$.
+    \item \textbf{Độ phủ từ vựng hành động cao:} Bao phủ $97/97$ động từ ($100\%$), $287/289$ danh từ ($99{,}3\%$) và $2\,291/3\,568$ hành động ở phần \texttt{dev\_train} (trong đó $100\%$ động từ, $99{,}62\%$ danh từ và $88{,}7\%$ hành động trên \texttt{dev\_val} đều đã xuất hiện khi train).
+\end{itemize}

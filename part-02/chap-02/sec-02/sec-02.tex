@@ -1,25 +1,52 @@
-\subsection{2. Cài đặt giải pháp}
+% [Phân công chính: Kiệt]
+\subsection{2. Thiết kế và cải tiến nhánh Nhận dạng hành động (AC)}
 
-\indent\indent [Mô tả môi trường cài đặt, các thư viện sử dụng, cấu trúc dữ liệu và các tham số chính. Ví dụ tham chiếu bảng biểu tại \textbf{Bảng~\ref{tab:sample-table}}.]
+\indent\indent Nhánh Nhận dạng hành động (AC) giữ vai trò thiết lập \textbf{cận trên năng lực phân biệt biểu diễn} của backbone V-JEPA~2/2.1 trên môi trường camera tĩnh phi thiên kiến bối cảnh (tương đồng Diving48~\cite{li2018resound}), đồng thời giải quyết trực tiếp bài toán nhận dạng trực tuyến liên tục trong phòng máy.
+
+\subsubsection{2.1. Hai chế độ đánh giá AC: Phân loại đoạn (kiểu Diving48) và Nhận dạng trực tuyến nhân quả}
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Chế độ 1 -- Phân loại đoạn hành động (\emph{Clip-based AC}, chuẩn Diving48):} Lấy mẫu đoạn video bên trong $[t_s, t_e]$ của từng sự kiện (có thể đối sánh cấu hình đa đoạn/đa góc nhìn tương tự \texttt{diving48.yaml} của V-JEPA~2.1), đánh giá bằng Top-1 Accuracy, Macro-F1 và Tail-6 F1. Chế độ này phản ánh trực tiếp độ nhạy động học tinh vi khi không bị nhiễu bởi chuyển tiếp \texttt{IDLE}.
+    \item \textbf{Chế độ 2 -- Nhận dạng trực tuyến nhân quả (\emph{Causal Online AC}):} Đánh giá trên cửa sổ trượt nhân quả liên tục $[t - T_{\text{ac}}, t]$ dọc theo toàn bộ video dài (bao gồm trạng thái nền \texttt{IDLE}), đo bằng Raw mAP, Causal mAP (sau làm mượt nhân quả), Core-3 mAP, Macro-F1 và tỉ lệ rò rỉ nhầm lẫn \texttt{IDLE $\rightarrow$ use\_phone}.
+\end{itemize}
+
+\subsubsection{2.2. Khai thác đặc trưng đa tầng V-JEPA~2.1 và hợp nhất theo token}
+\indent\indent Khác với các baseline chỉ lấy tầng sâu cuối cùng, đặc trưng của V-JEPA~2.1 được giám sát ở bốn tầng độ sâu ($[5, 11, 17, 23]$ trên ViT-L/16). Ở vòng thử nghiệm AC tiền đề, nhóm triển khai ba biến thể tăng tiến trên nền \texttt{AttentivePooler} ($49{,}35$\,M tham số):
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{\texttt{M0\_Last1}:} Chỉ sử dụng tầng cuối cùng (Layer~23) với đầy đủ $576$ token không gian ở $384$px làm mốc cơ sở.
+    \item \textbf{\texttt{M1\_SinkQuad}:} Vẫn dùng tầng cuối Layer~23 nhưng nén $62{,}5\%$ số token nền tĩnh bằng cơ chế gộp vùng nền để giảm chi phí chú ý và hạn chế nhiễu \texttt{IDLE}.
+    \item \textbf{\texttt{M2\_CLFusion}:} Tích hợp mô-đun \textbf{\texttt{CrossLayerTokenWiseFusion}} học trọng số trộn mềm giữa $4$ tầng ($[5, 11, 17, 23]$) riêng cho từng token không-thời gian kết hợp nén nền \texttt{SinkQuad}. Cơ chế này cho phép mô hình tự dồn trọng số về tầng nông giàu chi tiết biên tay--vật thể (như Layer~5 cho \texttt{write\_paper}).
+\end{itemize}
+
+\subsubsection{2.3. Các cải tiến AC đề xuất trên bộ dữ liệu Phòng Máy 20+ giờ}
+\indent\indent Dựa trên phát hiện rằng \texttt{SinkQuad} trong \texttt{M2\_CLFusion} làm giảm nhẹ độ nhạy đối với vật thể nhỏ \texttt{use\_phone}, đồng thời khối probe gốc vẫn nặng ($\approx 49{,}4$\,M tham số), nhánh AC triển khai thêm ba hướng cải tiến chính trên tập $20+$ giờ:
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{\texttt{M3\_CLFusion\_Full} (Hợp nhất 4 tầng, không nén):} Giữ nguyên $100\%$ lưới không gian $24\times 24 = 576$ token kèm \texttt{CrossLayerTokenWiseFusion} nhằm bảo toàn tối đa chi tiết các vật thể kích thước nhỏ (\texttt{use\_phone}, bút viết, tài liệu) và kiểm chứng tách biệt lợi ích của hợp nhất đa tầng so với bước nén.
+    \item \textbf{\texttt{Compact\_AC} (Probe AC đa tầng gọn nhẹ + thích nghi thời gian):} Giảm chiều nút cổ chai (từ $1\,024$-D về $384$-D, kèm Temporal Positional Encoding / adapter thời gian nhẹ) để giảm mạnh GFLOPs/VRAM và tránh quá khớp trên các lớp đuôi dài hiếm.
+    \item \textbf{Hàm mất mát cân bằng đuôi dài \& ức chế nhiễu \texttt{IDLE}:} Đối chứng bổ sung Focal/Asymmetric/Logit-Adjusted loss và trọng số chống nhầm lẫn cho lớp nền \texttt{IDLE} nhằm hạ thấp xác suất dương tính giả \texttt{P(use\_phone | IDLE)} trên các chủ thể dùng laptop như \texttt{N07}.
+\end{itemize}
+
+\subsubsection{2.4. Làm mượt nhân quả (Causal Smoothing) và nhánh cải tiến \texttt{AC+} sau XAI}
+\indent\indent Ở chế độ trực tuyến, đầu ra xác suất được hậu xử lý bằng bộ lọc trung bình trượt mũ nhân quả (chỉ phụ thuộc quá khứ, không nhìn tương lai) và hiệu chỉnh ngưỡng quyết định theo lớp. Cuối cùng, dựa trên phân tích White-Box XAI ở Mục~4, nhóm tinh chỉnh biến thể \textbf{\texttt{AC+}} để khử nhiễu theo danh tính chủ thể và cải thiện các lớp thao tác tinh vi nhất. Bảng~\ref{tab:ac-probe-ladder} tổng hợp toàn bộ bậc thang mô hình của nhánh AC.
 
 \begin{table}[H]
     \centering
-    \caption{Bảng thông số mẫu (có thể chỉnh sửa hoặc nhân bản cho các bảng khác)}
-    \label{tab:sample-table}
-    \setlength{\tabcolsep}{8pt}
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{lcc}
+    \caption{Thang đối chứng các mô hình và cải tiến nhánh Nhận dạng hành động (AC) trên Phòng Máy.}
+    \label{tab:ac-probe-ladder}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{llccc}
         \hline
-        \textbf{Thành phần}\rule{0pt}{16pt} & \textbf{Công nghệ / Tham số} & \textbf{Ghi chú} \\
+        \textbf{Phiên bản AC}\rule{0pt}{14pt} & \textbf{Đặc trưng đầu vào} & \textbf{Nén token} & \textbf{Kiến trúc / Hàm mất mát} & \textbf{Mục tiêu kiểm chứng} \\
         \hline
-        Ngôn ngữ lập trình & Python 3.12 & Xử lý dữ liệu và huấn luyện \\
-        \makecell[l]{Công cụ soạn thảo} & \LaTeX{} & Biên dịch qua \texttt{pdflatex} \\
+        \texttt{Linear/MeanPool} & Tầng cuối (enc) & Gộp trung bình & Tuyến tính (Baseline nhẹ) & Mốc dưới tối thiểu \\
+        \texttt{Meta\_MultiLevel} & 4 tầng $[5,11,17,23]$ & Không nén & \texttt{AttentivePooler} kiểu Diving48 & Mốc chuẩn V-JEPA 2.1 \\
+        \texttt{M0\_Last1} & Tầng cuối (Layer 23) & Không nén (576 ô) & \texttt{AttentivePooler} (49,35M) & Baseline 1 tầng \\
+        \texttt{M1\_SinkQuad} & Tầng cuối (Layer 23) & \texttt{SinkQuad} (62,5\%) & \texttt{AttentivePooler} (49,35M) & Tách hiệu quả nén \\
+        \texttt{M2\_CLFusion} & 4 tầng (token-wise) & \texttt{SinkQuad} (62,5\%) & \texttt{CLFusion} + Pooler (49,40M) & Hợp nhất đa tầng \\
+        \texttt{M3\_CLFusion\_Full} & 4 tầng (token-wise) & Không nén (576 ô) & \texttt{CLFusion} + Pooler & Bảo toàn \texttt{use\_phone} \\
+        \texttt{Compact\_AC} & 4 tầng + Temporal PE & Halo/Full & Bottleneck 384-D + LA/Asym & Tối ưu Pareto FLOPs \\
+        \texttt{AC+} & 4 tầng tinh chỉnh & Tối ưu theo XAI & Cải tiến sau XAI \& tách \texttt{IDLE} & Chốt hiệu năng AC \\
         \hline
-    \end{tabular}
+    \end{tabular}}
 \end{table}
-
-% Ví dụ chèn mã nguồn Python có tô màu cú pháp (cần bật -shell-escape và cài pygments):
-% \begin{pythonminted}
-% def hello_report():
-%     print("Xin chào báo cáo niên luận!")
-% \end{pythonminted}

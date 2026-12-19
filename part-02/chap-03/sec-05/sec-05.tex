@@ -1,0 +1,22 @@
+% [Phân công chính: Phi Yên chủ trì | Phối hợp: Kiệt đối chiếu số liệu AC]
+\subsection{5. Đối sánh tổng hợp AC -- AA, nghiên cứu cắt bỏ và thảo luận}
+
+\subsubsection{5.1. Đối sánh AC và AA trên Phòng Máy: Kiểm chứng tương đồng Diving48 \& Khoảng cách dự báo sớm}
+\indent\indent Khi đặt hai kết quả song song trên cùng tập dữ liệu Phòng Máy (camera tĩnh góc nhìn thứ ba), ta thu được bức tranh hoàn chỉnh về khả năng hiểu biết hành động của V-JEPA~2.1:
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Khả năng biểu diễn hiện tại (AC) cao vượt trội so với dự báo sớm (AA):} Ở mức sơ bộ, nhánh AC đã đạt Causal mAP $0{,}855$ (\texttt{Core-3 mAP} $0{,}89$--$0{,}93$), trong khi nhánh AA mới đạt Macro-F1 $0{,}531$--$0{,}536$ (và chỉ $0{,}412$ ở $\tau_a = 1{,}00$\,s). Điều này chứng minh rằng \emph{đặc trưng V-JEPA~2.1 đủ mạnh để phân tách các hành vi phi thiên kiến bối cảnh kiểu Diving48 khi hành động đang diễn ra}, và điểm nghẽn chính của AA nằm ở \textbf{khoảng cách dự báo sớm (\emph{Anticipation Gap})} do tín hiệu khởi phát trước khi chạm vật thể rất mơ hồ.
+    \item \textbf{Tính bổ trợ chiến lược giữa hai nhánh:} Kết quả phân bổ $95{,}4\%$ trọng số vào Layer~5 ở nhánh AC (\texttt{M2\_CLFusion}) cung cấp bằng chứng trực tiếp cho việc giữ lại đặc trưng đa tầng nông--sâu trong \texttt{V5A/V5B} của nhánh AA. \texttt{[TBD: điền bảng đối sánh trực tiếp AC+ so với V5+ trên cùng bộ nhãn và LOSO-CV 20+ giờ]}.
+\end{itemize}
+
+\subsubsection{5.2. Tổng hợp nghiên cứu cắt bỏ (Ablation) và các thử nghiệm âm tính ở cả hai nhánh}
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Đóng góp tích cực đã kiểm chứng:} (i) Hợp nhất đa tầng V-JEPA~2.1 giúp AC tăng mạnh mAP ($0{,}769 \rightarrow 0{,}855$) và giúp AA nâng \texttt{Core-3 F1} ($0{,}544 \rightarrow 0{,}619$); (ii) nén bảo toàn chuyển động \texttt{HaloTok + MATA + TRS} giảm $152\times$ GFLOPs không mất độ chính xác AA; (iii) \texttt{Multi-Future K=4 + CILA} đẩy \texttt{Tail-6 F1} của AA từ $0{,}460$ lên $0{,}518$ ($+5{,}8$\,pp).
+    \item \textbf{Các thử nghiệm âm tính (negative results) trung thực:} Trên mốc $18$ video AA, tinh chỉnh \texttt{BS-cRT} làm giảm Macro-F1 (\texttt{V5B}: $0{,}531 \rightarrow 0{,}504$; \texttt{V5C}: $0{,}483 \rightarrow 0{,}477$); hậu xử lý \texttt{TransPrior} làm giảm \texttt{V5Full} ($0{,}536 \rightarrow 0{,}515$); \texttt{V5C} 1-seed dễ quá khớp hơn \texttt{V5B} ($0{,}483$ vs. $0{,}531$). Ở nhánh AC, bước nén \texttt{SinkQuad} giảm rò rỉ \texttt{IDLE} nhưng đánh đổi AP của vật thể nhỏ \texttt{use\_phone} ($0{,}934 \rightarrow 0{,}808$).
+\end{itemize}
+
+\subsubsection{5.3. Ưu điểm, hạn chế và các mối đe dọa tính hợp lệ (Threats to Validity)}
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{Kích thước mẫu lớp đuôi ở mốc sơ bộ:} Tập Val $18$ video chỉ có $1$--$7$ mẫu mỗi lớp đuôi khiến Bootstrap 95\% CI của AA còn rộng ($[0{,}396;\ 0{,}607]$); việc chốt bộ dữ liệu \textbf{20+ giờ} và chạy \texttt{LOSO-CV} cho cả AC lẫn AA giải quyết trực tiếp mối đe dọa này.
+    \item \textbf{Giới hạn ngân sách GPU cho Full EK100 V5:} Vì một lượt huấn luyện trên toàn bộ $633$ video EK100 tốn $107{,}46$ giờ trên $1\times$ RTX 4090, nghiên cứu kiểm chứng chéo V4--V5 trên tập phân tầng \texttt{ek100\_dev\_80v} ($24{,}4$ giờ, phủ $97/97$ động từ) thay vì huấn luyện lặp lại trên toàn tập.
+    \item \textbf{Domain shift chủ thể và hành vi ngắn:} Cần hoàn tất đánh giá $4$ kiểm định XAI trên trọng số đã học để chốt \texttt{AC+} và \texttt{V5+} xử lý dứt điểm lớp \texttt{use\_phone}, hành vi ngắn \texttt{leave/return} và chênh lệch \texttt{N02} so với \texttt{N07}.
+\end{enumerate}

@@ -1,3 +1,10 @@
+% [Phân công chính: Kiệt]
 \subsection{2. Hướng phát triển}
 
-\indent\indent [Đề xuất các hướng cải tiến, mở rộng tính năng hoặc tối ưu hóa hệ thống trong tương lai.]
+\indent\indent Sau khi chốt dữ liệu Phòng Máy ($20+$ giờ), hoàn tất các thí nghiệm \texttt{AC+}, \texttt{V5+}, đối chứng \texttt{ek100\_dev\_80v} và White-Box XAI cho báo cáo Niên luận lẫn bản thảo bài báo khoa học, đề tài mở ra bốn hướng phát triển tiếp theo:\vspace{-0.1cm}
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Hợp nhất trực tuyến hai pha \emph{AC $\rightarrow$ AA} (Joint Streaming Pipeline):} Tích hợp trực tiếp đầu ra nhận dạng hành vi hiện tại từ nhánh AC gọn nhẹ (\texttt{Compact\_AC} / \texttt{AC+}) làm tín hiệu ngữ cảnh nhân quả hỗ trợ cho nhánh dự đoán sớm AA (\texttt{V5B} / \texttt{V5+}) trong một luồng suy luận thời gian thực duy nhất trên thiết bị biên.
+    \item \textbf{Mở rộng quy mô backbone và huấn luyện V5+ trên toàn tập EK100:} Khi có cụm đa GPU, mở rộng kiểm chứng từ \texttt{ek100\_dev\_80v} lên toàn bộ $633$ video EK100 và các biến thể lớn hơn (V-JEPA~2.1 ViT-g @384px) dưới giao thức chuẩn \texttt{strict\_pts\_clean}.
+    \item \textbf{Bổ sung đa góc nhìn hoặc ước lượng tư thế bàn tay:} Dung hợp thêm góc nhìn cận cảnh bàn làm việc hoặc đặc trưng khung xương bàn tay nhằm xử lý triệt để các lớp tinh vi như \texttt{use\_phone}, \texttt{write\_paper} và các hành vi cực ngắn \texttt{leave/return}.
+    \item \textbf{Phát hành mở bộ công cụ kiểm toán và dữ liệu ẩn danh:} Công bố mã nguồn \texttt{Strict-PTS Exact-1x}, bộ chẩn đoán White-Box XAI cho cả AC/AA và phiên bản ẩn danh của bộ dữ liệu Phòng Máy phục vụ cộng đồng nghiên cứu.
+\end{itemize}

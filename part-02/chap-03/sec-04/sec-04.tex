@@ -1,0 +1,52 @@
+% [Phân công chính: Kiệt chủ trì khung & AC-XAI | Phối hợp: Phi Yên phần AA-XAI]
+\subsection{4. Kết quả phân tích White-Box XAI và hiệu quả cải tiến \texttt{AC+} / \texttt{V5+}}
+
+\subsubsection{4.1. Chẩn đoán biểu diễn nền V-JEPA~2.1: Dense PCA đa tầng và phân cụm chủ thể}
+\indent\indent Phép đo chẩn đoán nền trên $57$ clip thuộc $5$ chủ thể (\texttt{N02, N03, N05, N06, N07}) với backbone V-JEPA~2.1 ViT-B/16 (@384px, tầng $[2, 5, 8, 11]$, đỉnh VRAM $0{,}625$\,GB) làm sáng tỏ bản chất hình học trước khi qua các bộ probe AC hoặc AA (Bảng~\ref{tab:xai-backbone-diag}):
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Phương sai PCA giảm theo độ sâu:} Tỉ lệ phương sai giải thích bởi $3$ thành phần chính giảm dần từ tầng nông sang sâu ($L2: 34{,}66\% \rightarrow L5: 30{,}82\% \rightarrow L8: 25{,}84\% \rightarrow L11: 23{,}99\%$), củng cố kết quả AC về việc tầng nông mang cấu trúc biên/tay--vật thể sắc nét hơn.
+    \item \textbf{Thiên kiến danh tính chủ thể cực mạnh trên backbone thô:} Dù bối cảnh bàn làm việc tương đồng kiểu Diving48, đặc trưng thô lại nhóm cụm gần như tuyệt đối theo người dùng (\texttt{Subject 1-NN Purity} $= 0{,}982$ ở encoder và $1{,}000$ ở predictor, \texttt{Subject Silhouette} $= +0{,}456$ và $+0{,}568$), trong khi \texttt{Action 1-NN} chỉ đạt $0{,}263$ / $0{,}298$ (\texttt{Action Silhouette} âm $-0{,}339$ / $-0{,}337$). Đây là nguyên nhân gốc rễ gây domain shift ở \texttt{N07} (dùng laptop).
+    \item \textbf{Tín hiệu dịch chuyển của Predictor:} Ở các ca khó như \texttt{use\_phone} và các lớp đuôi, top-$20\%$ vùng chuyển động mạnh nhất có tỉ lệ lệch dự đoán so với nền tĩnh (\texttt{pred\_dev\_top20\_vs\_bg}) đạt $1{,}332\times$--$1{,}438\times$.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Chẩn đoán hình học không gian biểu diễn thô của backbone V-JEPA~2.1 ViT-B/16 ($n=57$ clip, $5$ chủ thể).}
+    \label{tab:xai-backbone-diag}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{7pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lcccc}
+        \hline
+        \textbf{Nhánh biểu diễn}\rule{0pt}{14pt} & \textbf{Action Silhouette} & \textbf{Action 1-NN Purity} & \textbf{Subject Silhouette} & \textbf{Subject 1-NN Purity} \\
+        \hline
+        Encoder (\texttt{enc\_last}) & $-0{,}339$ & 0,263 & $+0{,}456$ & 0,982 \\
+        Predictor (\texttt{pred\_full}) & $-0{,}337$ & 0,298 & $+0{,}568$ & 1,000 \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\subsubsection{4.2. Kết quả 4 phép kiểm định nhân quả trên checkpoint đã huấn luyện (AC vs. AA)}
+\indent\indent Bảng~\ref{tab:xai-4tests} đối chiếu trực tiếp hành vi ``thực học'' giữa các checkpoint \textbf{AC} (\texttt{M2\_CLFusion}, \texttt{AC+}) và \textbf{AA} (\texttt{B0\_Meta}, \texttt{V5B}, \texttt{V5+}) sau khi hoàn tất chạy notebook XAI trên dữ liệu $20+$ giờ.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả 4 phép kiểm định nhân quả XAI trên checkpoint đã huấn luyện của AC và AA [Cập nhật sau khi chạy Colab XAI].}
+    \label{tab:xai-4tests}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{4.5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{llcccc}
+        \hline
+        \textbf{Phép kiểm định}\rule{0pt}{14pt} & \textbf{Chỉ số chính} & \textbf{AC: \texttt{M2}} & \textbf{AC: \texttt{AC+}} & \textbf{AA: \texttt{V5B}} & \textbf{AA: \texttt{V5+}} \\
+        \hline
+        Test 1: Nhiễu thời gian & $\Delta$mAP / $\Delta$F1 (\emph{rev/shuf/stat}) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        Test 2: Tầng nông / Predictor & $\Delta$ (no-L5 AC / zero-pred AA) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        Test 3: Trung thực không gian & Deletion / Insertion AUC gap & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        Test 4: Hình học \& Adebayo & Act/Subj 1-NN, Adebayo $\rho$ & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\subsubsection{4.3. Đánh giá hiệu quả trước và sau vòng lặp cải tiến (\texttt{AC+} và \texttt{V5+})}
+\indent\indent Mục này tổng hợp mức tăng định lượng của \texttt{AC+} so với \texttt{M2/M3} (Kiệt cập nhật) và của \texttt{V5+} so với \texttt{V5A/V5B} (Phi Yên cập nhật), tập trung kiểm chứng ba mục tiêu: giảm cụm theo danh tính chủ thể, nâng F1/AP lớp \texttt{use\_phone} và cải thiện độ ổn định trên chủ thể dùng laptop \texttt{N07}.

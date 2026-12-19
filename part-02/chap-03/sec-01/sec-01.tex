@@ -1,3 +1,88 @@
-\subsection{1. Kết quả thực nghiệm}
+% [Phân công chính: Phi Yên]
+\subsection{1. Kết quả kiểm toán giao thức và đối chứng AA trên EPIC-KITCHENS-100}
 
-\indent\indent [Trình bày kịch bản kiểm thử, bộ dữ liệu thử nghiệm và các kết quả đo đạc, kèm bảng số liệu hoặc biểu đồ minh họa \cite{sample-web}.]
+\subsubsection{1.1. Tác động của rò rỉ tương lai, sharding 64-GPU và độ phân giải trên probe Meta}
+\indent\indent Bảng~\ref{tab:ek100-audit-3mode} tổng hợp kết quả kiểm toán probe chính thức của Meta (V-JEPA~2 ViT-L/16 @256px) theo lịch chia tải Exact-1x trên hai độ phân giải $292$p và $1080$p gốc. Số liệu xác nhận mốc công bố $32{,}7\%$ Action Recall@5 tái lập được trong giao thức gốc ($31{,}35\%$ Exact-1x Unmasked; $32{,}63\%$ Masked ở $1080$p; Bootstrap 95\% CI: $33{,}27\ [32{,}11;\ 34{,}29]$), nhưng bị thổi phồng mạnh bởi rò rỉ tương lai.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả kiểm toán probe chính thức Meta trên EK100 val (Exact-1x Unmasked, $292$p so với $1080$p).}
+    \label{tab:ek100-audit-3mode}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{llccccc}
+        \hline
+        \textbf{Chế độ (Mode)}\rule{0pt}{14pt} & \textbf{Độ phân giải} & \textbf{Action Acc@5} & \textbf{Action R@5} & \textbf{Verb R@5} & \textbf{Noun R@5} & \textbf{Tail-class R@5} \\
+        \hline
+        \texttt{orig\_meta} (Giao thức gốc) & 292p & 58,29 & 28,55 & 51,05 & 48,49 & 17,04 \\
+        \texttt{orig\_meta} (Giao thức gốc) & 1080p & 59,65 & 31,35 & 53,50 & 52,57 & 20,20 \\
+        \hline
+        \texttt{frame\_fixed\_clean} & 292p & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \texttt{frame\_fixed\_clean} & 1080p & 34,12 & 14,60 & 28,60 & 36,78 & -- \\
+        \hline
+        \texttt{strict\_pts\_clean} (0\% rò rỉ) & 292p & 29,94 & 11,78 & 24,12 & 32,47 & 6,03 \\
+        \texttt{strict\_pts\_clean} (0\% rò rỉ) & 1080p & 30,16 & 12,75 & 25,31 & 34,50 & 7,08 \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Rò rỉ tương lai là yếu tố chi phối ($\approx -18{,}6$\,pp):} Trên cùng $9\,236$ sự kiện hợp lệ ở $1080$p, chuyển từ \texttt{orig\_meta} sang \texttt{strict\_pts\_clean} làm Action R@5 giảm từ $31{,}38\%$ xuống $12{,}77\%$ ($-18{,}61$\,pp) và Action Acc@5 giảm từ $59{,}63\%$ xuống $30{,}22\%$ ($-29{,}41$\,pp), xuất phát từ $90{,}09\%$ clip chồng lấn trên video $59{,}94$\,fps.
+    \item \textbf{Độ phân giải không phải nút thắt chính:} Nâng từ $292$p lên $1080$p chỉ cộng $+0{,}97$\,pp Action R@5 dưới giao thức sạch ($11{,}78\% \rightarrow 12{,}75\%$), dù giúp lớp đuôi ($+1{,}05$\,pp) và singleton ($5{,}0\% \rightarrow 5{,}83\%$) nhiều hơn lớp đầu ($+0{,}81$\,pp).
+    \item \textbf{Sharding 64-GPU chỉ gây nhiễu nhỏ:} Rơi $\approx 33\%$ và lặp $\approx 32\%$ mẫu làm lệch $+1{,}44$\,pp ở \texttt{orig\_meta} và chỉ $+0{,}25$\,pp ở \texttt{strict\_pts\_clean} (Bootstrap 95\% CI: $13{,}93\ [13{,}18;\ 14{,}65]$).
+\end{itemize}
+
+\subsubsection{1.2. Kết quả huấn luyện lại probe AA sạch trên toàn bộ EK100}
+\indent\indent Probe cấu hình \texttt{compact} $6$ đầu huấn luyện trên $67\,217$ đoạn ($320$p $\le 30$\,fps, $20$ epoch, effective batch $128$, tổng thời gian $107{,}46$ giờ trên $1\times$ RTX 4090; kiểm định lấy mẫu chỉ $0{,}031\%$ chồng lấn, $99{,}85\%$ \texttt{strict\_pts\_ok}) hội tụ như Bảng~\ref{tab:ek100-retrain}.
+
+\begin{table}[H]
+    \centering
+    \caption{Tiến trình huấn luyện probe sạch trên toàn bộ EK100 (\texttt{strict\_pts\_clean}, $320$p) và đối chiếu Meta $1080$p.}
+    \label{tab:ek100-retrain}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{ccccccc}
+        \hline
+        \textbf{Epoch / Mô hình}\rule{0pt}{14pt} & \textbf{Best Head} & \textbf{Train Loss} & \textbf{Train R@5} & \textbf{Val Exact-1x R@5} & \textbf{Val Masked R@5} & \textbf{Val Acc@5 (V / N)} \\
+        \hline
+        Meta Official (1080p strict) & -- & -- & -- & 12,75 & 13,45 & 30,16 (73,5 / 54,0) \\
+        \hline
+        Ep 1 (320p) & h2 (3e-4 / 1e-3) & 4,907 & 0,23 & 0,35 & 0,48 & 2,89 (54,0 / 8,6) \\
+        Ep 5 (320p) & h5 (3e-4 / 1e-2) & 1,520 & 0,96 & 4,15 & 4,20 & 22,92 (76,9 / 38,5) \\
+        Ep 10 (320p) & h5 (3e-4 / 1e-2) & 1,364 & 3,56 & 7,58 & 7,84 & 30,29 (77,6 / 49,3) \\
+        Ep 15 (320p) & h2 (3e-4 / 1e-3) & 1,209 & 12,24 & 13,28 & 13,86 & 37,82 (80,0 / 55,4) \\
+        \textbf{Ep 19 (320p, Best)} & \textbf{h2 (3e-4 / 1e-3)} & \textbf{1,131} & \textbf{23,97} & \textbf{14,95} & \textbf{15,34} & \textbf{38,87 (80,9 / 56,8)} \\
+        Ep 20 (320p) & h2 (3e-4 / 1e-3) & 1,122 & 24,76 & 14,83 & 15,34 & 38,81 (81,0 / 56,7) \\
+        \hline
+        Audit cuối trên 1080p (\texttt{best\_head}) & h2 & -- & -- & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\indent\indent Probe sạch vượt Meta $1080$p $+2{,}20$\,pp Action R@5 ($14{,}95\%$ so với $12{,}75\%$) và $+8{,}71$\,pp Action Acc@5 ($38{,}87\%$ so với $30{,}16\%$). Khoảng cách Train--Val lớn ở các epoch cuối ($24{,}76\%$ so với $14{,}83\%$) cùng Noun R@5 còn thấp hơn bản $1080$p của Meta ($30{,}32\%$ so với $34{,}50\%$) củng cố động lực chuyển sang probe gọn nhẹ và loss đuôi dài ở họ V4--V5.
+
+\subsubsection{1.3. Kiểm chứng tổng quát hóa kiến trúc V4--V5 trên \texttt{ek100\_dev\_80v} (\texttt{strict\_pts\_clean})}
+\indent\indent Vì một lượt huấn luyện đầy đủ trên toàn tập EK100 tốn $107{,}46$ giờ trên $1\times$ RTX 4090, đối chứng chéo chuỗi kiến trúc AA (\texttt{Linear/MeanPool}, \texttt{B0\_Meta}, \texttt{V4\_Core}, \texttt{V5A}, \texttt{V5B}, \texttt{V5+}) được thực hiện trên tập phân tầng \texttt{ek100\_dev\_80v} ($80$ video / $24{,}4$ giờ, phủ $97/97$ động từ và $287/289$ danh từ, $0$ trùng lặp tập val chính thức) bằng Colab Pro (Bảng~\ref{tab:ek100-v5b}).
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả đối chứng xuyên miền chuỗi V4--V5 trên EK100 \texttt{dev80} (\texttt{strict\_pts\_clean}) [Điền số liệu sau khi chạy Colab].}
+    \label{tab:ek100-v5b}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{llccccc}
+        \hline
+        \textbf{Tập dữ liệu}\rule{0pt}{14pt} & \textbf{Mô hình AA} & \textbf{Params (M)} & \textbf{GFLOPs} & \textbf{Action R@5} & \textbf{Action Acc@5} & \textbf{Tail-class R@5} \\
+        \hline
+        EK100 \texttt{dev80} & \texttt{Linear/MeanPool} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        EK100 \texttt{dev80} & \texttt{B0\_Meta} & 49,35 & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        EK100 \texttt{dev80} & \texttt{V4\_Core} & 7,29 & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        EK100 \texttt{dev80} & \texttt{V5A} (4L+B-AGA) & 9,46 & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        EK100 \texttt{dev80} & \texttt{V5B\_MultiFuture\_CILA} & 9,46 & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        EK100 \texttt{dev80} & \texttt{V5+} (Cải tiến sau XAI) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \hline
+    \end{tabular}}
+\end{table}

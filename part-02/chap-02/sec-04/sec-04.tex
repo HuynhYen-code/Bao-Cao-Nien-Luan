@@ -1,0 +1,22 @@
+% [Phân công chính: Kiệt chủ trì khung chung & AC-XAI | Phối hợp: Phi Yên phần AA-XAI]
+\subsection{4. Khung chẩn đoán White-Box XAI nhân quả cho AC và AA}
+
+\indent\indent Để kiểm chứng một cách minh bạch câu hỏi ``\emph{Mô hình AC và AA thực sự học động học hành vi tinh vi (tinh thần Diving48) hay chỉ dựa vào đường tắt khung hình tĩnh, trạng thái \texttt{IDLE} và danh tính chủ thể?}'', đề tài thống nhất một khung giải phẫu hộp trắng duy nhất (\texttt{xai\_v5\_phongmay/v5\_xai\_diagnostics.py} và notebook \texttt{phongmay\_v5\_xai\_dense\_pca\_colab.ipynb}) chạy trên cùng tập kiểm định độc lập chủ thể.
+
+\subsubsection{4.1. Trực quan hóa Dense PCA đa tầng, phân bố trọng số tầng và vùng chú ý}
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Dense PCA đa tầng:} Chiếu token của bốn tầng encoder ($L2, L5, L8, L11$ trên ViT-B hoặc $L5, L11, L17, L23$ trên ViT-L) lên không gian RGB 3 chiều để đánh giá mức độ tách người/tay/vật thể khỏi nền bàn máy tính qua từng độ sâu.
+    \item \textbf{So sánh phân bố trọng số tầng (\texttt{CLFusion} của AC vs. \texttt{GatedFusion} của AA):} Định lượng xem bài toán nhận dạng đang diễn ra (AC) và dự đoán sớm (AA) ưu tiên tầng nông (chi tiết hình học tay--vật thể) hay tầng sâu (ngữ nghĩa trừu tượng).
+    \item \textbf{Mặt nạ HaloTok \& bản đồ Predictor Displacement:} Hiển thị các token được giữ độ phân giải đầy đủ nhờ \emph{3$\times$3 Halo Promotion} cùng độ lệch dự đoán tương lai trên top-$20\%$ vùng chuyển động mạnh nhất so với nền tĩnh.
+\end{itemize}
+
+\subsubsection{4.2. Bộ 4 phép kiểm định nhân quả áp dụng thống nhất cho AC và AA}
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{Kiểm định 1 -- Nhân quả thứ tự thời gian và chuyển động:} Đo độ sụt $\Delta \text{F1}$ / $\Delta \text{mAP}$ khi đảo ngược (\emph{reversed}), xáo trộn (\emph{shuffled}) hoặc đóng băng khung hình cuối (\emph{static\_last}), kết hợp đường cong trọng số chú ý/TRS theo thời gian.
+    \item \textbf{Kiểm định 2 -- Đóng góp nhánh Predictor (riêng AA) / Đóng góp tầng nông (riêng AC):} Với AA, đo $\Delta \text{F1}$ khi cắt nhánh predictor (\emph{zero\_pred}) hoặc bỏ độ dịch chuyển (\emph{no\_disp}); với AC, đo mức suy giảm khi loại bỏ tầng nông (Layer~5) hoặc tắt \texttt{CLFusion}.
+    \item \textbf{Kiểm định 3 -- Độ trung thực không gian (Deletion / Insertion AUC):} Che khuất (Deletion) và chèn ngược (Insertion) top-$25\%$ vùng chuyển động/chú ý cao nhất so với ngẫu nhiên và nền tĩnh để xác nhận mô hình tập trung đúng vào bàn tay và vật thể nhỏ (\texttt{use\_phone}, bút, cốc nước).
+    \item \textbf{Kiểm định 4 -- Hình học không gian biểu diễn và Adebayo Sanity Check~\cite{adebayo2018sanity}:} Đo \texttt{Action vs. Subject Silhouette} và \texttt{1-NN Purity} trên đặc trưng đầu ra của probe (so sánh với backbone thô) cùng tương quan Spearman $\rho$ giữa bản đồ chú ý đã huấn luyện và khởi tạo ngẫu nhiên.
+\end{enumerate}
+
+\subsubsection{4.3. Vòng lặp phản hồi XAI dẫn hướng cải tiến \texttt{AC+} và \texttt{V5+}}
+\indent\indent Kết quả chẩn đoán từ $4$ phép kiểm định được sử dụng trực tiếp để thiết kế thế hệ cải tiến tiếp theo cho cả hai nhánh: giảm sự lệ thuộc vào đặc trưng danh tính chủ thể (khi \texttt{Subject 1-NN} vẫn cao giữa \texttt{N02} và \texttt{N07}), tinh chỉnh bảo toàn chi tiết cho vật thể nhỏ \texttt{use\_phone} và điều chỉnh cân bằng tầng nông/sâu riêng biệt cho \texttt{AC+} và \texttt{V5+}.

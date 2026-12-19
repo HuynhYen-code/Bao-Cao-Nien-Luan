@@ -1,4 +1,28 @@
-\subsection{1. Mô tả bài toán}
+% [Phân công chính: Kiệt]
+\subsection{1. Mô tả hai bài toán Nhận dạng (AC) và Dự đoán sớm hành động (AA)}
 
-\subsubsection{1.1. Bối cảnh và yêu cầu bài toán}
-\indent\indent [Mô tả chi tiết bài toán, dữ liệu đầu vào, đầu ra mong muốn và các ràng buộc kỹ thuật \cite{sample-article}.]
+\subsubsection{1.1. Định nghĩa toán học bài toán AC và AA dưới ràng buộc nhân quả}
+\indent\indent Xét chuỗi video $V$ gồm các khung hình gắn dấu thời gian hiển thị $t$ (Presentation Time Stamp -- PTS, tính bằng giây) và tập nhãn hành vi $\mathcal{Y} = \{1, \dots, C\}$. Một sự kiện hành vi mục tiêu được xác định bởi khoảng $[t_s, t_e]$ và nhãn $y \in \mathcal{Y}$. Đề tài giải quyết song song hai bài toán có tính kế thừa trực tiếp về mốc thời gian quan sát:
+
+\indent\indent \textbf{Bài toán 1 -- Nhận dạng hành động (Action Classification -- AC):} Mô hình quan sát đoạn video chứa chính hành động đang diễn ra để suy đoán nhãn hành vi tại thời điểm mục tiêu. Đề tài khảo sát hai chế độ AC trên Phòng Máy:
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \emph{Phân loại đoạn hành động (Clip-based AC, kiểu Diving48):} Cho đoạn cắt $[t_s, t_e]$ của một sự kiện đã khoanh vùng, ánh xạ toàn đoạn sang một nhãn đơn $y \in \mathcal{Y}$ nhằm đo năng lực phân biệt động học tinh vi thuần túy của backbone và probe.
+    \item \emph{Nhận dạng trực tuyến nhân quả (Causal Online AC):} Với cửa sổ trượt quá khứ $[t - T_{\text{ac}}, t]$, mô hình xuất vector xác suất đa nhãn $\hat{p}(y \mid t) \in [0, 1]^C$ tại thời điểm hiện tại $t$ (bao gồm cả trạng thái nền \texttt{IDLE}).
+\end{itemize}
+
+\indent\indent \textbf{Bài toán 2 -- Dự đoán sớm hành động (Action Anticipation -- AA):} Khác với AC, mô hình chỉ được phép quan sát ngữ cảnh quá khứ kết thúc trước thời điểm bắt đầu hành động $t_s$ một khoảng dự báo $\tau_a > 0$:
+\begin{equation}
+    \mathcal{X}_{\text{obs}} = \{ I(t) \mid t \in [t_s - \tau_a - T_{\text{obs}},\ t_s - \tau_a) \}, \qquad \max_{I(t) \in \mathcal{X}_{\text{obs}}} t < t_s - \tau_a,
+    \label{eq:causal-aa-window}
+\end{equation}
+trong đó $T_{\text{obs}} = 4{,}0$\,s ($F = 32$ khung hình tại $8$\,fps). Ràng buộc trong \textbf{Phương trình~\eqref{eq:causal-aa-window}} đảm bảo \emph{tính nhân quả tuyệt đối} ($0\%$ rò rỉ tương lai). Chênh lệch hiệu năng giữa AC (nhìn thấy hành động) và AA (dự báo trước hành động) định nghĩa \textbf{khoảng cách dự báo sớm (\emph{Anticipation Gap})}.
+
+\subsubsection{1.2. Đặc trưng phi thiên kiến bối cảnh của tập Phòng Máy (tương đồng Diving48)}
+\indent\indent Một luận điểm trung tâm của nghiên cứu này là \textbf{tính tương đồng cấu trúc giữa tập Phòng Máy và Diving48}~\cite{li2018resound}. Trong các bộ dữ liệu video đại trà, bối cảnh nền thường tiết lộ mạnh nhãn hành động (thiên kiến đại diện -- \emph{representation bias}). Ngược lại, trong Phòng Máy với camera tĩnh đặt tại bàn làm việc, cả $9$ hành vi (\texttt{operate\_mouse}, \texttt{type\_keyboard}, \texttt{use\_phone}, \texttt{write\_paper}, v.v.) cùng diễn ra trên một mặt bàn, màn hình và phông nền không đổi. Do đó:
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Tập Phòng Máy rất phù hợp cho bài toán AC tinh vi:} Bắt buộc mô hình phải phân biệt chuyển động cục bộ của bàn tay, ngón tay, tư thế đầu và các vật thể nhỏ (bút, cốc nước, điện thoại) tương tự cách Diving48 kiểm tra độ nhạy động học trên động tác nhảy cầu.
+    \item \textbf{Thách thức tăng gấp bội cho bài toán AA:} Khi không thể dựa vào thay đổi cảnh nền, mô hình AA phải nắm bắt các tín hiệu chuyển tiếp rất tinh tế diễn ra chỉ $0{,}25$--$1{,}00$\,s trước khi hành động mới bắt đầu, đồng thời tránh bị chi phối bởi danh tính chủ thể và nền phòng tĩnh.
+\end{itemize}
+
+\subsubsection{1.3. Đối sánh hai miền dữ liệu (EK100 vs. Phòng Máy) và thách thức đuôi dài}
+\indent\indent Nghiên cứu đối chiếu bổ trợ giữa EK100~\cite{damen2022rescaling} (góc nhìn thứ nhất, $3\,568$ cặp động từ--danh từ, camera chuyển động mạnh theo đầu người) và Phòng Máy (camera tĩnh góc nhìn thứ ba, $9$ nhãn hành vi văn phòng kèm \texttt{IDLE}, phân bố mất cân bằng đuôi dài nặng với các hành vi ngắn như \texttt{leave\_workstation} trung vị $1{,}9$\,s). Sự kết hợp này giúp kiểm chứng đồng thời cả tính chuẩn xác của giao thức đánh giá lẫn tính tổng quát xuyên miền của các kiến trúc probe gọn nhẹ.

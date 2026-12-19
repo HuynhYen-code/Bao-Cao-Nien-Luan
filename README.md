@@ -1,113 +1,79 @@
-# Template Báo Cáo Niên Luận (LaTeX - ĐH Cần Thơ)
+# Báo Cáo Niên Luận — Nhận Dạng (AC) & Dự Đoán Sớm Hành Động (AA) với V-JEPA 2 / 2.1
 
-Template LaTeX chuẩn hóa cho nhóm **2 thành viên** cùng soạn thảo báo cáo thông qua Git/GitHub (hoặc đồng bộ với Overleaf).
+Repository LaTeX chuẩn hóa theo mẫu **ĐH Cần Thơ** cho nhóm **2 thành viên (Phi Yên & Kiệt)**, thiết kế ánh xạ 1-1 sang bài báo khoa học quốc tế.
 
 ## 1. Cấu trúc thư mục
 
 ```text
 BaoCaoNienLuan/
-├── main.tex                  # File gốc để biên dịch toàn bộ báo cáo
-├── .latexmkrc                # Cấu hình biên dịch tự động (pdflatex + biber + shell-escape)
+├── main.tex                       # File gốc để biên dịch toàn bộ báo cáo
+├── .latexmkrc                     # Cấu hình biên dịch tự động (pdflatex + biber + shell-escape)
 ├── config/
-│   ├── info.tex              # Thông tin chung: tên đề tài, 2 sinh viên, MSSV, GVHD
-│   ├── public.tex            # Khai báo các gói LaTeX
-│   ├── headings.tex          # Định dạng tiêu đề Part/Chapter/Section
-│   ├── page-setup.tex        # Header, footer và đánh số trang
-│   ├── lists.tex             # Định dạng danh mục hình ảnh, bảng biểu
-│   ├── tocs.tex              # Định dạng mục lục
-│   ├── refs.tex              # Cấu hình tài liệu tham khảo (biblatex + biber)
-│   ├── code-cell.tex         # Môi trường chèn code pythonminted
-│   └── line-for-hand-writing.tex
-├── minor-pages/              # Bìa ngoài, bìa trong, nhận xét, cảm ơn, mục lục, viết tắt, tóm lược
-├── part-01/                  # Phần I: Giới thiệu (sec-01 .. sec-06)
-├── part-02/                  # Phần II: Nội dung (chap-01 .. chap-03)
-├── part-03/                  # Phần III: Kết luận (sec-01 .. sec-02)
-├── images/                   # Hình ảnh minh họa (logo.png và images/part-02/chap-01..03/)
-└── bib/
-    └── refs.bib              # Danh sách tài liệu tham khảo (BibTeX)
+│   ├── info.tex                   # Thông tin chung: tên đề tài, 2 sinh viên, MSSV, GVHD
+│   └── ...                        # Cấu hình template ĐH Cần Thơ (headings, page-setup, refs...)
+├── minor-pages/                   # Bìa ngoài/trong, nhận xét, cảm ơn, mục lục, viết tắt, tóm lược
+│   ├── acronym.tex                # Danh mục từ viết tắt (26 thuật ngữ) [Kiệt]
+│   ├── abstract-vi.tex            # Tóm lược tiếng Việt [Phi Yên]
+│   └── abstract-en.tex            # Abstract tiếng Anh [Kiệt]
+├── part-01/                       # Phần I: Giới thiệu (sec-01 .. sec-06)
+│   ├── sec-01/sec-01.tex          # 1. Đặt vấn đề (AC & AA + EK100 audit + Diving48) [Phi Yên]
+│   ├── sec-02/sec-02.tex          # 2. Nghiên cứu liên quan [Kiệt]
+│   ├── sec-03/sec-03.tex          # 3. Mục tiêu đề tài [Phi Yên]
+│   ├── sec-04/sec-04.tex          # 4. Đối tượng và phạm vi nghiên cứu [Kiệt]
+│   ├── sec-05/sec-05.tex          # 5. Phương pháp nghiên cứu [Phi Yên]
+│   └── sec-06/sec-06.tex          # 6. Bố cục quyển báo cáo [Kiệt]
+├── part-02/                       # Phần II: Nội dung (3 Chương chuẩn ĐH Cần Thơ)
+│   ├── chap-01/                   # Chương 1: Cơ sở lý thuyết, Bài toán & Kiểm toán giao thức
+│   │   ├── sec-01/sec-01.tex      # 1. Mô tả bài toán AC & AA (tương đồng Diving48) [Kiệt]
+│   │   ├── sec-02/sec-02.tex      # 2. Cơ sở lý thuyết (V-JEPA 2/2.1, Probe, Loss, XAI) [Kiệt]
+│   │   └── sec-03/sec-03.tex      # 3. Kiểm toán EK100 Strict-PTS & tập phân tầng dev80 [Phi Yên]
+│   ├── chap-02/                   # Chương 2: Dữ liệu, Kiến trúc AC--AA & Khung XAI
+│   │   ├── sec-01/sec-01.tex      # 1. Dữ liệu Phòng Máy 20+ giờ (dùng chung AC & AA) [Kiệt]
+│   │   ├── sec-02/sec-02.tex      # 2. Thiết kế & cải tiến nhánh AC (M2->M3, Compact, AC+) [Kiệt]
+│   │   ├── sec-03/sec-03.tex      # 3. Thiết kế & cải tiến nhánh AA (V4--V5, V5+) [Phi Yên]
+│   │   ├── sec-04/sec-04.tex      # 4. Khung White-Box XAI nhân quả (AC & AA) [Kiệt chủ trì]
+│   │   └── sec-05/sec-05.tex      # 5. Cài đặt tối ưu hóa & đo lường Pareto [Phi Yên]
+│   └── chap-03/                   # Chương 3: Kết quả thực nghiệm, XAI & Đánh giá
+│       ├── sec-01/sec-01.tex      # 1. Kết quả EK100 Full & ek100_dev_80v [Phi Yên]
+│       ├── sec-02/sec-02.tex      # 2. Kết quả nhánh AC trên Phòng Máy 20+ giờ [Kiệt]
+│       ├── sec-03/sec-03.tex      # 3. Kết quả nhánh AA trên Phòng Máy 20+ giờ [Phi Yên]
+│       ├── sec-04/sec-04.tex      # 4. Kết quả White-Box XAI & cải tiến AC+/V5+ [Kiệt chủ trì]
+│       └── sec-05/sec-05.tex      # 5. Đối sánh tổng hợp AC--AA, Ablation & Thảo luận [Phi Yên]
+├── part-03/                       # Phần III: Kết luận
+│   ├── sec-01/sec-01.tex          # 1. Kết quả đạt được [Phi Yên]
+│   └── sec-02/sec-02.tex          # 2. Hướng phát triển [Kiệt]
+├── images/                        # Hình ảnh đặt đúng thư mục chap-01 / chap-02 / chap-03
+└── bib/refs.bib                   # Tài liệu tham khảo (11 mục BibTeX chuẩn)
 ```
 
-## 2. Cập nhật thông tin đề tài và thành viên
+## 2. Phân công chi tiết cho 2 thành viên (cân đối 11 vs. 12 file, không đụng độ file)
 
-Mở file `config/info.tex` và điền đầy đủ thông tin một lần duy nhất:
-- `\titleVi`, `\titleEn`: Tên đề tài tiếng Việt và tiếng Anh.
-- `\studentOneName`, `\studentOneId`: Họ tên và MSSV thành viên 1.
-- `\studentTwoName`, `\studentTwoId`: Họ tên và MSSV thành viên 2.
-- `\studentCourse`: Khóa học.
-- `\advisorName`: Học vị và họ tên giảng viên hướng dẫn.
-- `\reportLocationDate`: Địa điểm và tháng/năm (ví dụ: `Cần Thơ, 12/2026`).
+| Thành viên | Trục nghiên cứu phụ trách | Các file `.tex` sở hữu chính |
+| :--- | :--- | :--- |
+| **Phi Yên** (TV1) | **Nhánh AA**, Kiểm toán **EK100 Full**, đối chứng **`ek100_dev_80v`**, cài đặt Pareto & tổng hợp so sánh **AC vs. AA** | `minor-pages/abstract-vi.tex`, `part-01/sec-01`, `part-01/sec-03`, `part-01/sec-05`, `part-02/chap-01/sec-03`, `part-02/chap-02/sec-03`, `part-02/chap-02/sec-05`, `part-02/chap-03/sec-01`, `part-02/chap-03/sec-03`, `part-02/chap-03/sec-05` *(phối hợp Kiệt bảng AC)*, `part-03/sec-01` |
+| **Kiệt** (TV2) | **Nhánh AC** (Diving48-style & Causal Online), dữ liệu **Phòng Máy 20+ giờ**, cơ sở lý thuyết chung & khung **White-Box XAI** | `minor-pages/acronym.tex`, `minor-pages/abstract-en.tex`, `part-01/sec-02`, `part-01/sec-04`, `part-01/sec-06`, `part-02/chap-01/sec-01`, `part-02/chap-01/sec-02`, `part-02/chap-02/sec-01`, `part-02/chap-02/sec-02`, `part-02/chap-02/sec-04` *(phối hợp Phi Yên phần AA-XAI)*, `part-02/chap-03/sec-02`, `part-02/chap-03/sec-04` *(phối hợp Phi Yên cột V5B/V5+)*, `part-03/sec-02` |
 
-Thông tin này sẽ tự động đồng bộ vào `minor-pages/outer-cover.tex`, `minor-pages/inner-cover.tex` và `minor-pages/thanks.tex`.
+> **Lưu ý:** Hai thành viên chỉ phối hợp nhẹ trên 3 bảng giao nhau (`chap-02/sec-04`, `chap-03/sec-04` điền cột `V5B/V5+` và `chap-03/sec-05` điền số `AC+`), các phần còn lại hoàn toàn tách file riêng nên hầu như **không xảy ra merge conflict**.
 
-## 3. Quy trình làm việc nhóm 2 thành viên (Git / GitHub)
+## 3. Thông tin chung & Quy trình Git
 
-### Thiết lập ban đầu (1 lần)
-1. **Thành viên 1** tạo repository mới trên GitHub (không cần tạo sẵn README/gitignore vì repo local đã có) và đẩy code lên:
+1. Điền đầy đủ họ tên, MSSV, khóa, GVHD và thời gian tại `config/info.tex`.
+2. Trước khi làm việc:
    ```bash
-   git remote add origin <URL_REPO_GITHUB>
-   git push -u origin main
+   git pull --rebase origin main
    ```
-2. Vào **Settings → Collaborators** trên GitHub để mời **Thành viên 2**.
-3. **Thành viên 2** clone repository về máy:
+3. Nên tạo nhánh riêng theo thành viên hoặc theo chương:
    ```bash
-   git clone <URL_REPO_GITHUB>
+   # Phi Yên
+   git checkout -b feat/aa-phiyen
+   # Kiệt
+   git checkout -b feat/ac-kiet
    ```
-
-### Phân chia file để hạn chế xung đột (merge conflict)
-Do báo cáo đã được tách nhỏ thành từng chương/mục riêng, 2 thành viên nên phân công theo file/thư mục độc lập, ví dụ:
-- **Thành viên A**: `part-01/`, `part-02/chap-01/`, `minor-pages/abstract-*.tex`
-- **Thành viên B**: `part-02/chap-02/`, `part-02/chap-03/`, `part-03/`, `minor-pages/acronym.tex`
-- Hình ảnh đặt đúng thư mục chương tương ứng (`images/part-02/chap-01/`, `chap-02/`, `chap-03/`) và đặt tên file rõ ràng, không dấu.
-
-### Thao tác Git hằng ngày
-Trước khi bắt đầu viết hoặc trước khi push, luôn kéo thay đổi mới nhất từ nhóm:
-```bash
-git pull --rebase origin main
-```
-Nếu có dùng nhánh riêng theo từng phần:
-```bash
-git checkout -b feat/chap-01
-# ... chỉnh sửa và commit ...
-git push -u origin feat/chap-01
-```
-Sau đó tạo Pull Request trên GitHub để thành viên còn lại xem nhanh rồi merge vào `main`.
-
-### Mẹo tránh conflict khi cùng sửa chung một file `.tex`
-- **Viết mỗi câu trên một dòng**: Git so sánh theo từng dòng; ngắt dòng sau mỗi câu giúp 2 người sửa khác câu trong cùng một đoạn văn vẫn tự động gộp được mà không báo conflict.
-- **Không commit file sinh ra khi biên dịch** (`main.pdf`, `*.aux`, `*.log`, `*.toc`...) — các file này đã được chặn sẵn trong `.gitignore`.
+4. Viết mỗi câu trên một dòng và không commit file tạm (`main.pdf`, `*.aux`, `*.log`, `*.toc`... đã có trong `.gitignore`).
 
 ## 4. Hướng dẫn biên dịch báo cáo
 
-### Cách 1: Biên dịch trên máy (VS Code + MiKTeX / TeX Live)
-1. Cài đặt **MiKTeX** (hoặc **TeX Live**) và **VS Code** kèm extension **LaTeX Workshop** (`.vscode/extensions.json` sẽ gợi ý tự động).
-2. Mở thư mục này bằng VS Code và mở `main.tex`, nhấn **Ctrl+S** (hoặc bấm nút Build) — `.vscode/settings.json` và `.latexmkrc` đã cấu hình sẵn `latexmk` (`pdflatex` + `biber` + `-shell-escape`).
-3. Hoặc chạy trực tiếp bằng terminal:
-   ```bash
-   latexmk main.tex
-   ```
-   Để dọn file tạm sau khi biên dịch:
-   ```bash
-   latexmk -C
-   ```
-
-> **Lưu ý về gói `minted` (tô màu mã nguồn):** `config/public.tex` có nạp `\usepackage{minted}`, yêu cầu máy có sẵn Python và thư viện `pygments` (`pip install Pygments`) cùng cờ `-shell-escape` (đã bật sẵn trong `.latexmkrc`). Nếu không cần chèn code bằng `pythonminted`, bạn có thể comment dòng `\usepackage{minted}` trong `config/public.tex` và `\input{config/code-cell}` trong `main.tex`.
-
-### Cách 2: Biên dịch trên Overleaf
-Nếu dùng Overleaf, đảm bảo chọn **Compiler = pdfLaTeX** trong mục **Menu → Settings** (vì template dùng `\usepackage[utf8]{vietnam}`).
-
-## 5. Tham khảo nhanh cú pháp trong template
-
-- **Đánh số đề mục:** Template tắt đánh số tự động ở `config/headings.tex`, vì vậy cần ghi rõ số thứ tự trong tên mục (ví dụ `\subsection{1. Đặt vấn đề}`, `\subsubsection{1.1. ...}`).
-- **Chèn hình ảnh:**
-  ```latex
-  \begin{figure}[H]
-      \centering
-      \includegraphics[width=0.8\linewidth]{images/part-02/chap-01/ten-anh.png}
-      \vspace{0.3cm}
-      \caption{Mô tả hình ảnh}
-      \label{fig:ten-nhan}
-  \end{figure}
-  ```
-  Tham chiếu trong văn bản: `Hình~\ref{fig:ten-nhan}`.
-- **Chèn bảng biểu:** xem mẫu trong `part-02/chap-02/sec-02/sec-02.tex`, tham chiếu bằng `Bảng~\ref{tab:ten-nhan}`.
-- **Trích dẫn tài liệu:** thêm mục BibTeX vào `bib/refs.bib` và gọi `\cite{khoa-trich-dan}` trong văn bản.
+- **VS Code + MiKTeX / TeX Live:** Mở `main.tex` và nhấn **Ctrl+S** (hoặc chạy `latexmk main.tex`). Nếu `biber` cần cập nhật mục trích dẫn mới, chạy `biber main` rồi `latexmk main.tex`.
+- **Overleaf:** Chọn **Compiler = pdfLaTeX** trong **Menu -> Settings**.
+- **Đánh số đề mục:** Template tắt đánh số tự động trong `config/headings.tex`, cần ghi rõ số thứ tự trong tiêu đề `\section`, `\subsection`, `\subsubsection`.
+- **Bảng biểu:** Template dùng `\hline` và `\adjustbox{max width=\textwidth}{...}` (không nạp gói `booktabs`).

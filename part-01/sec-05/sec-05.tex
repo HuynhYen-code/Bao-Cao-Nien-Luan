@@ -1,3 +1,10 @@
+% [Phân công chính: Phi Yên]
 \subsection{5. Phương pháp nghiên cứu}
 
-\indent\indent [Mô tả phương pháp nghiên cứu tài liệu, phương pháp thực nghiệm, công cụ và quy trình đánh giá được sử dụng trong đề tài.]
+\indent\indent Đề tài triển khai quy trình thực nghiệm định lượng và có thể tái lập theo bốn giai đoạn:\vspace{-0.1cm}
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Tổng hợp lý thuyết và rà soát mã nguồn chuẩn:} Phân tích cơ sở học tự giám sát của V-JEPA~2/2.1, cấu hình Diving48 đa tầng, chuẩn đánh giá EK100 và trực tiếp kiểm tra logic giải mã PTS cùng phân mảnh phân tán trong \texttt{vjepa2-main}.
+    \item \textbf{Kiểm toán thực nghiệm theo từng yếu tố cô lập:} Tách riêng tác động của rò rỉ tương lai, sharding 64-GPU và độ phân giải ($292$p so với $1080$p) bằng cách chấm cùng một checkpoint trên ba chế độ (\texttt{orig\_meta}, \texttt{frame\_fixed\_clean}, \texttt{strict\_pts\_clean}).
+    \item \textbf{Thiết kế tăng tiến và đối sánh Pareto trên cả hai nhánh AC -- AA:} Đo lường đồng thời chất lượng dự đoán (mAP, Macro-F1, Tail-6 F1, Core-3 F1, BalAcc, Cross-F1, Recall@5) lẫn chi phí phần cứng cô lập (Params, GFLOPs, độ trễ ms/clip, VRAM đỉnh, thời gian/epoch) kèm kiểm định thống kê Bootstrap 95\% CI và \texttt{LOSO-CV}.
+    \item \textbf{Phân tích White-Box XAI và vòng lặp cải tiến:} Đối chiếu kết quả Dense PCA và $4$ phép kiểm định nhân quả (nhiễu loạn thời gian, cắt nhánh predictor, Deletion/Insertion không gian, Adebayo random-init \& hình học chủ thể/hành động) giữa AC và AA để tinh chỉnh lên \texttt{AC+} và \texttt{V5+}.
+\end{itemize}

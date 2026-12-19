@@ -1,18 +1,36 @@
-\subsection{2. Cơ sở lý thuyết}
+% [Phân công chính: Kiệt]
+\subsection{2. Cơ sở lý thuyết nền tảng}
 
-\subsubsection{2.1. Khái niệm và công thức mẫu}
-\indent\indent [Trình bày các khái niệm, mô hình hoặc thuật toán nền tảng được sử dụng trong đề tài. Có thể tham chiếu hình ảnh như \textbf{Hình~\ref{fig:sample-fig}} hoặc công thức như \textbf{Phương trình~\eqref{eq:sample-eq}}.]
+\subsubsection{2.1. Kiến trúc học tự giám sát V-JEPA~2 và V-JEPA~2.1}
+\indent\indent Kiến trúc V-JEPA~2~\cite{assran2025vjepa2} dự đoán trực tiếp biểu diễn tiềm ẩn của các khối không-thời gian (tubelet) bị che thông qua bộ mã hóa ngữ cảnh $E_\phi$ và bộ dự đoán $P_\psi$ tích hợp mã hóa vị trí quay 3D (RoPE). Phiên bản kế nhiệm V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} nâng cao chất lượng đặc trưng dày đặc (dense features) và tính nhất quán theo thời gian nhờ hai cơ chế cốt lõi:
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Dense Predictive Loss:} Tính hàm mục tiêu dự đoán trên toàn bộ token (cả token ngữ cảnh nhìn thấy lẫn token bị che), buộc từng token không gian giữ trọn thông tin hình dáng và chuyển động vật thể nhỏ.
+    \item \textbf{Deep Self-Supervision:} Áp dụng giám sát tự thân tại bốn tầng độ sâu trung gian đều nhau của encoder ($[5, 11, 17, 23]$ trên ViT-L/16 gồm $24$ tầng, hoặc $[2, 5, 8, 11]$ trên ViT-B/16 gồm $12$ tầng). Các tầng nông bảo toàn biên cạnh và chi tiết tinh của tay/vật thể, trong khi đầu ra predictor được chưng cất lên không gian $1\,664$ chiều từ mô hình thầy ViT-G.
+\end{itemize}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.25\linewidth]{images/logo.png}
-    \vspace{0.3cm}
-    \caption{Hình minh họa mẫu}
-    \label{fig:sample-fig}
-\end{figure}
+% Mẫu chèn sơ đồ kiến trúc V-JEPA 2.1 và luồng tách đặc trưng đa tầng cho AC & AA:
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{images/part-02/chap-01/vjepa21_overview.png}
+%     \vspace{0.3cm}
+%     \caption{Kiến trúc V-JEPA 2.1 với Deep Self-Supervision và hai luồng khai thác cho AC (đa tầng encoder) và AA (đa tầng encoder + predictor).}
+%     \label{fig:vjepa21-overview}
+% \end{figure}
 
-Ví dụ chèn công thức toán học:
+\subsubsection{2.2. Thăm dò chú ý trên backbone đóng băng: Multi-Level AC và Anticipative AA}
+\indent\indent Với đoạn video $F=32$ khung hình (\texttt{tubelet\_size}$=2$), encoder tạo ra $T_{\text{enc}} = 16$ bước thời gian, mỗi bước gồm $S = (H/16)\times(W/16)$ token ($S=256$ ở $256$px và $S=576$ ở $384$px). Thay vì bộ phân loại tuyến tính đơn thuần, hai bài toán sử dụng hai biến thể attentive probe:
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item \textbf{Multi-Level Probing cho AC (theo cấu hình Diving48 của V-JEPA~2.1):} Khai thác đồng thời $4$ tầng encoder ($[5, 11, 17, 23]$) thông qua kết hợp đa tầng (\texttt{vit\_encoder\_multiclip\_multilevel}) hoặc trọng số học được theo từng token (\emph{Cross-Layer Token-Wise Fusion}) để dung hòa cả chi tiết biên/tay (tầng nông) và ngữ nghĩa hành vi (tầng sâu).
+    \item \textbf{Anticipative Probing cho AA:} Sử dụng cả token encoder lẫn token dự đoán tương lai từ nhánh predictor qua Cross-Attention với các vector truy vấn học được $Q \in \mathbb{R}^{M \times D}$. Phiên bản gốc của Meta giữ nguyên $D=1\,024$ và cắt kênh predictor về $1\,024$-D trên $9\,792$ token, tiêu tốn $\approx 49{,}35$\,M tham số và $1\,958{,}6$\,GFLOPs/clip.
+\end{itemize}
+
+\subsubsection{2.3. Các hàm mất mát cho phân bố đuôi dài và đa nhãn}
+\indent\indent Để thích nghi với cả nhãn đơn đuôi dài (AA, Clip-AC) lẫn đa nhãn kèm nền \texttt{IDLE} (Online AC), đề tài sử dụng bốn cơ chế hàm mất mát: (i) \textbf{BCE / Asymmetric / Focal Loss}~\cite{lin2017focal} cho đa nhãn trực tuyến và baseline Meta; (ii) \textbf{Logit-Adjusted Cross Entropy}~\cite{menon2021longtail} điều chỉnh biên theo logarit tần suất tiên nghiệm lớp $\pi_y$:
 \begin{equation}
-    \hat{y} = f(x; \theta) = \sum_{i=1}^{n} w_i x_i + b
-    \label{eq:sample-eq}
+    \mathcal{L}_{\text{LA}}(z, y) = -\log \frac{\exp(z_y + \tau_{\text{la}} \log \pi_y)}{\sum_{k=1}^{C} \exp(z_k + \tau_{\text{la}} \log \pi_k)};
+    \label{eq:logit-adj}
 \end{equation}
+(iii) \textbf{CILA (Confusion-based Instance-wise Logit Adjustment)} điều chỉnh logit động theo độ nhầm lẫn cục bộ ở mức từng mẫu giữa các cặp lớp gần nhau (như gõ phím, chuột và điện thoại); và (iv) tinh chỉnh giai đoạn hai \textbf{BS-cRT}~\cite{kang2020decoupling} để kiểm chứng hiệu chỉnh ranh giới lớp hiếm.
+
+\subsubsection{2.4. Phân tích giải thích nhân quả (XAI) và kiểm định độ trung thực}
+\indent\indent Dựa trên tiêu chuẩn phản chứng của Adebayo và cộng sự~\cite{adebayo2018sanity}, một bản đồ chú ý hay giải thích chỉ đáng tin cậy khi thay đổi rõ rệt nếu trọng số mô hình bị ngẫu nhiên hóa. Đối với chuỗi video trong nghiên cứu này, khung XAI nhân quả được mở rộng để kiểm định cả \textbf{mô hình AC} lẫn \textbf{mô hình AA} trên ba trục: tính phụ thuộc thứ tự thời gian (\emph{reversed / shuffled / static\_last}), tính trung thực vùng chuyển động không gian (\emph{Deletion / Insertion AUC}) và hình học không gian đặc trưng (\emph{Action vs. Subject Silhouette \& 1-NN Purity}).

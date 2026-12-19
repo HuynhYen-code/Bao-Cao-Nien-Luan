@@ -1,3 +1,64 @@
-\subsection{2. Đánh giá và thảo luận}
+% [Phân công chính: Kiệt]
+\subsection{2. Kết quả Nhận dạng hành động (AC) trên bộ dữ liệu Phòng Máy}
 
-\indent\indent [Phân tích ưu điểm, hạn chế từ kết quả thực nghiệm và so sánh với các phương pháp đối chứng.]
+\subsubsection{2.1. Kết quả tiền đề AC (V3 trên V-JEPA~2 @256px) và bước nhảy lên V-JEPA~2.1 @384px}
+\indent\indent Ở giai đoạn tiền đề trên $6$ video ($8$ nhãn, chưa có \texttt{consult\_document}), các mô hình AC nền V-JEPA~2 ViT-L/16 (@256px, $15$\,fps) đạt mAP ở mức trung bình: \texttt{M0} đạt $0{,}494 \rightarrow 0{,}531$ (làm mượt nhân quả), \texttt{M1} đạt $0{,}569 \rightarrow 0{,}465$ và \texttt{M2} đạt $0{,}498 \rightarrow 0{,}516$; tỉ lệ rò rỉ nhầm lẫn \texttt{IDLE $\rightarrow$ use\_phone} giảm từ $0{,}707$ (V1) xuống $0{,}32$--$0{,}43$.
+
+\indent\indent Khi nâng cấp lên \textbf{V-JEPA~2.1 @384px} ($4$\,fps $\times 16$f, $20$ epoch, ngưỡng cố định $0{,}5$), năng lực nhận dạng AC tăng vọt đáng kể (Bảng~\ref{tab:phongmay-ac-v2}).
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả tiền đề 3 nhánh AC trên V-JEPA~2.1 @384px ($6$ video, $20$ epoch; Offline mAP của \texttt{M2} đạt $0{,}873$).}
+    \label{tab:phongmay-ac-v2}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lccccccc}
+        \hline
+        \textbf{Mô hình AC (384px)}\rule{0pt}{14pt} & \textbf{Params (M)} & \textbf{Best Ep} & \textbf{Raw mAP(8)} & \textbf{Causal mAP(8)} & \textbf{Ep20 mAP} & \textbf{Core-3 mAP} & \textbf{N07 IDLE P(ph)} \\
+        \hline
+        \texttt{M0\_Last1} (Layer 23, 576 ô) & 49,35 & 6 & 0,741 & 0,769 & 0,686 & \textbf{0,932} & 0,268 \\
+        \texttt{M1\_SinkQuad} (Layer 23, nén 62,5\%) & 49,35 & 2 & 0,650 & 0,658 & 0,585 & 0,902 & \textbf{0,094} \\
+        \texttt{M2\_CLFusion} (4 tầng, nén 62,5\%) & 49,40 & 15 & \textbf{0,845} & \textbf{0,855} & \textbf{0,788} & 0,886 & 0,156 \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\indent\indent Kết quả trên Bảng~\ref{tab:phongmay-ac-v2} chứng minh giả thuyết \emph{tương đồng Diving48}: mô hình hợp nhất đa tầng \textbf{\texttt{M2\_CLFusion}} đạt Causal mAP \textbf{0,855} (tăng $+8{,}6$\,pp so với \texttt{M0\_Last1} và vượt xa mức $0{,}53$ của V-JEPA~2 @256px) nhờ tự động dồn $95{,}4\%$ trọng số về tầng nông Layer~5, kéo AP của lớp \texttt{write\_paper} từ $0{,}282$ lên \textbf{0,795} ($9/9$ mẫu đơn nhãn chính xác) và giữ vững cuối epoch (Ep20 đạt $0{,}788$ so với $0{,}686$). Tuy nhiên, bước nén \texttt{SinkQuad} lại làm giảm nhẹ AP của vật thể nhỏ \texttt{use\_phone} ($0{,}934 \rightarrow 0{,}808$), trực tiếp thúc đẩy các cải tiến \texttt{M3\_CLFusion\_Full} và \texttt{Compact\_AC} trên tập $20+$ giờ.
+
+\subsubsection{2.2. Kết quả các cải tiến AC trên bộ dữ liệu Phòng Máy 20+ giờ}
+\indent\indent Bảng~\ref{tab:phongmay-ac-final} là khung tổng hợp thực nghiệm cuối cùng cho cả hai chế độ \textbf{Clip-based AC (chuẩn Diving48)} và \textbf{Causal Online AC} trên tập Phòng Máy chốt $20+$ giờ (đủ $9$ nhãn hành vi + lớp nền \texttt{IDLE}).
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả đối chứng và chi phí tính toán của chuỗi cải tiến AC trên Phòng Máy ($20+$ giờ) [Kiệt cập nhật số liệu].}
+    \label{tab:phongmay-ac-final}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lcccc|ccccc}
+        \hline
+        \textbf{Mô hình AC}\rule{0pt}{14pt} & \textbf{Params} & \textbf{GFLOPs} & \textbf{ms/clip} & \textbf{VRAM} & \textbf{Causal mAP} & \textbf{Clip F1(9)} & \textbf{Tail-6 F1} & \textbf{Top-1} & \textbf{IDLE P(ph)} \\
+        \hline
+        \texttt{Linear/MeanPool} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \texttt{Meta\_MultiLevel} (Diving48) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \texttt{M0\_Last1} & 49,35 & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \texttt{M2\_CLFusion} & 49,40 & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \texttt{M3\_CLFusion\_Full} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \texttt{Compact\_AC} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \texttt{AC+} (Cải tiến sau XAI) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\subsubsection{2.3. Phân tích từng lớp hành vi, tách nhiễu \texttt{IDLE}, làm mượt nhân quả và \texttt{LOSO-CV}}
+\indent\indent Mục này điền biểu đồ AP/F1 từng lớp (nhấn mạnh mức phục hồi của \texttt{use\_phone}, \texttt{write\_paper}, \texttt{consult\_document}), ma trận nhầm lẫn, phân tích hiệu quả làm mượt nhân quả và độ ổn định qua \texttt{LOSO-CV} trên $20+$ giờ dữ liệu.
+
+% Mẫu chèn biểu đồ kết quả AC trên Phòng Máy:
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.92\linewidth]{images/part-02/chap-03/phongmay_ac_results.png}
+%     \vspace{0.3cm}
+%     \caption{So sánh AP từng lớp, đường cong mAP và hiệu quả tách nhiễu IDLE của các phiên bản AC cải tiến.}
+%     \label{fig:phongmay-ac-res}
+% \end{figure}

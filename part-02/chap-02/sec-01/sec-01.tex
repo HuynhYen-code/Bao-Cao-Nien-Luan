@@ -1,8 +1,48 @@
-\subsection{1. Thiết kế hệ thống}
+% [Phân công chính: Kiệt]
+\subsection{1. Xây dựng và chuẩn hóa bộ dữ liệu Phòng Máy (20+ giờ)}
 
-\subsubsection{1.1. Kiến trúc tổng quan}
-\indent\indent [Trình bày kiến trúc tổng thể của hệ thống hoặc quy trình xử lý dữ liệu gồm các thành phần chính sau:]\vspace{-0.1cm}
-\begin{itemize}[label={--}, itemsep=2pt]
-    \item \textbf{Thành phần 1:} [Mô tả chức năng và giao diện trao đổi dữ liệu.]
-    \item \textbf{Thành phần 2:} [Mô tả thuật toán, mô hình hoặc dịch vụ xử lý chính.]
-\end{itemize}
+\subsubsection{1.1. Quy trình thu thập, chuẩn hóa video \texttt{448p\_8fps} và trích xuất vùng quan tâm (ROI)}
+\indent\indent Bộ dữ liệu Phòng Máy được thu thập tại phòng thực hành máy tính thực tế bằng camera tĩnh đặt ở góc nhìn thứ ba, ghi lại thao tác làm việc tự nhiên của nhiều chủ thể (sử dụng cả máy tính để bàn lẫn laptop). Video gốc được chuẩn hóa về định dạng MP4 \texttt{448p\_8fps} để khớp trực tiếp với giao thức lấy mẫu $32$ khung hình tại $8$\,fps ($T_{\text{obs}} = 4{,}0$\,s) của V-JEPA~2.1 (@384px) mà không giải mã dư khung hình (mốc sơ bộ $18$ video $\approx 4{,}53$\,GB). Từng góc máy được áp dụng cửa sổ cắt vùng quan tâm (ROI crop) nhằm loại bỏ phần tường trống và nhiễu ngoài khu vực bàn làm việc.
+
+\subsubsection{1.2. Hệ thống 9 nhãn hành vi BORIS (+ \texttt{IDLE}) và tăng cường cân bằng đuôi dài}
+\indent\indent Các sự kiện hành vi được gán nhãn khoảng thời gian bắt đầu--kết thúc bằng phần mềm BORIS~\cite{friard2016boris} theo $9$ nhãn chuẩn hóa, chia thành nhóm phổ biến \textbf{Core-3} (\texttt{operate\_mouse}, \texttt{type\_keyboard}, \texttt{use\_phone}) và nhóm hiếm \textbf{Tail-6} ($6$ hành vi còn lại). Riêng cho bài toán \textbf{Causal Online AC}, các khoảng nghỉ không thuộc $9$ hành vi được gán nhãn nền \texttt{IDLE}. Bảng~\ref{tab:phongmay-stats} trình bày phân bố mốc sơ bộ $18$ video ($14{,}2$ giờ, $8$ chủ thể \texttt{N01--N08}, $1\,364$ sự kiện) kèm cột cập nhật sau khi chốt bộ dữ liệu \textbf{20+ giờ}.
+
+\begin{table}[H]
+    \centering
+    \caption{Phân bố $9$ lớp hành vi trong bộ dữ liệu Phòng Máy (mốc $18$ video / $1\,364$ sự kiện và cột chốt cuối $20+$ giờ).}
+    \label{tab:phongmay-stats}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{7pt}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{llccccc}
+        \hline
+        \textbf{Nhãn hành vi}\rule{0pt}{14pt} & \textbf{Nhóm} & \textbf{Số SK (18 vid)} & \textbf{Tỉ lệ (\%)} & \textbf{\% Thời lượng} & \textbf{Trung vị (s)} & \textbf{Số SK (20+h Chốt)} \\
+        \hline
+        \texttt{operate\_mouse} & Core-3 & 578 & 42,4 & 50,0 & 16,1 & \texttt{[TBD]} \\
+        \texttt{type\_keyboard} & Core-3 & 527 & 38,6 & 31,6 & 11,6 & \texttt{[TBD]} \\
+        \texttt{write\_paper} & Tail-6 & 86 & 6,3 & 4,8 & 10,2 & \texttt{[TBD]} \\
+        \texttt{use\_phone} & Core-3 & 60 & 4,4 & 9,0 & 14,3 & \texttt{[TBD]} \\
+        \texttt{drink\_from\_container} & Tail-6 & 28 & 2,1 & 0,7 & 7,8 & \texttt{[TBD]} \\
+        \texttt{leave\_workstation} & Tail-6 & 27 & 2,0 & 0,2 & 1,9 & \texttt{[TBD]} \\
+        \texttt{return\_to\_workstation} & Tail-6 & 24 & 1,8 & 0,3 & 3,2 & \texttt{[TBD]} \\
+        \texttt{rest\_head\_on\_desk} & Tail-6 & 21 & 1,5 & 2,5 & 15,1 & \texttt{[TBD]} \\
+        \texttt{consult\_document} & Tail-6 & 13 & 1,0 & 0,8 & 17,8 & \texttt{[TBD]} \\
+        \hline
+        \textbf{Tổng cộng} & \textbf{9 lớp} & \textbf{1\,364} & \textbf{100,0} & \textbf{100,0} & -- & \textbf{\texttt{[TBD]}} \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\indent\indent Ở mốc $18$ video, độ mất cân bằng đầu--đuôi lên tới $578 / 13 \approx 44\times$, và tập Val chỉ có $1$--$7$ mẫu cho mỗi lớp đuôi; các hành vi chuyển trạng thái như \texttt{leave\_workstation} ($1{,}9$\,s) và \texttt{return\_to\_workstation} ($3{,}2$\,s) diễn ra rất nhanh. Quá trình chốt bộ dữ liệu lên \textbf{20+ giờ} chủ động bổ sung thêm các mẫu long-tail và chủ thể dùng laptop để cải thiện độ cân bằng và ý nghĩa thống kê cho cả AC lẫn AA.
+
+\subsubsection{1.3. Phân chia độc lập chủ thể (Subject-Disjoint / LOSO-CV) dùng chung cho AC và AA}
+\indent\indent Cả hai nhánh AC và AA đều sử dụng chung nguyên tắc \textbf{tách độc lập chủ thể} để loại bỏ hoàn toàn rò rỉ danh tính người làm việc: mốc $18$ video chia $6$ chủ thể huấn luyện (\texttt{N01, N03, N04, N05, N06, N08}, $13$ video) và $2$ chủ thể kiểm định chưa gặp (\texttt{N02, N07}, $5$ video, $308$ sự kiện AA hợp lệ). Sau khi chốt dữ liệu $20+$ giờ, báo cáo áp dụng kiểm định chéo \textbf{LOSO-CV} trên cùng phân chia cho cả AC lẫn AA, với tầm dự đoán AA khớp nguyên bước tubelet $\tau_a \in \{0{,}25;\ 0{,}50;\ 1{,}00\}$\,s ($0\%$ rò rỉ tương lai).
+
+% Mẫu chèn biểu đồ phân bố dữ liệu Phòng Máy (mốc chốt 20+ giờ):
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{images/part-02/chap-02/phongmay_dataset_dist.png}
+%     \vspace{0.3cm}
+%     \caption{Phân bố số lượng sự kiện và thời lượng 9 lớp hành vi theo từng chủ thể trong bộ dữ liệu Phòng Máy (20+ giờ).}
+%     \label{fig:phongmay-dist}
+% \end{figure}

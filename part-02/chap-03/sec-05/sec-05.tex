@@ -1,8 +1,8 @@
 % [Phân công chính: Phi Yên chủ trì | Phối hợp: Kiệt đối chiếu số liệu AC]
 \subsection{5. Đối sánh tổng hợp AC -- AA, nghiên cứu cắt bỏ và thảo luận}
 
-\subsubsection{5.1. Đối sánh AC và AA trên Phòng Máy: Kiểm chứng tương đồng Diving48 \& Khoảng cách dự báo sớm}
-\indent\indent Khi đặt hai kết quả song song trên cùng tập dữ liệu Phòng Máy (camera tĩnh góc nhìn thứ ba), ta thu được bức tranh hoàn chỉnh về khả năng hiểu biết hành động của V-JEPA~2.1:
+\subsubsection{5.1. Đối sánh AC và AA trên phòng máy: Kiểm chứng tương đồng Diving48 \& Khoảng cách dự báo sớm}
+\indent\indent Khi đặt hai kết quả song song trên cùng tập dữ liệu phòng máy (camera tĩnh góc nhìn thứ ba), ta thu được bức tranh hoàn chỉnh về khả năng hiểu biết hành động của V-JEPA~2.1:
 \begin{itemize}[label={--}, itemsep=2pt]
     \item \textbf{Khả năng biểu diễn hiện tại (AC) cao vượt trội so với dự báo sớm (AA):} Ở mức sơ bộ, nhánh AC đã đạt Causal mAP $0{,}855$ (\texttt{Core-3 mAP} $0{,}89$--$0{,}93$), trong khi nhánh AA mới đạt Macro-F1 $0{,}531$--$0{,}536$ (và chỉ $0{,}412$ ở $\tau_a = 1{,}00$\,s). Điều này chứng minh rằng \emph{đặc trưng V-JEPA~2.1 đủ mạnh để phân tách các hành vi phi thiên kiến bối cảnh kiểu Diving48 khi hành động đang diễn ra}, và điểm nghẽn chính của AA nằm ở \textbf{khoảng cách dự báo sớm (\emph{Anticipation Gap})} do tín hiệu khởi phát trước khi chạm vật thể rất mơ hồ.
     \item \textbf{Tính bổ trợ chiến lược giữa hai nhánh:} Kết quả phân bổ $95{,}4\%$ trọng số vào Layer~5 ở nhánh AC (\texttt{M2\_CLFusion}) cung cấp bằng chứng trực tiếp cho việc giữ lại đặc trưng đa tầng nông--sâu trong \texttt{V5A/V5B} của nhánh AA. \texttt{[TBD: điền bảng đối sánh trực tiếp AC+ so với V5+ trên cùng bộ nhãn và LOSO-CV 20+ giờ]}.

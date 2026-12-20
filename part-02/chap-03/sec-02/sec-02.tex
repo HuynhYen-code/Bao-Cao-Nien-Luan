@@ -1,5 +1,5 @@
 % [Phân công chính: Kiệt]
-\subsection{2. Kết quả Nhận dạng hành động (AC) trên bộ dữ liệu Phòng Máy}
+\subsection{2. Kết quả Nhận dạng hành động (AC) trên bộ dữ liệu phòng máy}
 
 \subsubsection{2.1. Kết quả tiền đề AC (V3 trên V-JEPA~2 @256px) và bước nhảy lên V-JEPA~2.1 @384px}
 \indent\indent Ở giai đoạn tiền đề trên $6$ video ($8$ nhãn, chưa có \texttt{consult\_document}), các mô hình AC nền V-JEPA~2 ViT-L/16 (@256px, $15$\,fps) đạt mAP ở mức trung bình: \texttt{M0} đạt $0{,}494 \rightarrow 0{,}531$ (làm mượt nhân quả), \texttt{M1} đạt $0{,}569 \rightarrow 0{,}465$ và \texttt{M2} đạt $0{,}498 \rightarrow 0{,}516$; tỉ lệ rò rỉ nhầm lẫn \texttt{IDLE $\rightarrow$ use\_phone} giảm từ $0{,}707$ (V1) xuống $0{,}32$--$0{,}43$.
@@ -26,12 +26,12 @@
 
 \indent\indent Kết quả trên Bảng~\ref{tab:phongmay-ac-v2} chứng minh giả thuyết \emph{tương đồng Diving48}: mô hình hợp nhất đa tầng \textbf{\texttt{M2\_CLFusion}} đạt Causal mAP \textbf{0,855} (tăng $+8{,}6$\,pp so với \texttt{M0\_Last1} và vượt xa mức $0{,}53$ của V-JEPA~2 @256px) nhờ tự động dồn $95{,}4\%$ trọng số về tầng nông Layer~5, kéo AP của lớp \texttt{write\_paper} từ $0{,}282$ lên \textbf{0,795} ($9/9$ mẫu đơn nhãn chính xác) và giữ vững cuối epoch (Ep20 đạt $0{,}788$ so với $0{,}686$). Tuy nhiên, bước nén \texttt{SinkQuad} lại làm giảm nhẹ AP của vật thể nhỏ \texttt{use\_phone} ($0{,}934 \rightarrow 0{,}808$), trực tiếp thúc đẩy các cải tiến \texttt{M3\_CLFusion\_Full} và \texttt{Compact\_AC} trên tập $20+$ giờ.
 
-\subsubsection{2.2. Kết quả các cải tiến AC trên bộ dữ liệu Phòng Máy 20+ giờ}
-\indent\indent Bảng~\ref{tab:phongmay-ac-final} là khung tổng hợp thực nghiệm cuối cùng cho cả hai chế độ \textbf{Clip-based AC (chuẩn Diving48)} và \textbf{Causal Online AC} trên tập Phòng Máy chốt $20+$ giờ (đủ $9$ nhãn hành vi + lớp nền \texttt{IDLE}).
+\subsubsection{2.2. Kết quả các cải tiến AC trên bộ dữ liệu phòng máy 20+ giờ}
+\indent\indent Bảng~\ref{tab:phongmay-ac-final} là khung tổng hợp thực nghiệm cuối cùng cho cả hai chế độ \textbf{Clip-based AC (chuẩn Diving48)} và \textbf{Causal Online AC} trên tập phòng máy chốt $20+$ giờ (đủ $9$ nhãn hành vi + lớp nền \texttt{IDLE}).
 
 \begin{table}[H]
     \centering
-    \caption{Kết quả đối chứng và chi phí tính toán của chuỗi cải tiến AC trên Phòng Máy ($20+$ giờ) [Kiệt cập nhật số liệu].}
+    \caption{Kết quả đối chứng và chi phí tính toán của chuỗi cải tiến AC trên phòng máy ($20+$ giờ) [Kiệt cập nhật số liệu].}
     \label{tab:phongmay-ac-final}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{4pt}
@@ -54,7 +54,7 @@
 \subsubsection{2.3. Phân tích từng lớp hành vi, tách nhiễu \texttt{IDLE}, làm mượt nhân quả và \texttt{LOSO-CV}}
 \indent\indent Mục này điền biểu đồ AP/F1 từng lớp (nhấn mạnh mức phục hồi của \texttt{use\_phone}, \texttt{write\_paper}, \texttt{consult\_document}), ma trận nhầm lẫn, phân tích hiệu quả làm mượt nhân quả và độ ổn định qua \texttt{LOSO-CV} trên $20+$ giờ dữ liệu.
 
-% Mẫu chèn biểu đồ kết quả AC trên Phòng Máy:
+% Mẫu chèn biểu đồ kết quả AC trên phòng máy:
 % \begin{figure}[H]
 %     \centering
 %     \includegraphics[width=0.92\linewidth]{images/part-02/chap-03/phongmay_ac_results.png}

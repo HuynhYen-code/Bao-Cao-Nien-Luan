@@ -1,5 +1,5 @@
 % [Phân công chính: Phi Yên]
-\subsection{3. Kết quả Dự đoán sớm hành động (AA) trên bộ dữ liệu Phòng Máy}
+\subsection{3. Kết quả Dự đoán sớm hành động (AA) trên bộ dữ liệu phòng máy}
 
 \subsubsection{3.1. Kết quả tiền đề AA (V3 trên V-JEPA~2 @256px) so với Prior Markov}
 \indent\indent Thử nghiệm sớm V3 ($6$ video, $8$ nhãn, $n=459$ clip AA) cho thấy các probe lớn trên V-JEPA~2 @256px hầu như chỉ tiệm cận mô hình chuyển tiếp phi thị giác \texttt{Markov\_Prior} (Top-1 $0{,}673$, Macro-F1 $0{,}306$): \texttt{M0 Baseline} ($49{,}3$\,M) đạt Macro-F1 $0{,}406$ / Top-1 $0{,}647$, \texttt{M1 +L1} ($50{,}4$\,M) đạt $0{,}411$ / $0{,}675$, còn \texttt{M2 Full} ($50{,}4$\,M) tụt xuống $0{,}287$ do quá tham số. F1 các lớp đuôi hầu như bằng $0$.
@@ -9,7 +9,7 @@
 
 \begin{table}[H]
     \centering
-    \caption{Đối chứng Hiệu năng $\times$ Chi phí tính toán của chuỗi V5-AA trên Phòng Máy (NVIDIA L4; Primary $n=616$, Benchmark 1\,s $n=308$).}
+    \caption{Đối chứng Hiệu năng $\times$ Chi phí tính toán của chuỗi V5-AA trên phòng máy (NVIDIA L4; Primary $n=616$, Benchmark 1\,s $n=308$).}
     \label{tab:phongmay-v5-pareto}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{4pt}

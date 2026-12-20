@@ -1,7 +1,7 @@
 % [Phân công chính: Phi Yên]
 \subsection{3. Thiết kế và cải tiến nhánh Dự đoán sớm hành động}
 
-\indent\indent Kế thừa bài học về giá trị của đặc trưng đa tầng từ nhánh AC, nhánh dự đoán sớm hành động AA phải giải quyết thêm hai thách thức đặc thù: mô hình chỉ được phép quan sát chuỗi ngữ cảnh kết thúc trước mốc khởi phát hành động một khoảng $\tau_a > 0$ giây~\cite{furnari2020rolling,girdhar2021anticipative} và phải duy trì tính tổng quát xuyên miền giữa bộ dữ liệu Phòng Máy góc nhìn thứ ba tĩnh với tập \texttt{ek100\_dev\_80v} góc nhìn thứ nhất~\cite{damen2022rescaling}. Để đạt đồng thời độ chính xác cao trên các lớp đuôi dài và hiệu suất tính toán gọn nhẹ, đề tài xây dựng họ kiến trúc thăm dò tiến hóa theo ba thế hệ liên tiếp gồm \texttt{V4\_Core}, chuỗi đa tầng và đa tương lai \texttt{V5A}--\texttt{V5C}, cùng thế hệ tinh chỉnh dẫn hướng bởi XAI \texttt{V6A}--\texttt{V6D} cụ thể hóa nhánh \texttt{V5+} trên bộ dữ liệu chốt $20{,}82$ giờ.
+\indent\indent Kế thừa bài học về giá trị của đặc trưng đa tầng từ nhánh AC, nhánh dự đoán sớm hành động AA phải giải quyết thêm hai thách thức đặc thù: mô hình chỉ được phép quan sát chuỗi ngữ cảnh kết thúc trước mốc khởi phát hành động một khoảng $\tau_a > 0$ giây~\cite{furnari2020rolling,girdhar2021anticipative} và phải duy trì tính tổng quát xuyên miền giữa bộ dữ liệu phòng máy góc nhìn thứ ba tĩnh với tập \texttt{ek100\_dev\_80v} góc nhìn thứ nhất~\cite{damen2022rescaling}. Để đạt đồng thời độ chính xác cao trên các lớp đuôi dài và hiệu suất tính toán gọn nhẹ, đề tài xây dựng họ kiến trúc thăm dò tiến hóa theo ba thế hệ liên tiếp gồm \texttt{V4\_Core}, chuỗi đa tầng và đa tương lai \texttt{V5A}--\texttt{V5C}, cùng thế hệ tinh chỉnh dẫn hướng bởi XAI \texttt{V6A}--\texttt{V6D} cụ thể hóa nhánh \texttt{V5+} trên bộ dữ liệu chốt $20{,}82$ giờ.
 
 % Mẫu chèn sơ đồ kiến trúc V4 -> V5 -> V6:
 % \begin{figure}[H]
@@ -77,7 +77,7 @@ trong đó mỗi hàng của $\hat{Z} \in \mathbb{R}^{K \times D}$ là vector $z
     \mathcal{L}_{\text{CILA}}(z, y) = \mathcal{L}_{\text{CE}}\!\left(z + \tau_{\text{la}}\, m(z, y) \odot \left(\log \pi - \log \pi_y \mathbf{1}\right),\; y\right),
     \label{eq:cila}
 \end{equation}
-trong đó $\odot$ là phép nhân từng phần tử, $\tau_{\text{la}}$ kiểm soát mức độ bù tiên nghiệm tổng thể và $\alpha_{\text{cila}}$ kiểm soát tỉ trọng tập trung vào các cặp lớp thực sự dễ nhầm lẫn trên chính mẫu đó. Kiến trúc \texttt{V5B} được giữ thống nhất hoàn toàn một đối một trên cả hai miền Phòng Máy và \texttt{ek100\_dev\_80v}.
+trong đó $\odot$ là phép nhân từng phần tử, $\tau_{\text{la}}$ kiểm soát mức độ bù tiên nghiệm tổng thể và $\alpha_{\text{cila}}$ kiểm soát tỉ trọng tập trung vào các cặp lớp thực sự dễ nhầm lẫn trên chính mẫu đó. Kiến trúc \texttt{V5B} được giữ thống nhất hoàn toàn một đối một trên cả hai miền phòng máy và \texttt{ek100\_dev\_80v}.
 
 \subsubsection{3.5. Mở rộng \texttt{V5C} và thế hệ tinh chỉnh dẫn hướng bởi XAI \texttt{V6A}--\texttt{V6D}}
 \indent\indent Nhằm khai thác sâu hơn cấu trúc chuyển tiếp của camera tĩnh, biến thể \texttt{V5C} có kích thước $11{,}10$ triệu tham số bổ sung cơ chế chú ý kép Dual-AGA đưa thông tin hành động hiện tại vào điều kiện hóa truy vấn tương lai cùng đầu phụ phân biệt giữ nguyên hay chuyển tiếp hành vi. Bên cạnh đó, hệ thống cũng cài đặt thêm hai phép hiệu chỉnh hậu xử lý gồm \texttt{BS-cRT} theo hướng tách biệt biểu diễn và bộ phân lớp của Kang và cộng sự~\cite{kang2020decoupling} và nhân tiên nghiệm ma trận chuyển tiếp \texttt{TransPrior} để kiểm chứng thực nghiệm công bằng.
@@ -100,18 +100,18 @@ trong đó $r_h$ là tham số độ dốc thô học được của đầu chú
         \hline
         \textbf{Phiên bản AA}\rule{0pt}{14pt} & \textbf{Thành phần cốt lõi} & \textbf{Đặc trưng đầu vào} & \textbf{Loss / Hiệu chỉnh} & \textbf{Phạm vi} \\
         \hline
-        \texttt{Markov\_Prior} & Ma trận $P(a_{\text{next}} \mid a_{\text{prev}})$ & Phi thị giác & Laplace Prior & Phòng Máy \\
-        \texttt{Linear/MeanPool} & Gộp trung bình + tuyến tính & Tầng cuối encoder & CE / Logit-Adj & Phòng Máy \& \texttt{dev80} \\
-        \texttt{B0\_Meta} & \texttt{AttentivePooler}, 49,35\,M & Tầng cuối + pred 1024-D & Sigmoid Focal & EK100 \& Phòng Máy \\
-        \texttt{B1\_Meta+LA} & \texttt{AttentivePooler}, 49,35\,M & Tầng cuối + pred 1024-D & Logit-Adjusted CE & Phòng Máy \\
-        \texttt{V4\_Core} & 384-D, HaloTok, MATA, TRS, 7,29\,M & Tầng cuối + pred 1664-D & Logit-Adjusted CE & Phòng Máy \& \texttt{dev80} \\
-        \texttt{V5A} & V4 + Gated 4L + B-AGA, 9,46\,M & 4 tầng + pred 1664-D & Logit-Adjusted CE & Phòng Máy \& \texttt{dev80} \\
-        \texttt{V5B} & V5A + $K=4$ trực giao, 9,46\,M & 4 tầng + pred 1664-D & CILA Loss & Phòng Máy \& \texttt{dev80} \\
-        \texttt{V5C} & V5B + Dual-AGA, 11,10\,M & 4 tầng + pred 1664-D & CILA + Stay/Trans & Phòng Máy \\
-        \texttt{V6A} (\texttt{V5+}) & \texttt{V5B\_2L} + \texttt{ALiBiRecencyTRS} & 2 tầng giữa + pred 1664-D & CILA Loss & Phòng Máy 20,82\,h \\
-        \texttt{V6B} (\texttt{V5+}) & \texttt{V5B\_2L} + \texttt{Decoupled AuxCurr} & 2 tầng giữa + pred 1664-D & CILA + $\lambda_{\text{curr}}$ CE & Phòng Máy 20,82\,h \\
-        \texttt{V6C} (\texttt{V5+}) & \texttt{V5B\_2L} + \texttt{DomainReg} 12\% & 2 tầng giữa + pred 1664-D & CILA, $\tau_{\text{la}}=0{,}40$ & Phòng Máy 20,82\,h \\
-        \texttt{V6D} (\texttt{V5+}) & \texttt{V5B\_2L} cắt bỏ $K=1$ vs. $K=4$ & 2 tầng giữa + pred 1664-D & CILA Loss & Phòng Máy 20,82\,h \\
+        \texttt{Markov\_Prior} & Ma trận $P(a_{\text{next}} \mid a_{\text{prev}})$ & Phi thị giác & Laplace Prior & phòng máy \\
+        \texttt{Linear/MeanPool} & Gộp trung bình + tuyến tính & Tầng cuối encoder & CE / Logit-Adj & phòng máy \& \texttt{dev80} \\
+        \texttt{B0\_Meta} & \texttt{AttentivePooler}, 49,35\,M & Tầng cuối + pred 1024-D & Sigmoid Focal & EK100 \& phòng máy \\
+        \texttt{B1\_Meta+LA} & \texttt{AttentivePooler}, 49,35\,M & Tầng cuối + pred 1024-D & Logit-Adjusted CE & phòng máy \\
+        \texttt{V4\_Core} & 384-D, HaloTok, MATA, TRS, 7,29\,M & Tầng cuối + pred 1664-D & Logit-Adjusted CE & phòng máy \& \texttt{dev80} \\
+        \texttt{V5A} & V4 + Gated 4L + B-AGA, 9,46\,M & 4 tầng + pred 1664-D & Logit-Adjusted CE & phòng máy \& \texttt{dev80} \\
+        \texttt{V5B} & V5A + $K=4$ trực giao, 9,46\,M & 4 tầng + pred 1664-D & CILA Loss & phòng máy \& \texttt{dev80} \\
+        \texttt{V5C} & V5B + Dual-AGA, 11,10\,M & 4 tầng + pred 1664-D & CILA + Stay/Trans & phòng máy \\
+        \texttt{V6A} (\texttt{V5+}) & \texttt{V5B\_2L} + \texttt{ALiBiRecencyTRS} & 2 tầng giữa + pred 1664-D & CILA Loss & phòng máy 20,82\,h \\
+        \texttt{V6B} (\texttt{V5+}) & \texttt{V5B\_2L} + \texttt{Decoupled AuxCurr} & 2 tầng giữa + pred 1664-D & CILA + $\lambda_{\text{curr}}$ CE & phòng máy 20,82\,h \\
+        \texttt{V6C} (\texttt{V5+}) & \texttt{V5B\_2L} + \texttt{DomainReg} 12\% & 2 tầng giữa + pred 1664-D & CILA, $\tau_{\text{la}}=0{,}40$ & phòng máy 20,82\,h \\
+        \texttt{V6D} (\texttt{V5+}) & \texttt{V5B\_2L} cắt bỏ $K=1$ vs. $K=4$ & 2 tầng giữa + pred 1664-D & CILA Loss & phòng máy 20,82\,h \\
         \hline
     \end{tabular}}
 \end{table}

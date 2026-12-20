@@ -2,7 +2,7 @@
 \subsection{1. Kết quả kiểm toán giao thức và đối chứng AA trên EPIC-KITCHENS-100}
 
 \subsubsection{1.1. Tác động của rò rỉ tương lai, sharding 64-GPU và độ phân giải trên probe Meta}
-\indent\indent Bảng~\ref{tab:ek100-audit-3mode} tổng hợp kết quả kiểm toán probe chính thức của Meta (V-JEPA~2 ViT-L/16 @256px) theo lịch chia tải Exact-1x trên hai độ phân giải $292$p và $1080$p gốc. Số liệu xác nhận mốc công bố $32{,}7\%$ Action Recall@5 tái lập được trong giao thức gốc ($31{,}35\%$ Exact-1x Unmasked; $32{,}63\%$ Masked ở $1080$p; Bootstrap 95\% CI: $33{,}27\ [32{,}11;\ 34{,}29]$), nhưng bị thổi phồng mạnh bởi rò rỉ tương lai.
+\indent\indent Bảng~\ref{tab:ek100-audit-3mode} tổng hợp kết quả kiểm toán probe chính thức của Meta (V-JEPA~2 ViT-L/16 @256px) theo lịch chia tải Exact-1x trên hai độ phân giải $292$p và $1080$p gốc. Số liệu xác nhận mốc công bố $32{,}7\%$ Action R@5 tái lập được trong giao thức gốc ($31{,}35\%$ Exact-1x Unmasked; $32{,}63\%$ Masked ở $1080$p; Bootstrap 95\% CI: $33{,}27\ [32{,}11;\ 34{,}29]$), nhưng bị thổi phồng mạnh bởi rò rỉ tương lai.
 
 \begin{table}[H]
     \centering

@@ -1,12 +1,12 @@
 % [Phân công chính: Kiệt]
 \subsection{2. Thiết kế và cải tiến nhánh Nhận dạng hành động}
 
-\indent\indent Sau khi chuẩn hóa bộ dữ liệu Phòng Máy ở Mục~1, bước tiếp theo là khảo sát và thiết kế kiến trúc cho nhánh nhận dạng hành động AC. Nhánh này giữ vai trò kép trong cấu trúc nghiên cứu: một mặt thiết lập cận trên năng lực phân biệt biểu diễn động học tinh vi của bộ khung đóng băng V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} trong môi trường phi thiên kiến bối cảnh tương đồng Diving48~\cite{li2018resound}, mặt khác giải quyết trực tiếp bài toán giám sát hành vi liên tục theo thời gian thực tại phòng thực hành máy tính.
+\indent\indent Sau khi chuẩn hóa bộ dữ liệu phòng máy ở Mục~1, bước tiếp theo là khảo sát và thiết kế kiến trúc cho nhánh nhận dạng hành động AC. Nhánh này giữ vai trò kép trong cấu trúc nghiên cứu: một mặt thiết lập cận trên năng lực phân biệt biểu diễn động học tinh vi của bộ khung đóng băng V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} trong môi trường phi thiên kiến bối cảnh tương đồng Diving48~\cite{li2018resound}, mặt khác giải quyết trực tiếp bài toán giám sát hành vi liên tục theo thời gian thực tại phòng thực hành máy tính.
 
 \subsubsection{2.1. Hai chế độ đánh giá và định thức toán học của nhánh AC}
 \indent\indent Để đo lường toàn diện cả chất lượng biểu diễn lẫn tính khả dụng khi triển khai thực tế, nhánh AC được xây dựng trên hai chế độ đánh giá bổ trợ nhau. Ở chế độ phân loại đoạn hành động theo chuẩn Diving48, mỗi mẫu đầu vào là một đoạn video được cắt nằm hoàn toàn bên trong khoảng sự kiện $[t_s, t_e]$ đã biết ranh giới, ánh xạ tới một nhãn đơn $y \in \{1, \dots, C\}$ với $C = 9$ hành vi mục tiêu. Chế độ này loại trừ ảnh hưởng của trạng thái nền tĩnh để phản ánh thuần túy độ nhạy của mô hình đối với động học bàn tay và vật thể nhỏ, được đánh giá bằng các chỉ số độ chính xác Top-1, Macro-F1 và Tail-6 F1.
 
-\indent\indent Ở chế độ nhận dạng trực tuyến nhân quả, hệ thống vận hành trên một cửa sổ trượt chỉ sử dụng dữ liệu quá khứ $[t - T_{\text{ac}}, t]$ dọc theo toàn bộ chiều dài video gốc, bao gồm cả các khoảng nghỉ thuộc lớp nền \texttt{IDLE}. Tại mỗi mốc thời gian $t$, mô hình dự đoán một vector xác suất đa nhãn $\hat{p}(t) \in [0, 1]^C$ biểu diễn khả năng diễn ra đồng thời của các hành vi đang hoạt động. Hiệu năng của chế độ này được đo bằng Raw mAP, Causal mAP sau bước làm mượt nhân quả, Core-3 mAP, Macro-F1 và xác suất dương tính giả trên nền tĩnh $P(\texttt{use\_phone} \mid \texttt{IDLE})$, qua đó kiểm soát trực tiếp hiện tượng báo động giả trên nhóm người dùng máy tính xách tay.
+\indent\indent Ở chế độ nhận dạng trực tuyến nhân quả, hệ thống vận hành trên một cửa sổ trượt chỉ sử dụng dữ liệu quá khứ $[t - T_{\text{ac}}, t]$ dọc theo toàn bộ chiều dài video gốc, bao gồm cả các đoạn nền không gán nhãn thuộc lớp nền \texttt{IDLE}. Tại mỗi mốc thời gian $t$, mô hình dự đoán một vector xác suất đa nhãn $\hat{p}(t) \in [0, 1]^C$ biểu diễn khả năng diễn ra đồng thời của các hành vi đang hoạt động. Hiệu năng của chế độ này được đo bằng Raw mAP, Causal mAP sau bước làm mượt nhân quả, Core-3 mAP, Macro-F1 và xác suất dương tính giả trên nền tĩnh $P(\texttt{use\_phone} \mid \texttt{IDLE})$, qua đó kiểm soát trực tiếp hiện tượng báo động giả trên nhóm người dùng máy tính xách tay.
 
 \subsubsection{2.2. Khai thác đặc trưng đa tầng V-JEPA~2.1 và hợp nhất theo từng token}
 \indent\indent Các bộ thăm dò cơ sở truyền thống thường chỉ lấy đặc trưng từ tầng sâu cuối cùng của mạng Vision Transformer~\cite{dosovitskiy2021vit}, vốn tập trung vào ngữ nghĩa trừu tượng toàn cục và dễ làm suy giảm đường biên của các thao tác nhỏ như cầm bút viết ghi chú hay sử dụng điện thoại. Tận dụng cơ chế giám sát tự thân sâu của V-JEPA~2.1~\cite{murlabadia2026vjepa2_1}, đề tài trích xuất đồng thời bốn tầng độ sâu đã chuẩn hóa tại các chỉ số khối $[5, 11, 17, 23]$ trên biến thể ViT-L/16. Tại độ phân giải đầu vào $384$ điểm ảnh, mỗi tầng cung cấp tensor đặc trưng $X^{(\ell)} \in \mathbb{R}^{T_{\text{enc}} \times S \times D_{\text{enc}}}$, trong đó $T_{\text{enc}}$ là số bước thời gian sau phép gộp tubelet, $S = 24 \times 24 = 576$ là số token không gian và $D_{\text{enc}} = 1\,024$ là chiều biểu diễn của mỗi token.
@@ -20,7 +20,7 @@ trong đó $\parallel$ biểu thị phép ghép nối theo chiều đặc trưng
 
 \indent\indent Ở vòng thực nghiệm AC tiền đề trên nền khối gộp chú ý \texttt{AttentivePooler} với khoảng $49{,}35$ đến $49{,}40$ triệu tham số, ba cấu hình tăng tiến được đối chứng gồm \texttt{M0\_Last1} chỉ dùng tầng cuối thứ $23$ với trọn vẹn $576$ token, \texttt{M1\_SinkQuad} dùng tầng cuối kết hợp nén nền $62{,}5\%$, và \texttt{M2\_CLFusion} tích hợp hợp nhất bốn tầng theo Phương trình~\eqref{eq:ac-clfusion} đi kèm nén nền \texttt{SinkQuad}. Cách thiết kế tách biệt từng thành phần này cho phép lượng hóa độc lập đóng góp của bước nén nền cũng như cơ chế hợp nhất đa tầng.
 
-\subsubsection{2.3. Chuỗi cải tiến nhánh AC trên bộ dữ liệu Phòng Máy $20{,}82$ giờ}
+\subsubsection{2.3. Chuỗi cải tiến nhánh AC trên bộ dữ liệu phòng máy $20{,}82$ giờ}
 \indent\indent Phân tích kết quả tiền đề cho thấy mặc dù bước nén \texttt{SinkQuad} trong \texttt{M2\_CLFusion} hạn chế tốt báo động giả trên nền \texttt{IDLE}, việc gom nhóm không gian vẫn gây hao hụt chi tiết cục bộ đối với vật thể nhỏ như điện thoại. Đồng thời, kích thước tham số gần $49{,}4$ triệu khiến chi phí tính toán còn cao và tiềm ẩn nguy cơ quá khớp trên sáu lớp đuôi dài. Trên bộ dữ liệu chốt $20{,}82$ giờ, nhánh AC triển khai nối tiếp ba hướng cải tiến trọng tâm.
 
 \indent\indent Thứ nhất, mô hình \texttt{M3\_CLFusion\_Full} loại bỏ hoàn toàn bước nén \texttt{SinkQuad} để giữ nguyên $100\%$ lưới không gian $24 \times 24 = 576$ token bên cạnh mô-đun \texttt{CrossLayerTokenWiseFusion}. Thiết lập này tách biệt rạch ròi lợi ích của hợp nhất đa tầng với hiệu ứng mất mát do nén không gian, nhằm bảo toàn tối đa dấu hiệu thị giác của các vật thể nhỏ như điện thoại, bút viết và tài liệu.
@@ -44,7 +44,7 @@ trong đó $\tilde{p}_c(t)$ là xác suất đã làm mượt tại thời đi�
 
 \begin{table}[H]
     \centering
-    \caption{Thang đối chứng các mô hình và cải tiến nhánh Nhận dạng hành động AC trên bộ dữ liệu Phòng Máy.}
+    \caption{Thang đối chứng các mô hình và cải tiến nhánh Nhận dạng hành động AC trên bộ dữ liệu phòng máy.}
     \label{tab:ac-probe-ladder}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{5.5pt}

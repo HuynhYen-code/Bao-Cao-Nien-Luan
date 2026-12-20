@@ -1,10 +1,11 @@
 % [Phân công chính: Phi Yên]
 \subsection{5. Phương pháp nghiên cứu}
 
-\indent\indent Đề tài triển khai quy trình thực nghiệm định lượng và có thể tái lập theo bốn giai đoạn:\vspace{-0.1cm}
-\begin{itemize}[label={--}, itemsep=2pt]
-    \item \textbf{Tổng hợp lý thuyết và rà soát mã nguồn chuẩn:} Phân tích cơ sở học tự giám sát của V-JEPA~2/2.1, cấu hình Diving48 đa tầng, chuẩn đánh giá EK100 và trực tiếp kiểm tra logic giải mã PTS cùng phân mảnh phân tán trong \texttt{vjepa2-main}.
-    \item \textbf{Kiểm toán thực nghiệm theo từng yếu tố cô lập:} Tách riêng tác động của rò rỉ tương lai, sharding 64-GPU và độ phân giải ($292$p so với $1080$p) bằng cách chấm cùng một checkpoint trên ba chế độ (\texttt{orig\_meta}, \texttt{frame\_fixed\_clean}, \texttt{strict\_pts\_clean}).
-    \item \textbf{Thiết kế tăng tiến và đối sánh Pareto trên cả hai nhánh AC -- AA:} Đo lường đồng thời chất lượng dự đoán (mAP, Macro-F1, Tail-6 F1, Core-3 F1, BalAcc, Cross-F1, Recall@5) lẫn chi phí phần cứng cô lập (Params, GFLOPs, độ trễ ms/clip, VRAM đỉnh, thời gian/epoch) kèm kiểm định thống kê Bootstrap 95\% CI và \texttt{LOSO-CV}.
-    \item \textbf{Phân tích White-Box XAI và vòng lặp cải tiến:} Đối chiếu kết quả Dense PCA và $4$ phép kiểm định nhân quả (nhiễu loạn thời gian, cắt nhánh predictor, Deletion/Insertion không gian, Adebayo random-init \& hình học chủ thể/hành động) giữa AC và AA để tinh chỉnh lên \texttt{AC+} và \texttt{V5+}.
+\indent\indent Để thực hiện các mục tiêu đề ra, đề tài kết hợp phương pháp nghiên cứu lý thuyết với phương pháp thực nghiệm và phân tích định lượng như sau:
+
+\begin{itemize}[label={-}, itemsep=2pt]
+    \item Phương pháp nghiên cứu lý thuyết: Tổng hợp các tài liệu liên quan đến bài toán nhận dạng hành động, dự đoán sớm hành động, cách dùng mô hình video huấn luyện sẵn, cách xử lý dữ liệu mất cân bằng và cách kiểm tra cơ sở dự đoán của mô hình.
+    \item Phương pháp thực nghiệm và phân tích định lượng: Xây dựng, huấn luyện và so sánh các mô hình trên cùng một bộ dữ liệu được tách theo từng người tham gia; đánh giá đồng thời độ chính xác trên cả hành vi phổ biến lẫn hành vi hiếm qua các chỉ số mAP, Macro-F1, Balanced Accuracy và R@5, cùng chi phí tính toán gồm số lượng tham số, thời gian chạy và bộ nhớ GPU.
 \end{itemize}
+
+\indent\indent Tóm tắt quy trình thực hiện: Quy trình bắt đầu từ việc thu thập, làm sạch nhãn thời gian và chuẩn hóa dữ liệu video phòng máy, song song với rà soát cách lấy mốc thời gian và chia lô trong mã nguồn đánh giá dự đoán sớm. Trên nền các đặc trưng trích xuất từ mô hình video huấn luyện sẵn, đề tài xây dựng mô hình cơ sở để làm mốc so sánh, sau đó thiết kế và thử nghiệm các tầng phân loại gọn nhẹ cho cả AC và AA. Cuối cùng, kết quả được đánh giá định lượng và kiểm tra lại vùng ảnh mô hình dựa vào để rút kinh nghiệm điều chỉnh thiết kế.

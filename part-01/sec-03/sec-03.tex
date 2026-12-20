@@ -1,10 +1,11 @@
 % [Phân công chính: Phi Yên]
 \subsection{3. Mục tiêu đề tài}
 
-\indent\indent Đề tài hướng tới bốn mục tiêu cụ thể, cân đối giữa nghiên cứu cơ sở, cải tiến mô hình cho cả hai bài toán AC -- AA và kiểm chứng giải thích nhân quả:\vspace{-0.1cm}
-\begin{itemize}[label={--}, itemsep=2pt]
-    \item \textbf{Mục tiêu 1 (Kiểm toán giao thức AA trên EK100 và tập phân tầng \texttt{dev80}):} Định lượng sai lệch từ rò rỉ tương lai, sharding 64-GPU và độ phân giải trên toàn bộ EK100; tái lập baseline sạch theo \texttt{Strict-PTS Exact-1x} và thiết lập tập phân tầng \texttt{ek100\_dev\_80v} ($24{,}4$ giờ, phủ $97/97$ động từ) để đối chứng xuyên miền.
-    \item \textbf{Mục tiêu 2 (Xây dựng bộ dữ liệu Phòng Máy 20+ giờ kiểu Diving48):} Chuẩn hóa quy trình thu thập, gán nhãn BORIS~\cite{friard2016boris} cho $9$ lớp hành vi cùng trạng thái nền \texttt{IDLE}, tăng cường các nhãn đuôi dài để chốt quy mô $20+$ giờ video và thiết lập phân chia độc lập chủ thể (\texttt{Subject-Disjoint / LOSO-CV}) dùng chung cho cả AC và AA.
-    \item \textbf{Mục tiêu 3 (Cải tiến song song hai nhánh Probe đa tầng cho AC và AA):} Với nhánh \textbf{AC}, khai thác đặc trưng đa tầng V-JEPA~2.1 (kiểu Diving48 và trực tuyến nhân quả), khắc phục nhòe vật thể nhỏ (\texttt{M3\_CLFusion\_Full}) và giảm chi phí tham số (\texttt{Compact\_AC}). Với nhánh \textbf{AA}, đề xuất họ probe gọn nhẹ \textbf{V4--V5} giảm hàng trăm lần FLOPs và cải thiện mạnh các lớp đuôi trên cả Phòng Máy lẫn \texttt{ek100\_dev\_80v}.
-    \item \textbf{Mục tiêu 4 (Chẩn đoán White-Box XAI thống nhất và cải tiến \texttt{AC+} / \texttt{V5+}):} Áp dụng Dense PCA đa tầng và $4$ phép kiểm định nhân quả lên cả mô hình AC và AA để đo ``khoảng cách dự báo sớm'' (\emph{Anticipation Gap}), phát hiện thiên kiến chủ thể và dẫn hướng cải tiến \texttt{AC+} cùng \texttt{V5+}.
+\indent\indent Mục tiêu của đề tài là nghiên cứu và xây dựng các tầng phân loại gọn nhẹ gắn trên mô hình video huấn luyện sẵn để giải quyết hai bài toán AC và AA trong môi trường phòng máy. Kết quả nghiên cứu hướng tới việc cân bằng giữa độ chính xác trên cả hành vi phổ biến lẫn hành vi hiếm với chi phí tính toán phù hợp trên một GPU, đồng thời làm rõ cơ sở dự đoán của mô hình. Các kết quả cụ thể mà đề tài hướng đến bao gồm:
+
+\begin{itemize}[label={-}, itemsep=2pt]
+    \item Thu thập và tiền xử lý dữ liệu video hành vi phòng máy: Thu thập video từ camera cố định, gán nhãn mốc thời gian cho chín hành vi học tập và làm việc tự nhiên gồm cả các hành vi hiếm, sau đó làm sạch và chia tách dữ liệu huấn luyện và kiểm định theo từng người tham gia.
+    \item Xây dựng và đánh giá mô hình cơ sở: Tận dụng các mô hình video đã huấn luyện sẵn với trọng số giữ nguyên rồi huấn luyện tầng phân loại mặc định cho cả AC và AA để tạo mốc so sánh, đồng thời rà soát lại cách lấy mốc thời gian và chia lô ở nhánh dự đoán sớm để tránh lọt khung hình tương lai.
+    \item Xây dựng và đánh giá các tầng phân loại đề xuất gọn nhẹ cho AC và AA: Thiết kế và thử nghiệm các phương án khai thác đặc trưng từ mô hình video huấn luyện sẵn nhằm cải thiện kết quả trên nhóm hành vi hiếm và giảm chi phí tính toán so với mô hình cơ sở.
+    \item Kiểm tra vùng ảnh mô hình dựa vào và điều chỉnh mô hình: Phân tích xem mô hình thực sự dựa vào hành động hay chịu ảnh hưởng từ phông nền và ngoại hình người tham gia, từ đó làm căn cứ lược bỏ thành phần thừa và điều chỉnh lại thiết kế.
 \end{itemize}

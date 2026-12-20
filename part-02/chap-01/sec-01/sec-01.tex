@@ -13,12 +13,115 @@
     \mathcal{X}_{\text{obs}} = \{ I(t) \mid t \in [t_s - \tau_a - T_{\text{obs}},\ t_s - \tau_a) \}, \qquad \max_{I(t) \in \mathcal{X}_{\text{obs}}} t < t_s - \tau_a,
     \label{eq:causal-aa-window}
 \end{equation}
-trong đó $T_{\text{obs}}$ là độ dài đoạn ngữ cảnh quá khứ và $\tau_a$ là tầm dự báo sớm tính bằng giây. Trong cấu hình chuẩn của nghiên cứu này, cửa sổ quan sát sử dụng $T_{\text{obs}} = 4{,}0$ giây tương ứng $32$ khung hình ở tốc độ lấy mẫu $8$ khung hình mỗi giây, bên cạnh cấu hình ngữ cảnh ngắn $2{,}0$ giây phục vụ đối chứng thực nghiệm. Ràng buộc bất đẳng thức trong Phương trình~\eqref{eq:causal-aa-window} bảo đảm tính nhân quả tuyệt đối với $0\%$ rò rỉ khung hình tương lai. Khoảng chênh lệch hiệu năng giữa bài toán AC khi đã thấy hành động và bài toán AA khi phải suy đoán trước lúc khởi phát xác định khái niệm khoảng cách dự báo sớm của mô hình trên cùng một miền dữ liệu.
+trong đó $T_{\text{obs}}$ là độ dài đoạn ngữ cảnh quá khứ và $\tau_a$ là tầm dự báo sớm tính bằng giây. Trong cấu hình chuẩn của nghiên cứu này, cửa sổ quan sát sử dụng $T_{\text{obs}} = 4{,}0$ giây tương ứng $32$ khung hình ở tốc độ lấy mẫu $8$ khung hình mỗi giây, bên cạnh cấu hình ngữ cảnh ngắn $2{,}0$ giây phục vụ đối chứng thực nghiệm. Ràng buộc bất đẳng thức trong Phương trình~\eqref{eq:causal-aa-window} bảo đảm tính nhân quả tuyệt đối với $0\%$ rò rỉ khung hình tương lai. Khoảng chênh lệch hiệu năng giữa bài toán AC khi đã thấy hành động và bài toán AA khi phải suy đoán trước lúc khởi phát xác định khái niệm khoảng cách dự báo sớm của mô hình trên cùng một miền dữ liệu. Mối quan hệ về vị trí cửa sổ quan sát giữa ba chế độ trên cùng trục thời gian PTS được minh họa trực quan trong Hình~\ref{fig:ac-aa-timeline}.
+
+\begin{figure}[H]
+    \centering
+    \adjustbox{max width=\textwidth}{
+    \begin{tikzpicture}[x=1cm, y=1cm, >=stealth]
+        % Màu sắc học thuật dịu mắt
+        \definecolor{bgidle}{RGB}{238,240,243}
+        \definecolor{bgevent}{RGB}{217,232,248}
+        \definecolor{colacclip}{RGB}{44,107,170}
+        \definecolor{colaconline}{RGB}{46,139,87}
+        \definecolor{colaaobs}{RGB}{214,120,30}
+        \definecolor{colgap}{RGB}{192,57,43}
+
+        % Nền biểu diễn giai đoạn nghỉ nền và sự kiện mục tiêu
+        \fill[bgidle] (0,0.4) rectangle (7.4,4.9);
+        \fill[bgevent] (7.4,0.4) rectangle (11.8,4.9);
+        \draw[dashed, color=black!55, line width=0.8pt] (7.4,0.2) -- (7.4,5.0);
+        \draw[dashed, color=black!55, line width=0.8pt] (11.8,0.2) -- (11.8,5.0);
+
+        % Nhãn vùng thời gian phía trên
+        \node[font=\small, text=black!70] at (3.7,4.58) {Ngữ cảnh trước sự kiện / Nghỉ nền};
+        \node[font=\small, text=colacclip!90!black] at (9.6,4.58) {Sự kiện mục tiêu $[t_s,\, t_e]$, nhãn $y$};
+
+        % Hàng 1: Clip-based AC
+        \node[anchor=east, font=\small] at (-0.15,3.75) {AC phân loại đoạn};
+        \fill[colacclip!22, draw=colacclip, line width=0.9pt, rounded corners=2pt] (7.4,3.45) rectangle (11.8,4.05);
+        \node[font=\footnotesize, text=colacclip!80!black] at (9.6,3.75) {Đoạn cắt $[t_s,\, t_e]$};
+        \draw[->, colacclip, line width=0.9pt] (11.85,3.75) -- (12.55,3.75);
+        \node[anchor=west, font=\footnotesize, text=colacclip!80!black] at (12.6,3.75) {Nhãn đơn $y$};
+
+        % Hàng 2: Causal Online AC
+        \node[anchor=east, font=\small] at (-0.15,2.55) {AC trực tuyến nhân quả};
+        \fill[colaconline!20, draw=colaconline, line width=0.9pt, rounded corners=2pt] (4.9,2.25) rectangle (8.7,2.85);
+        \node[font=\footnotesize, text=colaconline!75!black] at (6.8,2.55) {Cửa sổ $[t - T_{\text{ac}},\, t]$};
+        \draw[colaconline!85!black, line width=1.1pt] (8.7,2.08) -- (8.7,3.02);
+        \node[font=\scriptsize, text=colaconline!75!black] at (8.7,3.16) {$t$};
+        \draw[->, colaconline, line width=0.9pt] (8.75,2.55) -- (12.55,2.55);
+        \node[anchor=west, font=\footnotesize, text=colaconline!75!black] at (12.6,2.55) {Đa nhãn $\hat{p}(t)$};
+
+        % Hàng 3: Causal AA
+        \node[anchor=east, font=\small] at (-0.15,1.25) {AA dự đoán sớm};
+        \fill[colaaobs!22, draw=colaaobs, line width=0.9pt, rounded corners=2pt] (1.4,0.95) rectangle (5.9,1.55);
+        \node[font=\footnotesize, text=colaaobs!85!black] at (3.65,1.25) {Ngữ cảnh $\mathcal{X}_{\text{obs}}$ độ dài $T_{\text{obs}}$};
+        % Vùng đệm cấm nhìn tương lai tau_a
+        \fill[colgap!15, draw=colgap, dashed, line width=0.9pt] (5.9,0.95) rectangle (7.4,1.55);
+        \node[font=\scriptsize, text=colgap!90!black] at (6.65,1.25) {$\tau_a > 0$};
+        \node[font=\scriptsize, text=colgap!90!black] at (6.65,0.68) {Cấm rò rỉ};
+        \draw[colgap!85!black, line width=1.1pt] (5.9,0.82) -- (5.9,1.68);
+        \draw[->, colaaobs, line width=0.9pt] (7.45,1.25) -- (12.55,1.25);
+        \node[anchor=west, font=\footnotesize, text=colaaobs!85!black] at (12.6,1.25) {Dự báo $\hat{y}$};
+
+        % Mũi tên minh họa khoảng cách dự báo sớm
+        \draw[<->, color=black!65, line width=0.75pt] (1.4,1.82) -- (5.9,1.82);
+        \node[font=\scriptsize, text=black!75, fill=bgidle, inner sep=1pt] at (3.65,1.82) {$T_{\text{obs}} = 4{,}0$\,s hoặc $2{,}0$\,s};
+
+        % Trục thời gian chính PTS
+        \draw[->, line width=1.0pt] (0,0.4) -- (12.4,0.4);
+        \node[anchor=west, font=\footnotesize] at (12.48,0.4) {Trục thời gian $t$ (PTS)};
+        \draw[line width=0.9pt] (1.4,0.32) -- (1.4,0.48);
+        \node[anchor=north, font=\scriptsize] at (1.4,0.28) {$t_s - \tau_a - T_{\text{obs}}$};
+        \draw[line width=0.9pt] (5.9,0.32) -- (5.9,0.48);
+        \node[anchor=north, font=\scriptsize] at (5.9,0.28) {$t_s - \tau_a$};
+        \draw[line width=0.9pt] (7.4,0.32) -- (7.4,0.48);
+        \node[anchor=north, font=\scriptsize] at (7.4,0.28) {$t_s$};
+        \draw[line width=0.9pt] (11.8,0.32) -- (11.8,0.48);
+        \node[anchor=north, font=\scriptsize] at (11.8,0.28) {$t_e$};
+    \end{tikzpicture}}
+    \vspace{0.2cm}
+    \caption{Sơ đồ đối chiếu cửa sổ quan sát theo dấu thời gian hiển thị PTS giữa hai chế độ nhận dạng hành động AC và bài toán dự đoán sớm hành động AA dưới ràng buộc nhân quả.}
+    \label{fig:ac-aa-timeline}
+\end{figure}
 
 \subsubsection{1.2. Đặc trưng phi thiên kiến bối cảnh trên camera tĩnh góc nhìn thứ ba}
 \indent\indent Một luận điểm phương pháp luận xuyên suốt của đề tài là tính tương đồng cấu trúc giữa bộ dữ liệu Phòng Máy và bộ chuẩn Diving48 dưới góc nhìn khử thiên kiến đại diện do Li và cộng sự~\cite{li2018resound} đề xuất. Trong nhiều bộ dữ liệu video phổ thông, phông nền cảnh vật, đạo cụ đặc thù hoặc góc quay thường tiết lộ trực tiếp nhãn hành động, khiến mô hình có thể đạt độ chính xác cao chỉ bằng cách ghi nhớ bối cảnh tĩnh thay vì hiểu chuyển động. Ngược lại, tại phòng thực hành máy tính với camera đặt cố định hướng về trạm làm việc, toàn bộ chín hành vi gồm thao tác chuột, gõ bàn phím, ghi chép, sử dụng điện thoại, uống nước, rời khỏi bàn, quay lại bàn, gục đầu nghỉ và tra cứu tài liệu đều diễn ra trên cùng một mặt bàn, màn hình và phông nền hầu như không thay đổi.
 
-\indent\indent Đặc trưng môi trường tĩnh này tạo nên hai hệ quả quan trọng đối với quá trình thiết kế và đánh giá hệ thống. Về phía bài toán nhận dạng hành động AC, việc thiếu vắng gợi ý đổi cảnh biến bộ dữ liệu Phòng Máy thành phép đo lý tưởng cho khả năng phân biệt động học tinh vi của bàn tay, ngón tay, tư thế đầu và các vật thể kích thước nhỏ, tương tự cách Diving48 kiểm định độ nhạy chuyển động trên các động tác nhảy cầu phức tạp. Về phía bài toán dự đoán sớm hành động AA, độ khó tăng lên đáng kể bởi mô hình buộc phải nhận diện các tín hiệu chuyển tiếp rất nhỏ như hướng với tay hay sự thay đổi tư thế xảy ra trước khi chạm vật thể từ $0{,}25$ đến $1{,}00$ giây, đồng thời phải tránh bị chi phối bởi đặc điểm ngoại hình và danh tính của người làm việc.
+\indent\indent Đặc trưng môi trường tĩnh này tạo nên hai hệ quả quan trọng đối với quá trình thiết kế và đánh giá hệ thống. Về phía bài toán nhận dạng hành động AC, việc thiếu vắng gợi ý đổi cảnh biến bộ dữ liệu Phòng Máy thành phép đo lý tưởng cho khả năng phân biệt động học tinh vi của bàn tay, ngón tay, tư thế đầu và các vật thể kích thước nhỏ, tương tự cách Diving48 kiểm định độ nhạy chuyển động trên các động tác nhảy cầu phức tạp. Về phía bài toán dự đoán sớm hành động AA, độ khó tăng lên đáng kể bởi mô hình buộc phải nhận diện các tín hiệu chuyển tiếp rất nhỏ như hướng với tay hay sự thay đổi tư thế xảy ra trước khi chạm vật thể từ $0{,}25$ đến $1{,}00$ giây, đồng thời phải tránh bị chi phối bởi đặc điểm ngoại hình và danh tính của người làm việc. Hình~\ref{fig:phongmay-same-scene} minh họa trực quan sáu hành vi khác nhau của cùng một chủ thể trên cùng một bối cảnh bàn làm việc tĩnh đã được cắt vùng quan tâm và ẩn danh hóa khuôn mặt.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\linewidth]{images/part-02/chap-01/phongmay_same_scene_6actions.png}
+    \vspace{0.2cm}
+    \caption{Minh họa sáu hành vi khác nhau của cùng một chủ thể trên cùng góc máy và phông nền bàn làm việc tĩnh đã cắt vùng quan tâm; khung nét đứt đánh dấu vùng tương tác bàn tay và vật thể nhỏ mang tín hiệu phân biệt chính.}
+    \label{fig:phongmay-same-scene}
+\end{figure}
 
 \subsubsection{1.3. Đối sánh hai miền dữ liệu thực nghiệm và thách thức phân bố đuôi dài}
-\indent\indent Nhằm kiểm chứng cả tính nghiêm ngặt của giao thức đánh giá lẫn năng lực tổng quát hóa xuyên miền của các kiến trúc đề xuất, nghiên cứu triển khai thực nghiệm song song trên hai miền dữ liệu mang tính bổ trợ lẫn nhau. Miền thứ nhất là bộ dữ liệu chuẩn quốc tế EPIC-KITCHENS-100~\cite{damen2022rescaling}, viết tắt là EK100, thu thập từ góc nhìn thứ nhất trong môi trường nhà bếp với chuyển động đầu người mạnh và không gian nhãn rộng gồm $3\,568$ hành động tổ hợp từ $97$ động từ và $300$ danh từ. Miền thứ hai là bộ dữ liệu Phòng Máy tự thu thập từ góc nhìn thứ ba tĩnh với quy mô chốt đạt $20{,}82$ giờ trên $14$ chủ thể qua $24$ phiên ghi hình và $2\,153$ sự kiện thuộc chín nhãn hành vi văn phòng kèm trạng thái nghỉ nền. Bộ dữ liệu này thể hiện rõ thách thức phân bố đuôi dài với tỉ lệ chênh lệch giữa lớp phổ biến nhất và lớp hiếm nhất ở mức $38{,}0$ lần, đồng thời chứa các hành vi chuyển trạng thái diễn ra rất nhanh như rời khỏi bàn làm việc có thời lượng trung vị chỉ $2{,}0$ giây. Sự kết hợp giữa một tập chuẩn lớn góc nhìn thứ nhất và một tập dữ liệu thực tế góc nhìn thứ ba tĩnh cho phép đánh giá toàn diện tính bền vững của phương pháp nghiên cứu.
+\indent\indent Nhằm kiểm chứng cả tính nghiêm ngặt của giao thức đánh giá lẫn năng lực tổng quát hóa xuyên miền của các kiến trúc đề xuất, nghiên cứu triển khai thực nghiệm song song trên hai miền dữ liệu mang tính bổ trợ lẫn nhau. Miền thứ nhất là bộ dữ liệu chuẩn quốc tế EPIC-KITCHENS-100~\cite{damen2022rescaling}, viết tắt là EK100, thu thập từ góc nhìn thứ nhất trong môi trường nhà bếp với chuyển động đầu người mạnh và không gian nhãn rộng gồm $3\,568$ hành động tổ hợp từ $97$ động từ và $300$ danh từ. Miền thứ hai là bộ dữ liệu Phòng Máy tự thu thập từ góc nhìn thứ ba tĩnh với quy mô chốt đạt $20{,}82$ giờ trên $14$ chủ thể qua $24$ phiên ghi hình và $2\,153$ sự kiện thuộc chín nhãn hành vi văn phòng kèm trạng thái nghỉ nền. Bộ dữ liệu này thể hiện rõ thách thức phân bố đuôi dài với tỉ lệ chênh lệch giữa lớp phổ biến nhất và lớp hiếm nhất ở mức $38{,}0$ lần, đồng thời chứa các hành vi chuyển trạng thái diễn ra rất nhanh như rời khỏi bàn làm việc có thời lượng trung vị chỉ $2{,}0$ giây. Bảng~\ref{tab:domain-comparison} tổng hợp đối chiếu các đặc trưng cấu trúc cốt lõi giữa hai miền dữ liệu để làm rõ vai trò bổ trợ xuyên miền của thực nghiệm.
+
+\begin{table}[H]
+    \centering
+    \caption{Đối sánh đặc trưng cấu trúc và giao thức đánh giá giữa hai miền dữ liệu thực nghiệm.}
+    \label{tab:domain-comparison}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{7pt}
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{p{3.6cm}p{5.2cm}p{5.6cm}}
+        \hline
+        \textbf{Tiêu chí đối sánh}\rule{0pt}{14pt} & \textbf{EPIC-KITCHENS-100} & \textbf{Bộ dữ liệu Phòng Máy} \\
+        \hline
+        Góc máy và nền & Góc nhìn thứ nhất gắn đầu, camera chuyển động mạnh & Góc nhìn thứ ba đặt cố định, mặt bàn và phông nền tĩnh \\
+        Đặc tính bối cảnh & Đạo cụ và cảnh vật gợi ý khá rõ hành động mục tiêu & Phi thiên kiến bối cảnh tương đồng Diving48 \\
+        Không gian nhãn & $3\,568$ cặp động từ và danh từ tổ hợp từ $97$ động từ, $300$ danh từ & $9$ hành vi văn phòng kèm trạng thái nghỉ nền cho AC trực tuyến \\
+        Quy mô thực nghiệm & $633$ video toàn tập; tập con phân tầng $80$ video gồm $24{,}4$ giờ & $24$ phiên ghi hình, $14$ chủ thể, $20{,}82$ giờ và $2\,153$ sự kiện \\
+        Cấu trúc đuôi dài & Hàng nghìn lớp hiếm và lớp chỉ xuất hiện đơn lẻ & Tỉ lệ đầu và đuôi $38{,}0$ lần; rời trạm có trung vị $2{,}0$ giây \\
+        Tác vụ và tầm $\tau_a$ & Dự đoán sớm AA tại $\tau_a = 1{,}00$ giây & Song hành AC và AA tại $\tau_a \in \{0{,}25;\ 0{,}50;\ 1{,}00\}$ giây \\
+        Thước đo chính & Action Recall@5, Action Acc@5, Tail-class Recall@5 & Causal mAP, Macro-F1, Tail-6 F1 và Balanced Accuracy \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\indent\indent Sự kết hợp giữa một tập chuẩn lớn góc nhìn thứ nhất và một tập dữ liệu thực tế góc nhìn thứ ba tĩnh như đối chiếu ở Bảng~\ref{tab:domain-comparison} cho phép đánh giá đồng thời độ tin cậy của giao thức nhân quả lẫn tính bền vững của các kiến trúc thăm dò gọn nhẹ xuyên qua hai miền khác biệt rõ rệt về động học camera và không gian nhãn.

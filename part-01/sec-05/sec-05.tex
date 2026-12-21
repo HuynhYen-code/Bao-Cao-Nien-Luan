@@ -3,9 +3,9 @@
 
 \indent\indent Để thực hiện các mục tiêu đề ra, đề tài kết hợp phương pháp nghiên cứu lý thuyết với phương pháp thực nghiệm và phân tích định lượng như sau:
 
-\begin{itemize}[label={-}, itemsep=2pt]
-    \item Phương pháp nghiên cứu lý thuyết: Tổng hợp các tài liệu liên quan đến bài toán nhận dạng hành động, dự đoán sớm hành động, cách dùng mô hình video huấn luyện sẵn, cách xử lý dữ liệu mất cân bằng và cách kiểm tra cơ sở dự đoán của mô hình.
-    \item Phương pháp thực nghiệm và phân tích định lượng: Xây dựng, huấn luyện và so sánh các mô hình trên cùng một bộ dữ liệu được tách theo từng người tham gia; đánh giá đồng thời độ chính xác trên cả hành vi phổ biến lẫn hành vi hiếm qua các chỉ số mAP, Macro-F1, Balanced Accuracy và R@5, cùng chi phí tính toán gồm số lượng tham số, thời gian chạy và bộ nhớ GPU.
+\begin{itemize}[itemsep=2pt]
+    \item Phương pháp nghiên cứu lý thuyết: Tổng hợp các tài liệu liên quan đến bài toán nhận dạng hành động, dự đoán sớm hành động, cách sử dụng mô hình video huấn luyện sẵn, cách xử lý dữ liệu mất cân bằng và phương pháp kiểm tra cơ sở dự đoán của mô hình.
+    \item Phương pháp thực nghiệm và phân tích định lượng: Xây dựng, huấn luyện và đối sánh các mô hình trên cùng một giao thức dữ liệu. Trên bộ dữ liệu phòng máy được chia tách độc lập theo từng người tham gia, hiệu năng được đánh giá trên cả hành vi phổ biến lẫn hành vi hiếm qua các chỉ số mAP, Macro-F1 và Balanced Accuracy; trên bộ dữ liệu đối chứng EK100, kết quả dự đoán sớm được đo bằng chỉ số R@5. Chi phí tính toán được ghi nhận đồng bộ theo số lượng tham số, FLOPs, thời gian chạy và bộ nhớ GPU.
 \end{itemize}
 
-\indent\indent Tóm tắt quy trình thực hiện: Quy trình bắt đầu từ việc thu thập, làm sạch nhãn thời gian và chuẩn hóa dữ liệu video phòng máy, song song với rà soát cách lấy mốc thời gian và chia lô trong mã nguồn đánh giá dự đoán sớm. Trên nền các đặc trưng trích xuất từ mô hình video huấn luyện sẵn, đề tài xây dựng mô hình cơ sở để làm mốc so sánh, sau đó thiết kế và thử nghiệm các tầng phân loại gọn nhẹ cho cả AC và AA. Cuối cùng, kết quả được đánh giá định lượng và kiểm tra lại vùng ảnh mô hình dựa vào để rút kinh nghiệm điều chỉnh thiết kế.
+\indent\indent Quy trình thực hiện bắt đầu từ việc thu thập, làm sạch nhãn thời gian và chuẩn hóa dữ liệu video phòng máy, song song với rà soát cách lấy mốc thời gian và chia lô trong mã nguồn đánh giá dự đoán sớm trên EK100. Trên nền các đặc trưng trích xuất từ mô hình video huấn luyện sẵn đóng băng, đề tài xây dựng mô hình cơ sở làm mốc đối chiếu, sau đó thiết kế và thử nghiệm các tầng thăm dò gọn nhẹ cho cả AC và AA. Cuối cùng, kết quả được đánh giá định lượng và kiểm tra cơ sở dự đoán của mô hình để làm căn cứ điều chỉnh thiết kế.

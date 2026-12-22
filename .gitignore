@@ -1,4 +1,5 @@
 # LaTeX build artifacts
+*-SAVE-ERROR
 *.aux
 *.bbl
 *.bcf

@@ -1,27 +1,83 @@
 % [Phân công chính: Phi Yên]
 \subsection{3. Kiểm toán giao thức đánh giá trên EK100 và thiết kế tập phát triển phân tầng}
 
-\indent\indent Trước khi thiết kế các kiến trúc cải tiến và so sánh xuyên miền giữa EK100 với bộ dữ liệu phòng máy, việc bảo đảm thước đo đánh giá gốc không chứa sai lệch hệ thống là điều kiện tiên quyết. Quá trình tái lập mốc công bố $32{,}7\%$ R@5 của mô hình V-JEPA~2 ViT-L/16 ở độ phân giải $256$ điểm ảnh trên tập kiểm định EK100 đã phát hiện hai lỗi nghiêm trọng tồn tại trong mã nguồn lấy mẫu và phân phối tải mặc định.
+\indent\indent Trước khi thiết kế các kiến trúc cải tiến và đối sánh xuyên miền giữa EK100 với bộ dữ liệu phòng máy, việc rà soát tính nhất quán thời gian của quy trình đánh giá trong môi trường thực nghiệm là bước cần thiết. Trong quá trình tái lập mốc công bố $32{,}7\%$ R@5 của mô hình V-JEPA~2 ViT-L/16 ở độ phân giải $256$ điểm ảnh từ mã nguồn công khai trên dữ liệu EK100 phân phối chuẩn, nghiên cứu ghi nhận hiện tượng cửa sổ quan sát bị chồng lấn lên hành động mục tiêu và sự chênh lệch do cấu hình chia tải phân tán. Cần lưu ý rằng các quan sát này phản ánh hành vi khi chạy mã nguồn công khai trên bộ tệp video chuẩn của EK100; nghiên cứu không loại trừ khả năng quy trình nội bộ của nhóm tác giả gốc sử dụng bước tiền xử lý video riêng, chẳng hạn chuẩn hóa trước toàn bộ tệp về tốc độ khung hình cố định.
 
-\subsubsection{3.1. Phân tích hiện tượng rò rỉ tương lai theo tần số khung hình và lỗi chia tải phân tán}
-\indent\indent Nguyên nhân thứ nhất bắt nguồn từ việc mã nguồn lấy mẫu mặc định tính toán chỉ số khung hình kết thúc cửa sổ quan sát dựa trên giả định tốc độ khung hình cố định danh định $f_{\text{nom}} = 30$ khung hình mỗi giây thay vì đọc trực tiếp bảng dấu thời gian hiển thị PTS của từng tệp video. Khi video thực tế có tần số $f_{\text{real}}$, chỉ số khung hình mục tiêu được xác định bởi $k = \lfloor f_{\text{nom}}(t_s - \tau_a) \rfloor$ lại ánh xạ tới mốc thời gian hiển thị thực tế là:
+\subsubsection{3.1. Phân tích cơ chế chồng lấn cửa sổ quan sát và chia tải phân tán khi tái lập}
+\indent\indent Hiện tượng chồng lấn quan sát được trong quá trình tái lập bắt nguồn từ sự kết hợp của hai cơ chế trong bước quy đổi chỉ số khung hình. Cơ chế thứ nhất liên quan đến điểm neo thời gian trong công thức tính chỉ số khung hình kết thúc cửa sổ của mã nguồn công khai:
 \begin{equation}
-    t_k = \frac{k}{f_{\text{real}}} \approx \frac{f_{\text{nom}}}{f_{\text{real}}}\, (t_s - \tau_a),
+    k_{\text{end}} = \left\lfloor a_p\, f_s + (1 - a_p)\, f_e - \tau_a f_{\text{real}} \right\rfloor,
+    \label{eq:anchor-formula}
+\end{equation}
+trong đó $f_s$ và $f_e$ lần lượt là chỉ số khung hình bắt đầu và kết thúc của sự kiện trong bảng nhãn CSV, $a_p$ là hệ số điểm neo và $f_{\text{real}}$ là tốc độ khung hình của tệp video. Với thiết lập mặc định $a_p = 0$, trọng số $1 - a_p = 1$ nhân vào $f_e$ thay vì $f_s$, khiến cửa sổ quan sát lùi từ mốc kết thúc sự kiện về trước một giây. Đối với mọi hành động có thời lượng dài hơn $\tau_a = 1{,}0$ giây, điểm cuối của cửa sổ quan sát rơi vào ngay bên trong khoảng diễn ra hành động mục tiêu.
+
+\indent\indent Cơ chế thứ hai phát sinh từ sự không tương thích giữa chuẩn đánh số khung hình cố định $f_{\text{csv}} = 60$ khung hình mỗi giây trong bảng nhãn CSV của EK100 với tốc độ khung hình thực tế $f_{\text{real}}$ của tệp video phân phối chuẩn. Trên tập kiểm định EK100, có $9\,142$ trên tổng số $9\,236$ sự kiện hợp lệ, chiếm tỉ lệ $99{,}0\%$, thuộc các video quay ở tốc độ $59{,}94$ khung hình mỗi giây, bên cạnh một số video ở tốc độ $29{,}97$ khung hình mỗi giây. Khi ánh xạ trực tiếp chỉ số khung CSV sang tệp video có $f_{\text{real}} < f_{\text{csv}}$, mốc thời gian hiển thị thực tế bị dịch về phía tương lai theo tỉ số:
+\begin{equation}
+    t_{\text{actual}} = \frac{f_s}{f_{\text{real}}} \approx \frac{f_{\text{csv}}}{f_{\text{real}}}\, t_s, \qquad \frac{f_{\text{csv}}}{f_{\text{real}}} > 1,
     \label{eq:fps-drift}
 \end{equation}
-làm mất hoàn toàn sự tương ứng giữa chỉ số mảng khung hình và dòng thời gian thực. Do trong tập kiểm định EK100 có tới $9\,142$ trên tổng số $9\,236$ sự kiện hợp lệ, chiếm tỉ lệ $99{,}0\%$, được quay ở tốc độ thực là $59{,}94$ khung hình mỗi giây thay vì $30$, bước quy đổi thời gian sang chỉ số khung hình bị sai lệch gấp đôi, khiến cửa sổ quan sát thực tế bị trượt sai khỏi mốc quy định. Kiểm toán chi tiết từng sự kiện cho thấy $90{,}09\%$ số đoạn quan sát dưới giao thức mặc định đã chồng lấn trực tiếp lên chính hành động mục tiêu và $100\%$ vi phạm biên an toàn dự báo sớm $\tau_a = 1{,}0$ giây.
+và độ trượt này tích lũy càng lớn ở các sự kiện nằm xa đầu video. Kết hợp cả hai cơ chế trên, trong lần tái lập theo giao thức công khai ban đầu có $90{,}09\%$ đoạn quan sát chồng lấn lên chính hành động mục tiêu và $100\%$ vượt qua biên dự báo sớm $t_s - 1{,}0$ giây. Hình~\ref{fig:ek100-audit-mechanisms} minh họa trực tiếp hai cơ chế dịch chuyển thời gian này trên hai mẫu sự kiện thực tế thuộc tập kiểm định EK100.
 
-\indent\indent Nguyên nhân thứ hai phát sinh từ cấu hình chia lô phân tán mặc định cho hệ thống $64$ bộ xử lý đồ họa với kích thước lô bằng $2$ và $72$ bước lặp mỗi vòng đánh giá. Cơ chế cắt tải cứng này khiến mỗi chu kỳ kiểm định bỏ sót ngẫu nhiên khoảng $3\,058$ đến $3\,070$ mã sự kiện, tương đương gần $33\%$ tập kiểm định, đồng thời tính lặp lại khoảng $2\,927$ mã sự kiện khác, tương đương gần $32\%$. Sai số do chia tải kết hợp với rò rỉ tương lai làm giảm mạnh tính khách quan khi so sánh giữa các kiến trúc mô hình khác nhau.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/part-02/chap-01/ek100_audit_two_mechanisms.png}
+    \vspace{0.15cm}
+    \caption{Minh họa trực quan hai cơ chế dịch chuyển cửa sổ quan sát ghi nhận khi tái lập giao thức EK100 trên tệp video chuẩn: (a) ảnh hưởng của điểm neo $a_p = 0$ trên video P01\_11 ở tốc độ $59{,}94$ khung hình mỗi giây; (b) ảnh hưởng cộng hưởng của chênh lệch tốc độ khung hình giữa bảng nhãn CSV và video thực tế $29{,}97$ khung hình mỗi giây trên video P09\_08.}
+    \label{fig:ek100-audit-mechanisms}
+\end{figure}
+
+\indent\indent Bên cạnh khâu lấy mẫu, cấu hình chia lô phân tán mặc định thiết lập cho $64$ bộ xử lý đồ họa với kích thước lô bằng $2$ và $72$ bước lặp mỗi vòng đánh giá tạo ra sự không đồng đều khi tái lập đánh giá đầy đủ trên tập kiểm định: mỗi chu kỳ ghi nhận khoảng $3\,058$ đến $3\,070$ mã sự kiện bị bỏ qua, tương đương gần $33\%$, đồng thời khoảng $2\,927$ mã sự kiện khác bị lặp lại, tương đương gần $32\%$. Khi kết hợp với khác biệt ở khâu lấy mẫu khung hình, yếu tố này làm tăng độ bất định khi đối sánh trực tiếp giữa các mô hình trên cùng tập dữ liệu.
 
 \subsubsection{3.2. Thiết kế giao thức nhân quả theo dấu thời gian PTS và kiểm định độ phân giải}
-\indent\indent Để tách biệt và lượng hóa chính xác từng nguồn sai lệch mà không chỉnh sửa trực tiếp mã nguồn gốc của V-JEPA~2, nghiên cứu xây dựng bộ công cụ kiểm toán độc lập vận hành ở ba chế độ đối chứng trên cùng một tệp trọng số mô hình. Chế độ thứ nhất tái lập nguyên trạng logic lấy mẫu ban đầu làm mốc tham chiếu nhằm kiểm chứng khả năng tái tạo con số đã công bố. Chế độ thứ hai thực hiện hiệu chỉnh chỉ số khung hình theo tần số danh định của tệp video, giúp giảm tỉ lệ chồng lấn trên nhóm video $59{,}94$ khung hình mỗi giây xuống còn $7{,}48\%$, song vẫn để lọt $72{,}37\%$ số mẫu vi phạm biên dự báo $1{,}0$ giây do sai số làm tròn và biến thiên tốc độ khung hình cục bộ. Chế độ thứ ba là giao thức nhân quả nghiêm ngặt theo dấu thời gian thực, trong đó hệ thống lưu trữ đệm toàn bộ mảng PTS của từng khung hình, cưỡng bức điều kiện cứng $t_{\max} < t_s - 1{,}0$ giây trước khi lấy mẫu và áp dụng lịch trình chia tải cân bằng bảo đảm mỗi sự kiện được đánh giá đúng một lần không rơi và không lặp. Cách thiết lập này đưa tỉ lệ chồng lấn về mức $0{,}09\%$ và tỉ lệ vi phạm biên $1{,}0$ giây về $0{,}27\%$.
+\indent\indent Để cô lập và định lượng riêng rẽ từng yếu tố mà không chỉnh sửa trực tiếp mã nguồn gốc của V-JEPA~2, nghiên cứu xây dựng bộ công cụ kiểm toán độc lập vận hành ở ba chế độ đối chứng trên cùng một tệp trọng số mô hình. Chế độ thứ nhất giữ nguyên logic lấy mẫu của mã nguồn công khai làm mốc tham chiếu nhằm đối chiếu khả năng tái tạo con số đã công bố. Chế độ thứ hai đổi điểm neo về chỉ số khung bắt đầu $f_s$ nhưng vẫn giữ công thức đọc chỉ số khung từ CSV; cách điều chỉnh này giảm tỉ lệ chồng lấn trên nhóm video $59{,}94$ khung hình mỗi giây xuống còn $7{,}48\%$, song vẫn còn $72{,}37\%$ số mẫu vượt biên dự báo $t_s - 1{,}0$ giây do độ trượt tích lũy theo Phương trình~\eqref{eq:fps-drift}. Chế độ thứ ba áp dụng lấy mẫu nhân quả dựa trực tiếp trên bảng dấu thời gian hiển thị PTS của từng khung hình, cưỡng bức điều kiện cứng $t_{\max} < t_s - 1{,}0$ giây và kết hợp lịch trình chia tải cân bằng bảo đảm mỗi sự kiện được đánh giá đúng một lần không rơi và không lặp. Thiết lập này đưa tỉ lệ chồng lấn về mức $0{,}09\%$ và tỉ lệ vượt biên $1{,}0$ giây về $0{,}27\%$. Bảng~\ref{tab:ek100-audit-modes} tổng hợp đối chiếu cấu hình kỹ thuật và các chỉ số toàn vẹn thời gian của ba chế độ kiểm toán.
 
-\indent\indent Song song với việc loại bỏ rò rỉ tương lai, nghiên cứu thực hiện phép đối sánh theo từng cặp sự kiện hợp lệ chung giữa hai mức độ phân giải $292$p và $1080$p trên $9\,248$ mẫu ở chế độ gốc và $9\,281$ mẫu ở chế độ nhân quả nghiêm ngặt. Việc phân tích tách riêng theo ba nhóm tần suất gồm lớp phổ biến, lớp đuôi dài và lớp đơn lẻ kết hợp ước lượng khoảng tin cậy $95\%$ bằng phương pháp Bootstrap của Efron và Tibshirani~\cite{efron1994introduction} với $2\,000$ lượt tái lấy mẫu cho phép tách bạch rạch ròi tác động của độ phân giải so với tác động của lỗi giao thức.
+\begin{table}[H]
+    \centering
+    \caption{Đối chiếu cấu hình và chỉ số toàn vẹn thời gian giữa ba chế độ lấy mẫu kiểm toán trên EK100.}
+    \label{tab:ek100-audit-modes}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{5.5pt}
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{1.65cm}>{\centering\arraybackslash}p{1.85cm}}
+        \hline
+        \textbf{Chế độ kiểm toán}\rule{0pt}{14pt} & \textbf{Điểm neo và nguồn thời gian} & \textbf{Cơ chế chia tải} & \textbf{Chồng lấn (\%)} & \textbf{Vượt biên $1{,}0$\,s (\%)} \\
+        \hline
+        Chế độ 1 (Tham chiếu mã công khai) & $a_p = 0$ neo $f_e$, chỉ số CSV $60$\,fps & Cấu hình $64$ GPU ($\approx 33\%$ rơi, $\approx 32\%$ lặp) & $90{,}09$ & $100$ \\
+        Chế độ 2 (Neo $f_s$ theo CSV) & $a_p = 1$ neo $f_s$, chỉ số CSV $60$\,fps & Cô lập lấy mẫu trên nhóm video $59{,}94$\,fps & $7{,}48^*$ & $72{,}37^*$ \\
+        Chế độ 3 (Nhân quả theo PTS) & Neo $t_s$ theo bảng PTS, $t_{\max} < t_s - 1{,}0$\,s & Cân bằng đúng một lượt ($0$ rơi, $0$ lặp) & $0{,}09$ & $0{,}27$ \\
+        \hline
+    \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} $^*$Đo trên nhóm video $59{,}94$ khung hình mỗi giây nhằm tách biệt tác động của điểm neo và độ trượt tần số khung hình.
+\end{table}
+
+\indent\indent Song song với việc chuẩn hóa mốc thời gian lấy mẫu, nghiên cứu thực hiện phép đối sánh theo từng cặp sự kiện hợp lệ chung giữa hai mức độ phân giải $292$p và $1080$p trên $9\,248$ mẫu ở chế độ tham chiếu và $9\,281$ mẫu ở chế độ nhân quả PTS. Việc phân tích tách riêng theo ba nhóm tần suất gồm lớp phổ biến, lớp đuôi dài và lớp đơn lẻ kết hợp ước lượng khoảng tin cậy $95\%$ bằng phương pháp Bootstrap của Efron và Tibshirani~\cite{efron1994introduction} với $2\,000$ lượt tái lấy mẫu cho phép tách bạch mức ảnh hưởng của độ phân giải so với mức ảnh hưởng của giao thức lấy mẫu.
 
 \subsubsection{3.3. Thiết kế tập phát triển phân tầng 80 video phục vụ đối chứng xuyên miền}
-\indent\indent Trên thực tế tài nguyên tính toán hiện có, một chu kỳ huấn luyện hoàn chỉnh trên toàn bộ $633$ video của EK100 tiêu tốn khoảng $107{,}46$ giờ trên một card đồ họa RTX 4090, khiến việc thử nghiệm lặp lại nhiều biến thể kiến trúc mới trở nên không khả thi. Để duy trì khả năng đối chứng công bằng xuyên miền với bộ dữ liệu phòng máy mà vẫn kiểm soát được chi phí GPU trên Google Colab Pro, đề tài thiết kế một tập phát triển phân tầng gồm $80$ video trích hoàn toàn từ tập huấn luyện chính thức của EK100.
+\indent\indent Trên tài nguyên tính toán hiện có, một chu kỳ huấn luyện hoàn chỉnh trên toàn bộ $633$ video của EK100 tiêu tốn khoảng $107{,}46$ giờ trên một card đồ họa RTX 4090, khiến việc thử nghiệm lặp lại nhiều biến thể kiến trúc mới gặp khó khăn về thời gian và chi phí. Để duy trì khả năng đối chứng công bằng xuyên miền với bộ dữ liệu phòng máy trên hạ tầng Google Colab Pro, đề tài thiết kế một tập phát triển phân tầng gồm $80$ video trích hoàn toàn từ tập huấn luyện chính thức của EK100.
 
-\indent\indent Tập con này được chia độc lập theo video gồm $64$ video huấn luyện chứa $17\,515$ đoạn và $16$ video kiểm định chứa $4\,247$ đoạn đã lọc theo các lớp xuất hiện ở phần huấn luyện, đạt tổng thời lượng $24{,}4$ giờ với dung lượng lưu trữ khoảng $13{,}42$\,GB ở độ phân giải $320$p. Đặc biệt, số video trùng lặp với tập kiểm định chính thức của EK100 bằng đúng không, bảo đảm không gây rò rỉ thông tin khi báo cáo đối chứng. Dù chỉ chiếm một phần nhỏ thời lượng toàn tập, chiến lược lấy mẫu phân tầng giúp phần huấn luyện bao phủ trọn vẹn $97$ trên $97$ động từ đạt $100\%$, $287$ trên $289$ danh từ đạt $99{,}3\%$ và $2\,291$ trên $3\,568$ hành động tổ hợp, đồng thời $100\%$ động từ, $99{,}62\%$ danh từ và $88{,}7\%$ hành động trên phần kiểm định của tập con đều đã xuất hiện trong lúc huấn luyện.
+\indent\indent Tập con này được chia độc lập theo video gồm $64$ video huấn luyện chứa $17\,515$ đoạn và $16$ video kiểm định chứa $4\,247$ đoạn đã lọc theo các lớp xuất hiện ở phần huấn luyện, đạt tổng thời lượng $24{,}4$ giờ với dung lượng lưu trữ khoảng $13{,}42$\,GB ở độ phân giải $320$p. Số video trùng lặp với tập kiểm định chính thức của EK100 bằng đúng không nhằm tránh rò rỉ dữ liệu khi đối chứng. Nhờ lấy mẫu phân tầng, phần huấn luyện bao phủ $97$ trên $97$ động từ đạt $100\%$, $287$ trên $289$ danh từ đạt $99{,}3\%$ và $2\,291$ trên $3\,568$ hành động tổ hợp, đồng thời $100\%$ động từ, $99{,}62\%$ danh từ và $88{,}7\%$ hành động trên phần kiểm định của tập con đều xuất hiện trong phần huấn luyện. Các thông số quy mô và độ bao phủ lớp của tập con đối chứng này được tóm tắt tại Bảng~\ref{tab:ek100-dev80-stats}.
+
+\begin{table}[H]
+    \centering
+    \caption{Thống kê quy mô và độ bao phủ lớp của tập phát triển phân tầng 80 video từ EK100.}
+    \label{tab:ek100-dev80-stats}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5.8cm}}
+        \hline
+        \textbf{Thuộc tính cấu trúc}\rule{0pt}{14pt} & \textbf{Toàn tập huấn luyện EK100} & \textbf{Tập phát triển phân tầng} \\
+        \hline
+        Số lượng video & $633$ video & $80$ video ($64$ huấn luyện, $16$ kiểm định) \\
+        Số lượng đoạn sự kiện & Toàn bộ tập huấn luyện chính thức & $17\,515$ huấn luyện; $4\,247$ kiểm định \\
+        Tổng thời lượng và dung lượng & Chi phí $107{,}46$ giờ mỗi chu kỳ trên RTX~4090 & $24{,}4$ giờ; khoảng $13{,}42$\,GB ở độ phân giải $320$p \\
+        Giao cắt tập kiểm định chuẩn & Không áp dụng & $0$ video trùng lặp \\
+        Bao phủ lớp ở phần huấn luyện & $97$ động từ; $289$ danh từ; $3\,568$ hành động & $97/97$ ($100\%$) động từ; $287/289$ ($99{,}3\%$) danh từ; $2\,291/3\,568$ hành động \\
+        Tỉ lệ lớp kiểm định có ở huấn luyện & Không áp dụng & $100\%$ động từ; $99{,}62\%$ danh từ; $88{,}7\%$ hành động \\
+        \hline
+    \end{tabular}}
+\end{table}
 
 \subsection{4. Kết luận chương 1}
-\indent\indent Chương~1 đã xác lập trọn vẹn nền tảng khái niệm, lý thuyết và giao thức đánh giá cho toàn bộ nghiên cứu. Hai bài toán nhận dạng hành động AC và dự đoán sớm hành động AA đã được phát biểu toán học chặt chẽ dưới ràng buộc nhân quả không rò rỉ tương lai, đặt trong mối liên hệ giữa hai miền dữ liệu bổ trợ là EK100 góc nhìn thứ nhất và phòng máy góc nhìn thứ ba tĩnh phi thiên kiến bối cảnh. Các cơ sở lý thuyết về V-JEPA~2 và V-JEPA~2.1, phép gộp chú ý chéo đa đầu, hàm mất mát điều chỉnh logit cho phân bố đuôi dài cùng nguyên lý kiểm định độ trung thực XAI đã tạo thành khung tham chiếu rõ ràng. Đặc biệt, kết quả kiểm toán đã chứng minh giao thức mặc định trên EK100 chứa rò rỉ tương lai nghiêm trọng và thiết lập thành công chuẩn đánh giá nhân quả PTS cùng tập phát triển phân tầng 80 video. Những cơ sở này dẫn dắt trực tiếp sang Chương~2 nhằm xây dựng dữ liệu phòng máy chuẩn hóa, thiết kế các kiến trúc cải tiến cho AC và AA, cũng như hoàn thiện khung chẩn đoán XAI nhân quả.
+\indent\indent Chương~1 đã trình bày nền tảng khái niệm, lý thuyết và quy trình đánh giá làm cơ sở cho toàn bộ nghiên cứu. Hai bài toán nhận dạng hành động AC và dự đoán sớm hành động AA được phát biểu toán học dưới ràng buộc nhân quả, gắn với hai miền dữ liệu bổ trợ là EK100 góc nhìn thứ nhất và phòng máy góc nhìn thứ ba tĩnh phi thiên kiến bối cảnh. Các cơ sở lý thuyết về V-JEPA~2 và V-JEPA~2.1, phép chú ý chéo đa đầu, hàm mất mát điều chỉnh logit cho phân bố đuôi dài cùng nguyên lý kiểm định độ trung thực giải thích đã xác lập khung tham chiếu cho phần thiết kế mô hình. Đồng thời, những phát hiện ghi nhận trong quá trình tái thực nghiệm giao thức EK100 từ mã nguồn công khai đã dẫn đến việc thiết lập quy trình lấy mẫu nhân quả dựa trên dấu thời gian PTS cùng tập phát triển phân tầng 80 video. Những cơ sở này làm tiền đề trực tiếp cho Chương~2 về xây dựng dữ liệu phòng máy, thiết kế kiến trúc AC -- AA và khung chẩn đoán XAI nhân quả.

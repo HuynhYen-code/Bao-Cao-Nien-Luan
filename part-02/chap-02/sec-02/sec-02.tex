@@ -1,68 +1,64 @@
 % [Phân công chính: Kiệt]
 \subsection{2. Thiết kế và cải tiến nhánh Nhận dạng hành động}
 
-\indent\indent Sau khi chuẩn hóa bộ dữ liệu phòng máy ở Mục~1, bước tiếp theo là khảo sát và thiết kế kiến trúc cho nhánh nhận dạng hành động AC. Nhánh này giữ vai trò kép trong cấu trúc nghiên cứu: một mặt thiết lập cận trên năng lực phân biệt biểu diễn động học tinh vi của bộ khung đóng băng V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} trong môi trường phi thiên kiến bối cảnh tương đồng Diving48~\cite{li2018resound}, mặt khác giải quyết trực tiếp bài toán giám sát hành vi liên tục theo thời gian thực tại phòng thực hành máy tính.
+\indent\indent Sau khi chuẩn hóa bộ dữ liệu phòng máy sạch $13$ chủ thể ở Mục~1, bước tiếp theo là thiết kế và đối chứng kiến trúc cho nhánh nhận dạng hành động AC. Nhánh này giữ hai vai trò trong cấu trúc nghiên cứu: một mặt ước lượng năng lực phân biệt động học tinh vi của bộ khung đóng băng V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} trong môi trường phi thiên kiến bối cảnh tương đồng Diving48~\cite{li2018resound}, mặt khác kiểm chứng hành vi nhận dạng liên tục theo thời gian thực khi xuất hiện trạng thái nền không hành động tại phòng thực hành máy tính.
 
 \subsubsection{2.1. Hai chế độ đánh giá và định thức toán học của nhánh AC}
-\indent\indent Để đo lường toàn diện cả chất lượng biểu diễn lẫn tính khả dụng khi triển khai thực tế, nhánh AC được xây dựng trên hai chế độ đánh giá bổ trợ nhau. Ở chế độ phân loại đoạn hành động theo chuẩn Diving48, mỗi mẫu đầu vào là một đoạn video được cắt nằm hoàn toàn bên trong khoảng sự kiện $[t_s, t_e]$ đã biết ranh giới, ánh xạ tới một nhãn đơn $y \in \{1, \dots, C\}$ với $C = 9$ hành vi mục tiêu. Chế độ này loại trừ ảnh hưởng của trạng thái nền tĩnh để phản ánh thuần túy độ nhạy của mô hình đối với động học bàn tay và vật thể nhỏ, được đánh giá bằng các chỉ số độ chính xác Top-1, Macro-F1 và Tail-6 F1.
+\indent\indent Để đánh giá cả chất lượng biểu diễn lẫn độ ổn định khi triển khai liên tục, nhánh AC được xây dựng trên hai chế độ bổ trợ nhau sử dụng chung cửa sổ quan sát dài $2{,}0$ giây gồm $16$ khung hình lấy mẫu ở tốc độ $8$ khung hình mỗi giây. Chế độ thứ nhất là phân loại đoạn hành động theo kiểm định chéo $5$ phần trên đúng $5$ phần chủ thể độc lập của Bảng~\ref{tab:phongmay-5fold}, với $2\,096$ sự kiện hợp lệ được lấy mẫu ở độ phân giải không gian đầy đủ có bước gộp không gian bằng $1$. Mỗi đoạn ánh xạ tới một nhãn đơn $y \in \{1, \dots, C\}$ với $C = 9$ hành vi mục tiêu và được đánh giá bằng Macro-F1 gộp ngoài mẫu, Tail-6 F1, Core-3 F1, độ chính xác cân bằng, độ chính xác Top-1 và điểm F1 tách riêng theo nhóm máy tính để bàn với máy tính xách tay.
 
-\indent\indent Ở chế độ nhận dạng trực tuyến nhân quả, hệ thống vận hành trên một cửa sổ trượt chỉ sử dụng dữ liệu quá khứ $[t - T_{\text{ac}}, t]$ dọc theo toàn bộ chiều dài video gốc, bao gồm cả các đoạn nền không gán nhãn thuộc lớp nền \texttt{IDLE}. Tại mỗi mốc thời gian $t$, mô hình dự đoán một vector xác suất đa nhãn $\hat{p}(t) \in [0, 1]^C$ biểu diễn khả năng diễn ra đồng thời của các hành vi đang hoạt động. Hiệu năng của chế độ này được đo bằng Raw mAP, Causal mAP sau bước làm mượt nhân quả, Core-3 mAP, Macro-F1 và xác suất dương tính giả trên nền tĩnh $P(\texttt{use\_phone} \mid \texttt{IDLE})$, qua đó kiểm soát trực tiếp hiện tượng báo động giả trên nhóm người dùng máy tính xách tay.
+\indent\indent Chế độ thứ hai là nhận dạng trực tuyến nhân quả trên cửa sổ trượt dọc theo toàn bộ chiều dài video gốc của $4$ chủ thể kiểm định Pha~1 gồm N02, N07, N08 và N11, có bổ sung lớp nền thứ $10$ là \texttt{IDLE} đại diện cho các đoạn không phát sinh hành vi mục tiêu. Do tổng số cửa sổ lớn, bước gộp không gian được đặt bằng $2$ để đưa mỗi lát cắt về $12 \times 12 = 144$ token, với bước trượt $6{,}0$ giây khi huấn luyện và $2{,}0$ giây khi đánh giá liên tục; nhãn mục tiêu được gán khi độ chồng lấn hành vi đạt tối thiểu $50\%$. Hiệu năng trực tuyến được đo bằng mAP chín lớp thô, mAP chín lớp sau lọc mượt nhân quả, mAP tách riêng cho Core-3 và Tail-6, Macro-F1 trên $10$ lớp gồm cả \texttt{IDLE}, cùng tỉ lệ dương tính giả từ nền sang hành vi sử dụng điện thoại.
 
-\subsubsection{2.2. Khai thác đặc trưng đa tầng V-JEPA~2.1 và hợp nhất theo từng token}
-\indent\indent Các bộ thăm dò cơ sở truyền thống thường chỉ lấy đặc trưng từ tầng sâu cuối cùng của mạng Vision Transformer~\cite{dosovitskiy2021vit}, vốn tập trung vào ngữ nghĩa trừu tượng toàn cục và dễ làm suy giảm đường biên của các thao tác nhỏ như cầm bút viết ghi chú hay sử dụng điện thoại. Tận dụng cơ chế giám sát tự thân sâu của V-JEPA~2.1~\cite{murlabadia2026vjepa2_1}, đề tài trích xuất đồng thời bốn tầng độ sâu đã chuẩn hóa tại các chỉ số khối $[5, 11, 17, 23]$ trên biến thể ViT-L/16. Tại độ phân giải đầu vào $384$ điểm ảnh, mỗi tầng cung cấp tensor đặc trưng $X^{(\ell)} \in \mathbb{R}^{T_{\text{enc}} \times S \times D_{\text{enc}}}$, trong đó $T_{\text{enc}}$ là số bước thời gian sau phép gộp tubelet, $S = 24 \times 24 = 576$ là số token không gian và $D_{\text{enc}} = 1\,024$ là chiều biểu diễn của mỗi token.
+\subsubsection{2.2. Khảo sát tiền đề về hợp nhất đặc trưng đa tầng và nén nền}
+\indent\indent Các bộ thăm dò cơ sở thường chỉ khai thác tầng sâu cuối cùng của mạng Vision Transformer~\cite{dosovitskiy2021vit}, vốn giàu ngữ nghĩa toàn cục nhưng dễ suy giảm chi tiết biên của các vật thể nhỏ như điện thoại hoặc bút viết. Trong vòng thử nghiệm tiền đề trên bộ khung V-JEPA~2.1 ViT-L/16 ở độ phân giải $384$ điểm ảnh, đề tài trích xuất bốn tầng đã chuẩn hóa tại các chỉ số khối $[5, 11, 17, 23]$ và thử nghiệm hai kỹ thuật trên nền khối gộp chú ý \texttt{AttentivePooler} kích thước gần $49{,}4$ triệu tham số.
 
-\indent\indent Nhằm giảm chi phí chú ý trên các vùng bàn trống và tường tĩnh, đề tài thiết kế cơ chế nén nền \texttt{SinkQuad} lấy cảm hứng từ vai trò hấp thụ thông tin toàn cục của các token chuẩn lớn trong Vision Transformer~\cite{darcet2024vision}. Cơ chế này giữ nguyên các vùng có năng lượng chuyển động cao và gom nhóm các vùng nền tĩnh ít biến động, qua đó cắt giảm $62{,}5\%$ số token đầu vào mà vẫn duy trì các vector tóm tắt nền cần thiết cho việc phân tách trạng thái \texttt{IDLE}. Tuy nhiên, để quyết định tối ưu mức độ đóng góp giữa thông tin hình học tầng nông và ngữ nghĩa tầng sâu tại từng vị trí cụ thể, đề tài đề xuất mô-đun \texttt{CrossLayerTokenWiseFusion}. Với $L = 4$ tầng được chuẩn hóa lớp riêng biệt qua $\operatorname{LN}_\ell$, mô-đun tính bộ trọng số trộn mềm thích nghi cho từng cặp tọa độ thời gian $t$ và không gian $s$ theo công thức sau:
+\indent\indent Kỹ thuật thứ nhất là bộ nén nền \texttt{SinkQuad} lấy cảm hứng từ vai trò hấp thụ thông tin toàn cục của các token chuẩn lớn trong Vision Transformer~\cite{darcet2024vision}, giữ nguyên vùng chuyển động mạnh và gom nhóm vùng nền tĩnh để cắt giảm $62{,}5\%$ số token đầu vào. Kỹ thuật thứ hai là cơ chế hợp nhất theo từng token \texttt{CrossLayerTokenWiseFusion}. Với $L = 4$ tầng được chuẩn hóa lớp riêng biệt qua $\operatorname{LN}_\ell$, mô-đun tính trọng số trộn mềm thích nghi tại từng tọa độ thời gian $t$ và không gian $s$ theo công thức:
 \begin{equation}
-    \alpha_{t,s} = \operatorname{Softmax}\!\left(W_g \left[X^{(1)}_{t,s} \parallel X^{(2)}_{t,s} \parallel \dots \parallel X^{(L)}_{t,s}\right] + b_g\right), \qquad \tilde{X}_{t,s} = \sum_{\ell=1}^{L} \alpha_{t,s,\ell}\, \operatorname{LN}_\ell\!\left(X^{(\ell)}_{t,s}\right),
+\begin{aligned}
+    \alpha_{t,s} &= \operatorname{Softmax}\!\left(W_g \left[X^{(1)}_{t,s} \parallel X^{(2)}_{t,s} \parallel \dots \parallel X^{(L)}_{t,s}\right] + b_g\right), \\
+    \tilde{X}_{t,s} &= \sum_{\ell=1}^{L} \alpha_{t,s,\ell}\, \operatorname{LN}_\ell\!\left(X^{(\ell)}_{t,s}\right),
+\end{aligned}
     \label{eq:ac-clfusion}
 \end{equation}
-trong đó $\parallel$ biểu thị phép ghép nối theo chiều đặc trưng, $W_g \in \mathbb{R}^{L \times (L D_{\text{enc}})}$ và $b_g \in \mathbb{R}^L$ là ma trận trọng số cùng độ lệch của bộ điều khiển cổng, còn $\alpha_{t,s} \in \Delta^{L-1}$ là vector trọng số không âm có tổng bằng $1$. Đặc trưng tổng hợp $\tilde{X}_{t,s}$ cho phép từng vùng không gian chứa bàn tay hoặc đầu bút tự động ưu tiên thông tin biên sắc nét từ tầng nông thứ năm trong khi các vùng bối cảnh vẫn khai thác được ngữ nghĩa ở tầng sâu.
+trong đó $\parallel$ là phép ghép nối theo chiều đặc trưng, $W_g \in \mathbb{R}^{L \times (L D_{\text{enc}})}$ và $b_g \in \mathbb{R}^L$ là tham số bộ điều khiển cổng, còn $\alpha_{t,s} \in \Delta^{L-1}$ là vector trọng số có tổng bằng $1$. Ba cấu hình tiền đề gồm \texttt{M0\_Last1} dùng riêng tầng cuối $23$, \texttt{M1\_SinkQuad} thêm nén nền và \texttt{M2\_CLFusion} kết hợp nén nền với hợp nhất bốn tầng theo Phương trình~\eqref{eq:ac-clfusion} đã chỉ ra hai nhận định quan trọng làm nền cho thiết kế chính thức ở Mục~2.3: đặc trưng tầng nông thứ năm giữ vai trò rõ rệt khi phân biệt thao tác vật thể nhỏ, trong khi kiến trúc gần $49{,}4$ triệu tham số có chi phí tính toán lớn và vẫn phát sinh báo động giả từ nền \texttt{IDLE}.
 
-\indent\indent Ở vòng thực nghiệm AC tiền đề trên nền khối gộp chú ý \texttt{AttentivePooler} với khoảng $49{,}35$ đến $49{,}40$ triệu tham số, ba cấu hình tăng tiến được đối chứng gồm \texttt{M0\_Last1} chỉ dùng tầng cuối thứ $23$ với trọn vẹn $576$ token, \texttt{M1\_SinkQuad} dùng tầng cuối kết hợp nén nền $62{,}5\%$, và \texttt{M2\_CLFusion} tích hợp hợp nhất bốn tầng theo Phương trình~\eqref{eq:ac-clfusion} đi kèm nén nền \texttt{SinkQuad}. Cách thiết kế tách biệt từng thành phần này cho phép lượng hóa độc lập đóng góp của bước nén nền cũng như cơ chế hợp nhất đa tầng.
+\subsubsection{2.3. Chuỗi mô hình gọn nhẹ V6-AC trên bộ dữ liệu $13$ chủ thể sạch}
+\indent\indent Khác với nhánh dự đoán sớm AA cần kết hợp thêm đầu ra của bộ dự đoán tương lai, nhánh nhận dạng AC chỉ sử dụng bộ mã hóa đóng băng V-JEPA~2.1 ViT-L/16 và trích đồng thời tầng cuối thứ $23$ cùng hai tầng trung gian $[5, 11]$ đã được rút gọn sau chẩn đoán XAI. Trên bộ dữ liệu $13$ chủ thể sạch, đề tài thiết lập chuỗi đối chứng gồm đúng bốn mô hình dùng chung dữ liệu, chung lịch trình tối ưu và được đánh giá trên cả hai chế độ đoạn và liên tục.
 
-\subsubsection{2.3. Chuỗi cải tiến nhánh AC trên bộ dữ liệu phòng máy $20{,}82$ giờ}
-\indent\indent Phân tích kết quả tiền đề cho thấy mặc dù bước nén \texttt{SinkQuad} trong \texttt{M2\_CLFusion} hạn chế tốt báo động giả trên nền \texttt{IDLE}, việc gom nhóm không gian vẫn gây hao hụt chi tiết cục bộ đối với vật thể nhỏ như điện thoại. Đồng thời, kích thước tham số gần $49{,}4$ triệu khiến chi phí tính toán còn cao và tiềm ẩn nguy cơ quá khớp trên sáu lớp đuôi dài. Trên bộ dữ liệu chốt $20{,}82$ giờ, nhánh AC triển khai nối tiếp ba hướng cải tiến trọng tâm.
+\indent\indent Mô hình cơ sở \texttt{B0\_Meta\_Official} tái hiện kiến trúc chính chủ của Meta~\cite{murlabadia2026vjepa2_1} gồm bộ gộp chú ý $4$ khối ở chiều biểu diễn $1\,024$ với $16$ đầu chú ý, tổng cộng $51{,}45$ triệu tham số, tiếp nhận toàn bộ $4\,608$ token ở chế độ đoạn hoặc $1\,152$ token ở chế độ liên tục từ tầng cuối thứ $23$, và huấn luyện bằng hàm mất mát Sigmoid Focal Loss~\cite{lin2017focal} với tham số $\alpha = 0{,}25$ và $\gamma = 2{,}0$.
 
-\indent\indent Thứ nhất, mô hình \texttt{M3\_CLFusion\_Full} loại bỏ hoàn toàn bước nén \texttt{SinkQuad} để giữ nguyên $100\%$ lưới không gian $24 \times 24 = 576$ token bên cạnh mô-đun \texttt{CrossLayerTokenWiseFusion}. Thiết lập này tách biệt rạch ròi lợi ích của hợp nhất đa tầng với hiệu ứng mất mát do nén không gian, nhằm bảo toàn tối đa dấu hiệu thị giác của các vật thể nhỏ như điện thoại, bút viết và tài liệu.
+\indent\indent Mô hình gọn nhẹ thứ nhất là \texttt{V4\_Core\_AC} có $6{,}33$ triệu tham số, nhỏ hơn $8{,}1$ lần so với \texttt{B0\_Meta\_Official}. Mô hình nén chiều biểu diễn về $384$ chiều với $6$ đầu chú ý, tích hợp bộ nén bảo toàn chuyển động HaloTok để cắt giảm token từ $4\,608$ xuống $1\,734$ ở chế độ đoạn và từ $1\,152$ xuống $438$ ở chế độ liên tục, đi kèm bộ thích nghi thời gian MATA, cổng thiên kiến TRS cơ sở, truy vấn đơn $K = 1$ và hàm mất mát Logit-Adjusted Cross-Entropy~\cite{menon2021longtail} với hệ số $\tau_{\text{la}} = 0{,}50$.
 
-\indent\indent Thứ hai, mô hình \texttt{Compact\_AC} thu gọn chiều biểu diễn tại nút cổ chai từ $1\,024$ xuống $384$ chiều, đồng thời bổ sung mã hóa vị trí thời gian học được và bộ thích nghi thời gian gọn nhẹ dựa trên tích chập sâu theo trục thời gian. Nhờ cấu trúc gọn nhẹ, số phép tính dấu phẩy động và bộ nhớ đồ họa giảm mạnh, giúp tăng tốc huấn luyện và cải thiện khả năng tổng quát hóa khi số mẫu lớp hiếm còn hạn chế.
+\indent\indent Mô hình gọn nhẹ thứ hai là \texttt{V6\_AC\_SymTRS} có $6{,}80$ triệu tham số, bổ sung mô-đun hợp nhất hai tầng trung gian có cổng ALF từ $[5, 11]$, mở rộng giải mã thành $K = 4$ truy vấn trực giao, chuyển sang hàm mất mát CILA với $\tau_{\text{la}} = 0{,}50$ và $\alpha_{\text{cila}} = 0{,}50$ như trình bày tại Mục~3.4, nhưng giữ cổng TRS đối xứng không áp dụng phạt suy giảm theo tuổi khung hình. Mô hình thứ ba là \texttt{V6\_AC\_RecencyTRS} cũng có $6{,}80$ triệu tham số và giữ nguyên toàn bộ cấu trúc của \texttt{V6\_AC\_SymTRS}, chỉ thay thế cổng TRS đối xứng bằng cổng suy giảm thời gian ALiBi. Cặp đối chứng có kiểm soát này được thiết kế để kiểm định giả thuyết rằng thiên kiến ưu tiên khung hình gần của ALiBi chỉ phù hợp với bài toán dự đoán sớm nhân quả, hay cũng có lợi khi nhận dạng hành động đang diễn ra trải đều trên toàn cửa sổ $2{,}0$ giây.
 
-\indent\indent Thứ ba, để đồng thời xử lý mất cân bằng đuôi dài và triệt tiêu nhầm lẫn trên nền tĩnh \texttt{IDLE}, đề tài đối chứng ba hàm mất mát gồm Asymmetric Loss~\cite{ridnik2021asymmetric} cho chế độ đa nhãn trực tuyến, Focal Loss~\cite{lin2017focal} và Logit-Adjusted Cross-Entropy~\cite{menon2021longtail}. Với xác suất dự đoán $p_c$ của lớp $c$, hàm mất mát bất đối xứng giảm nhẹ ảnh hưởng của các mẫu âm dễ ở nền tĩnh thông qua phép dịch xác suất $p_{m,c} = \max(p_c - m, 0)$ và hệ số hội tụ bất đối xứng $\gamma_{-} > \gamma_{+}$:
-\begin{equation}
-    \mathcal{L}_{\text{ASL}}(p, y) = -\sum_{c=1}^{C} \left[ y_c (1 - p_c)^{\gamma_{+}} \log p_c + (1 - y_c) (p_{m,c})^{\gamma_{-}} \log(1 - p_{m,c}) \right],
-    \label{eq:ac-asl}
-\end{equation}
-trong đó $y_c \in \{0, 1\}$ là nhãn nhị phân thực tế và $m \ge 0$ là biên dịch xác suất cắt bỏ nhiễu âm nhỏ. Khi kết hợp thêm hệ số phạt đối với các khung nền \texttt{IDLE}, mô hình hạn chế đáng kể hiện tượng gán nhầm nền bàn máy tính xách tay sang hành vi sử dụng điện thoại.
-
-\subsubsection{2.4. Làm mượt nhân quả theo thời gian và biến thể \texttt{AC+} dẫn hướng bởi XAI}
-\indent\indent Tại chế độ nhận dạng trực tuyến, đầu ra xác suất thô theo từng khung thời gian thường xuất hiện dao động ngắn hạn tại ranh giới chuyển tiếp giữa hai hành vi. Để ổn định chuỗi dự đoán mà không vi phạm tính nhân quả, hệ thống áp dụng bộ lọc trung bình trượt mũ nhân quả EMA chỉ sử dụng giá trị hiện tại và quá khứ:
+\subsubsection{2.4. Làm mượt nhân quả theo thời gian và tổng hợp thang đối chứng AC}
+\indent\indent Ở chế độ nhận dạng liên tục, đầu ra xác suất thô theo từng cửa sổ trượt thường dao động tại vùng biên chuyển tiếp giữa hai hành vi. Để ổn định chuỗi dự đoán mà không vi phạm tính nhân quả, hệ thống áp dụng bộ lọc trung bình trượt mũ nhân quả EMA chỉ dựa trên giá trị hiện tại và quá khứ:
 \begin{equation}
     \tilde{p}_c(t) = \beta\, \hat{p}_c(t) + (1 - \beta)\, \tilde{p}_c(t - \Delta t), \qquad \beta \in (0, 1],
     \label{eq:ac-ema}
 \end{equation}
-trong đó $\tilde{p}_c(t)$ là xác suất đã làm mượt tại thời điểm $t$, $\Delta t$ là bước thời gian giữa hai cửa sổ suy luận liên tiếp và $\beta$ điều chỉnh độ nhạy phản hồi với chuyển tiếp mới. Sau bước lọc, ngưỡng quyết định theo từng lớp $\theta_c$ được hiệu chỉnh riêng trên tập kiểm định. Cuối cùng, dựa trực tiếp trên các bằng chứng giải thích hộp trắng ở Mục~4, biến thể chốt \texttt{AC+} tích hợp điều chuẩn chống bám danh tính chủ thể và tinh chỉnh cân bằng trọng số giữa tầng nông với tầng sâu. Bảng~\ref{tab:ac-probe-ladder} tổng hợp toàn bộ bậc thang mô hình đối chứng của nhánh AC.
+trong đó $\tilde{p}_c(t)$ là xác suất đã làm mượt tại thời điểm $t$, $\Delta t = 2{,}0$ giây là bước trượt giữa hai cửa sổ liên tiếp và hệ số làm mượt được khảo sát tại hai giá trị $\beta \in \{0{,}4;\ 0{,}6\}$. Bảng~\ref{tab:ac-probe-ladder} tổng hợp đầy đủ các phiên bản tiền đề V3 và bốn mô hình chính thức V6-AC của nhánh nhận dạng hành động.
 
 \begin{table}[H]
     \centering
-    \caption{Thang đối chứng các mô hình và cải tiến nhánh Nhận dạng hành động AC trên bộ dữ liệu phòng máy.}
+    \caption{Thang đối chứng các mô hình tiền đề và chính thức của nhánh Nhận dạng hành động AC trên bộ dữ liệu phòng máy.}
     \label{tab:ac-probe-ladder}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{5.5pt}
+    \setlength{\tabcolsep}{5pt}
     \renewcommand{\arraystretch}{1.25}
     \begin{tabular}{llccc}
         \hline
-        \textbf{Phiên bản AC}\rule{0pt}{14pt} & \textbf{Đặc trưng đầu vào} & \textbf{Nén token} & \textbf{Kiến trúc / Hàm mất mát} & \textbf{Mục tiêu kiểm chứng} \\
+        \textbf{Phiên bản AC}\rule{0pt}{14pt} & \textbf{Đặc trưng đầu vào} & \textbf{Số token / Nén} & \textbf{Kiến trúc / Hàm mất mát} & \textbf{Vai trò kiểm chứng} \\
         \hline
-        \texttt{Linear/MeanPool} & Tầng cuối encoder & Gộp trung bình & Tuyến tính cơ sở & Mốc dưới tối thiểu \\
-        \texttt{Meta\_MultiLevel} & 4 tầng $[5,11,17,23]$ & Không nén & \texttt{AttentivePooler} Diving48 & Mốc chuẩn V-JEPA~2.1 \\
-        \texttt{M0\_Last1} & Tầng cuối lớp 23 & Không nén, 576 ô & \texttt{AttentivePooler}, 49,35\,M & Baseline 1 tầng \\
-        \texttt{M1\_SinkQuad} & Tầng cuối lớp 23 & \texttt{SinkQuad}, 62,5\% & \texttt{AttentivePooler}, 49,35\,M & Tách hiệu quả nén \\
-        \texttt{M2\_CLFusion} & 4 tầng theo token & \texttt{SinkQuad}, 62,5\% & \texttt{CLFusion} + Pooler, 49,40\,M & Hợp nhất đa tầng \\
-        \texttt{M3\_CLFusion\_Full} & 4 tầng theo token & Không nén, 576 ô & \texttt{CLFusion} + Pooler & Bảo toàn \texttt{use\_phone} \\
-        \texttt{Compact\_AC} & 4 tầng + vị trí thời gian & Halo hoặc giữ đủ & Nút cổ chai 384-D + ASL/LA & Tối ưu biên Pareto \\
-        \texttt{AC+} & 4 tầng tinh chỉnh & Tối ưu theo XAI & Khử chủ thể \& tách \texttt{IDLE} & Chốt hiệu năng AC \\
+        \texttt{M0\_Last1} & Tầng cuối lớp 23 & 576 ô, không nén & Pooler, 49,35\,M & Tiền đề 1 tầng \\
+        \texttt{M1\_SinkQuad} & Tầng cuối lớp 23 & \texttt{SinkQuad}, 62,5\% & Pooler, 49,35\,M & Tiền đề nén nền \\
+        \texttt{M2\_CLFusion} & 4 tầng theo token & \texttt{SinkQuad}, 62,5\% & \texttt{CLFusion} + Pooler, 49,40\,M & Tiền đề đa tầng \\
+        \hline
+        \texttt{B0\_Meta\_Official} & Tầng cuối lớp 23 & 4\,608 / 1\,152 & Pooler 1024-D, 51,45\,M, Focal & Mốc chuẩn Meta V6-AC \\
+        \texttt{V4\_Core\_AC} & Tầng cuối lớp 23 & 1\,734 / 438, Halo & 384-D, $K=1$, 6,33\,M, LA & Bản gọn cơ sở V6-AC \\
+        \texttt{V6\_AC\_SymTRS} & Lớp 23 + $[5, 11]$ & 1\,734 / 438, Halo & ALF, TRS đối xứng, 6,80\,M, CILA & Kiểm chứng không Recency \\
+        \texttt{V6\_AC\_RecencyTRS} & Lớp 23 + $[5, 11]$ & 1\,734 / 438, Halo & ALF, ALiBi TRS, 6,80\,M, CILA & Kiểm chứng có Recency \\
         \hline
     \end{tabular}}
 \end{table}
 
-\indent\indent Cấu trúc đối chứng chặt chẽ trong Bảng~\ref{tab:ac-probe-ladder} đảm bảo mọi bước cải tiến ở nhánh AC đều kiểm chứng được riêng biệt cả về độ chính xác lẫn chi phí tính toán. Những phát hiện về vai trò then chốt của tầng nông trong AC cũng trực tiếp định hướng thiết kế hợp nhất đa tầng cho nhánh dự đoán sớm hành động AA trình bày ở Mục~3 tiếp theo.
+\indent\indent Cấu trúc phân tách từng biến trong Bảng~\ref{tab:ac-probe-ladder} cho phép đối chiếu rõ rệt chi phí tham số, khả năng kiểm soát báo động giả trên nền \texttt{IDLE} và tác động đối xứng của thiên kiến thời gian giữa nhánh AC và nhánh AA trình bày tại Mục~3 tiếp theo.

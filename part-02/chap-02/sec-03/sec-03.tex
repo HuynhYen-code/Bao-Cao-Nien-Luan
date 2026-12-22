@@ -1,48 +1,41 @@
 % [Phân công chính: Phi Yên]
 \subsection{3. Thiết kế và cải tiến nhánh Dự đoán sớm hành động}
 
-\indent\indent Kế thừa bài học về giá trị của đặc trưng đa tầng từ nhánh AC, nhánh dự đoán sớm hành động AA phải giải quyết thêm hai thách thức đặc thù: mô hình chỉ được phép quan sát chuỗi ngữ cảnh kết thúc trước mốc khởi phát hành động một khoảng $\tau_a > 0$ giây~\cite{furnari2020rolling,girdhar2021anticipative} và phải duy trì tính tổng quát xuyên miền giữa bộ dữ liệu phòng máy góc nhìn thứ ba tĩnh với tập \texttt{ek100\_dev\_80v} góc nhìn thứ nhất~\cite{damen2022rescaling}. Để đạt đồng thời độ chính xác cao trên các lớp đuôi dài và hiệu suất tính toán gọn nhẹ, đề tài xây dựng họ kiến trúc thăm dò tiến hóa theo ba thế hệ liên tiếp gồm \texttt{V4\_Core}, chuỗi đa tầng và đa tương lai \texttt{V5A}--\texttt{V5C}, cùng thế hệ tinh chỉnh dẫn hướng bởi XAI \texttt{V6A}--\texttt{V6D} cụ thể hóa nhánh \texttt{V5+} trên bộ dữ liệu chốt $20{,}82$ giờ.
-
-% Mẫu chèn sơ đồ kiến trúc V4 -> V5 -> V6:
-% \begin{figure}[H]
-%     \centering
-%     \includegraphics[width=0.95\linewidth]{images/part-02/chap-02/v5_architecture.png}
-%     \vspace{0.3cm}
-%     \caption{Sơ đồ kiến trúc tổng thể họ Probe gọn nhẹ V4--V6 cho bài toán Dự đoán sớm hành động.}
-%     \label{fig:v5-arch}
-% \end{figure}
+\indent\indent Kế thừa thiết kế gọn nhẹ của bộ thăm dò từ nhánh AC, nhánh dự đoán sớm hành động AA đối mặt thêm hai yêu cầu đặc thù: cửa sổ quan sát phải kết thúc trước mốc khởi phát hành động một khoảng $\tau_a > 0$ giây~\cite{furnari2020rolling,girdhar2021anticipative} và quy trình thiết kế phải được đối chứng đồng nhất xuyên miền giữa bộ dữ liệu phòng máy góc nhìn thứ ba tĩnh với tập con phân tầng \texttt{ek100\_dev\_80v} góc nhìn thứ nhất~\cite{damen2022rescaling}. Đề tài triển khai họ mô hình qua ba thế hệ liên tiếp gồm bản lõi \texttt{V4\_Core}, chuỗi đa tầng và đa tương lai V5, cùng thế hệ V6 được sàng lọc hai pha trên bộ dữ liệu chốt $20{,}82$ giờ.
 
 \subsubsection{3.1. Bộ chuyển tiếp đa luồng không xâm lấn}
-\indent\indent Giao diện bọc mặc định dành cho tác vụ dự đoán sớm trong mã nguồn V-JEPA~2 và V-JEPA~2.1~\cite{assran2025vjepa2,murlabadia2026vjepa2_1} thực hiện cắt cụt chiều đặc trưng đầu ra của bộ dự đoán tương lai từ $1\,664$ chiều xuống $1\,024$ chiều và bỏ qua hoàn toàn các tầng biểu diễn trung gian. Hạn chế này làm thất thoát thông tin biên tay--vật thể lẫn tín hiệu chưng cất giàu ngữ nghĩa từ mô hình thầy ViT-G. Để khắc phục mà không cần chỉnh sửa trọng số hay mã nguồn gốc của bộ khung, đề tài thiết kế bộ chuyển tiếp \texttt{MultiStreamBackboneAdapter} gắn các điểm chặn truyền thẳng không xâm lấn lên các khối tầng đã chuẩn hóa của bộ mã hóa. Cụ thể, hệ thống thu thập đồng thời bốn tầng độ sâu $[5, 11, 17, 23]$ trên ViT-L/16 hoặc $[2, 5, 8, 11]$ trên ViT-B/16 cùng trọn vẹn tensor dự đoán tương lai $X_{\text{pred}} \in \mathbb{R}^{T_p \times S \times 1664}$. Riêng ở thế hệ V6, sau khi phân tích XAI cho thấy cổng hợp nhất tự động gán trọng số gần bằng không cho tầng thứ $17$, phiên bản rút gọn \texttt{MultiLayer2Hook} chỉ lưu giữ hai tầng trung gian $[5, 11]$ cùng tầng cuối $23$, giúp tiết kiệm $33\%$ dung lượng lưu trữ đặc trưng trung gian mà không làm suy giảm thông tin hình học.
+\indent\indent Giao diện bọc mặc định dành cho tác vụ dự đoán sớm trong mã nguồn V-JEPA~2 và V-JEPA~2.1~\cite{assran2025vjepa2,murlabadia2026vjepa2_1} cắt chiều đặc trưng đầu ra của bộ dự đoán tương lai từ $1\,664$ chiều xuống $1\,024$ chiều và bỏ qua các tầng trung gian của bộ mã hóa. Riêng mô hình cơ sở \texttt{B0\_Meta\_Official} vẫn giữ nguyên quy ước chính chủ này nhằm đảm bảo tính công bằng: sử dụng trực tiếp khối \texttt{AttentivePooler} từ mã nguồn gốc của Meta với $3$ khối tự chú ý xử lý toàn bộ token video trước khi đi qua $1$ khối chú ý chéo cuối cùng cho $1$ truy vấn trên phòng máy hoặc $3$ truy vấn động từ, danh từ và hành động trên EK100, nhận đầu vào nối từ tầng cuối $1\,024$ chiều và phần đuôi $1\,024$ chiều của bộ dự đoán tương lai, huấn luyện bằng Sigmoid Focal Loss~\cite{lin2017focal} với $\alpha = 0{,}25$ và $\gamma = 2{,}0$.
+
+\indent\indent Đối với họ mô hình gọn nhẹ V4--V6, đề tài gắn các điểm chặn truyền thẳng không xâm lấn lên các khối tầng đã chuẩn hóa của bộ mã hóa để thu thập đồng thời các tầng trung gian và trọn vẹn tensor dự đoán tương lai $X_{\text{pred}} \in \mathbb{R}^{T_p \times S \times 1664}$ mà không sửa trọng số hay mã nguồn gốc. Ở thế hệ V5, bộ chuyển tiếp thu bốn tầng $[5, 11, 17, 23]$ trên ViT-L/16; sang thế hệ V6, sau khi phân tích XAI cho thấy cổng hợp nhất gán trọng số rất nhỏ cho tầng thứ $17$, phiên bản rút gọn chỉ giữ hai tầng trung gian $[5, 11]$ cùng tầng cuối $23$, giúp giảm $33\%$ dung lượng lưu trữ đặc trưng trung gian.
 
 \subsubsection{3.2. Kiến trúc lõi \texttt{V4\_Core}: Nén HaloTok, thích nghi MATA và cổng TRS}
-\indent\indent Biến thể \texttt{V4\_Core} đưa chiều biểu diễn về nút cổ chai $D = 384$ với $H = 6$ đầu chú ý và khoảng $7{,}29$ triệu tham số. Trọng tâm của kiến trúc này là cắt giảm mạnh số lượng token từ $9\,792$ token gốc ở độ phân giải $384$ điểm ảnh xuống còn $3\,190$ token ở cấu hình ngữ cảnh $4{,}0$ giây hay $2\,030$ token ở cấu hình $2{,}0$ giây mà vẫn bảo toàn nguyên vẹn tín hiệu chuyển động tinh vi trước thời điểm khởi phát. Kiến trúc bao gồm ba mô-đun chính phối hợp nối tiếp nhau.
+\indent\indent Biến thể \texttt{V4\_Core} đưa chiều biểu diễn về nút cổ chai $D = 384$ với $H = 6$ đầu chú ý, đạt $7{,}29$ triệu tham số trên phòng máy và $8{,}15$ triệu tham số trên kiến trúc ba đầu phân lớp của \texttt{ek100\_dev\_80v}. Trên cấu hình ngữ cảnh $2{,}0$ giây, bộ nén giúp giảm số token hiệu dụng từ $5\,184$ xuống $2\,030$ trên phòng máy và từ $1\,296$ xuống $510$ trên tập EK100 vốn sử dụng bước gộp không gian bằng $2$. Kiến trúc gồm ba mô-đun phối hợp nối tiếp nhau.
 
-\indent\indent Mô-đun thứ nhất là bộ nén không-thời gian bảo toàn chuyển động HaloTok, ký hiệu là \texttt{HaloSpatioTemporalCompressor}. Trước hết, lấy cảm hứng từ ý tưởng gộp token tương đồng của Bolya và cộng sự~\cite{bolya2023token}, bộ nén giữ nguyên $T_{\text{rec}} = 4$ bước thời gian gần mốc dự đoán nhất và chỉ gộp cặp tuyến tính dọc trục thời gian trên $T_{\text{old}} = T - T_{\text{rec}}$ bước quá khứ xa theo độ tương đồng cosine:
+\indent\indent Mô-đun thứ nhất là bộ nén không-thời gian bảo toàn chuyển động HaloTok. Lấy cảm hứng từ ý tưởng gộp token tương đồng của Bolya và cộng sự~\cite{bolya2023token}, bộ nén giữ nguyên $T_{\text{rec}} = 4$ bước thời gian gần mốc dự đoán nhất và chỉ gộp cặp tuyến tính dọc trục thời gian trên $T_{\text{old}} = T - T_{\text{rec}}$ bước quá khứ xa theo độ tương đồng cosine:
 \begin{equation}
     w_1 = \sigma\!\left(2\left(1 - \cos(p_0, p_1)\right)\right), \qquad \tilde{p} = (1 - w_1)\, p_0 + w_1\, p_1,
     \label{eq:halotok-merge}
 \end{equation}
-trong đó $p_0, p_1 \in \mathbb{R}^{D}$ là hai vector token liên tiếp tại cùng một vị trí không gian ở đoạn quá khứ xa và $\sigma$ là hàm sigmoid. Khi hai token quá khứ gần như tĩnh giống nhau, trọng số hội tụ cân bằng để làm mịn nhiễu; ngược lại, khi xuất hiện biến động mới, trọng số nghiêng về khung hình sau $p_1$ nhằm bảo toàn trạng thái gần hiện tại hơn. Tiếp theo, trên lưới không gian gồm $S$ vị trí, mô-đun tính năng lượng chuyển động trung bình $m_s = \frac{1}{T-1}\sum_{t=1}^{T-1}\|h_{t+1,s} - h_{t,s}\|_2$, chuẩn hóa thành $\hat{m}_s$ có trung bình bằng không và độ lệch chuẩn bằng một trên từng đoạn video, sau đó kết hợp với cổng nổi bật học được và phép quảng bá vùng lân cận Halo kích thước $3 \times 3$:
+trong đó $p_0, p_1 \in \mathbb{R}^{D}$ là hai vector token liên tiếp tại cùng một vị trí không gian ở đoạn quá khứ xa và $\sigma$ là hàm sigmoid. Khi hai token quá khứ ít biến đổi, trọng số cân bằng để làm mịn nhiễu; khi xuất hiện thay đổi, trọng số nghiêng về khung hình sau $p_1$. Tiếp theo, trên lưới không gian gồm $S$ vị trí, mô-đun tính năng lượng chuyển động trung bình $m_s = \frac{1}{T-1}\sum_{t=1}^{T-1}\|h_{t+1,s} - h_{t,s}\|_2$, chuẩn hóa thành $\hat{m}_s$ có trung bình bằng không và độ lệch chuẩn bằng một trên từng đoạn video, sau đó kết hợp với cổng nổi bật học được và phép lan truyền lân cận Halo kích thước $3 \times 3$:
 \begin{equation}
     b_s = g_{\text{sal}}\!\left(\bar{h}_s\right) + \alpha_m\, \hat{m}_s, \qquad s_i = b_i + \operatorname{softplus}(\beta_h)\, \operatorname{MaxPool}_{3 \times 3}(b)_i,
     \label{eq:halotok-sal}
 \end{equation}
-trong đó $\bar{h}_s$ là đặc trưng trung bình theo thời gian tại vị trí $s$, $\alpha_m$ và $\beta_h$ là hai tham số vô hướng học được. Phép gộp cực đại $3 \times 3$ lan tỏa điểm nổi bật sang viền không gian bao quanh bàn tay và vật thể đang di chuyển, bảo đảm không cắt cụt các bộ phận nhỏ như điện thoại hay đầu bút. Dựa trên $s_i$, mô-đun giữ lại tỉ lệ $\rho = 50\%$ vị trí cao nhất nhân cổng mượt $0{,}5 + 0{,}5\,\sigma(s_i)$. Toàn bộ tập vị trí bị loại $\mathcal{D}$ được nén thành hai token tóm tắt gồm một token sink có trọng số theo chuẩn vector lấy cảm hứng từ token thanh ghi trong Vision Transformer~\cite{darcet2024vision} và một token nền có trọng số softmax theo độ nổi bật $s_i$. Chỉ số giữ lại và hai trọng số tóm tắt này được áp dụng đồng bộ lên cả tensor encoder lẫn tensor predictor để bảo toàn tính tương ứng không gian giữa hiện tại và tương lai.
+trong đó $\bar{h}_s$ là đặc trưng trung bình theo thời gian tại vị trí $s$, $\alpha_m$ và $\beta_h$ là hai tham số vô hướng học được. Phép gộp cực đại $3 \times 3$ giữ lại viền không gian bao quanh bàn tay và vật thể nhỏ. Dựa trên $s_i$, mô-đun giữ $\rho = 50\%$ vị trí cao nhất và gom phần còn lại thành token tóm tắt nền lấy cảm hứng từ token thanh ghi trong Vision Transformer~\cite{darcet2024vision}. Tập chỉ số giữ lại được áp dụng đồng bộ lên cả tensor bộ mã hóa lẫn bộ dự đoán tương lai.
 
-\indent\indent Mô-đun thứ hai là bộ thích nghi thời gian \texttt{MATATemporalAdapter}, có nhiệm vụ căn chỉnh pha chuyển động trên chuỗi token đã nén thông qua mã hóa vị trí thời gian học được $E_{\text{pos}}$ kết hợp phép tích chập sâu một chiều kernel $k = 3$:
+\indent\indent Mô-đun thứ hai là bộ thích nghi thời gian MATA dùng mã hóa vị trí thời gian học được $E_{\text{pos}}$ kết hợp phép tích chập sâu một chiều kernel $k = 3$:
 \begin{equation}
     H_{\text{enc}} \leftarrow H_{\text{enc}} + \gamma_{\text{mata}}\, W_{\text{pw}}\!\left(\operatorname{GELU}\!\left(\operatorname{LN}\!\left(\operatorname{DWConv1d}_{k=3}(H_{\text{enc}} + E_{\text{pos}})\right)\right)\right),
     \label{eq:mata}
 \end{equation}
-trong đó $\gamma_{\text{mata}}$ là hệ số thặng dư vô hướng khởi tạo bằng $0$ để giữ sự ổn định ở những bước tối ưu đầu tiên và $W_{\text{pw}}$ là phép chiếu điểm.
+trong đó $\gamma_{\text{mata}}$ là hệ số thặng dư vô hướng khởi tạo bằng $0$ và $W_{\text{pw}}$ là phép chiếu điểm.
 
-\indent\indent Mô-đun thứ ba kết hợp vector độ dịch chuyển tiềm ẩn với khối chú ý chéo đa đầu~\cite{vaswani2017attention} mang thiên kiến độ tin cậy thời gian TRS. Gọi $h_{\text{anchor}} = H_{\text{enc}}[:, -1:]$ là lát cắt không gian cuối cùng ngay trước mốc $\tau_a$, tensor dự đoán tương lai được tăng cường bằng độ lệch giữa tương lai dự đoán và hiện tại:
+\indent\indent Mô-đun thứ ba bổ sung vector độ dịch chuyển tiềm ẩn vào tensor dự đoán tương lai trước khi đưa qua khối chú ý chéo đa đầu~\cite{vaswani2017attention} mang thiên kiến độ tin cậy thời gian TRS. Gọi $h_{\text{anchor}} = H_{\text{enc}}[:, -1:]$ là lát cắt không gian cuối cùng ngay trước khoảng dự báo $\tau_a$, tensor tương lai được cập nhật theo:
 \begin{equation}
     H_{\text{pred}} \leftarrow H_{\text{pred}} + \gamma_{\text{disp}}\, \phi_{\text{disp}}\!\left(H_{\text{pred}} - h_{\text{anchor}}\right),
     \label{eq:latent-disp}
 \end{equation}
-trong đó $\phi_{\text{disp}}$ gồm chuẩn hóa lớp nối tiếp tầng tuyến tính và $\gamma_{\text{disp}}$ khởi tạo bằng $0$. Tại khối \texttt{TRSBiasedCrossAttentionBlock}, mỗi bước thời gian $t$ của encoder nhận một giá trị thiên kiến độ tin cậy $b^{\text{TRS}}_t$ được cộng trực tiếp vào điểm chú ý dưới độ chính xác số thực $32$-bit để bảo đảm ổn định hàm softmax:
+trong đó $\phi_{\text{disp}}$ gồm chuẩn hóa lớp nối tiếp tầng tuyến tính và $\gamma_{\text{disp}}$ khởi tạo bằng $0$. Ở từng khối chú ý chéo TRS, mỗi bước thời gian $t$ nhận giá trị thiên kiến $b^{\text{TRS}}_t$ tính ở độ chính xác $32$-bit:
 \begin{equation}
     b^{\text{TRS}}_t = \max\!\left(\log\sigma\!\left(g_{\text{trs}}(\bar{h}_t)\right),\, -4{,}0\right),
     \label{eq:trs-bias}
@@ -50,68 +43,69 @@ trong đó $\phi_{\text{disp}}$ gồm chuẩn hóa lớp nối tiếp tầng tuy
 với $\bar{h}_t$ là vector trung bình không gian của bước thời gian $t$ và $g_{\text{trs}}$ là tầng chiếu vô hướng.
 
 \subsubsection{3.3. Hợp nhất đa tầng có cổng và chú ý soi ngược Backward-AGA trong \texttt{V5A}}
-\indent\indent Biến thể \texttt{V5A} với khoảng $9{,}46$ triệu tham số kế thừa trọn vẹn khung \texttt{V4\_Core} và bổ sung hai cơ chế nâng cao. Trước hết, mô-đun \texttt{GatedResidualMultiLayerFusion} khai thác đồng thời các tầng trung gian $X^{(i)}_{\text{mid}}$ từ bộ chuyển tiếp đa luồng. Để tiết kiệm tham số, mỗi tầng trung gian được chiếu qua nhánh hạng thấp có kích thước $r = 128$, trong khi một mạng MLP nhỏ tiếp nhận các vector tóm tắt không-thời gian $u_i$ của mọi tầng để sinh trọng số cổng mềm $g = \operatorname{Softmax}(\operatorname{MLP}([u_1 \parallel \dots \parallel u_M \parallel u_{\text{last}}]))$ phụ thuộc trực tiếp vào nội dung từng đoạn video. Tổng hợp trung gian sau đó được nội suy tam tuyến tính $\mathcal{I}_{\text{trilin}}$ về cùng lưới không-thời gian $(T_l, g_l, g_l)$ của tầng cuối và cộng thặng dư vào nhánh chính:
+\indent\indent Biến thể \texttt{V5A} kế thừa khung \texttt{V4\_Core} và bổ sung hai cơ chế. Thứ nhất, mô-đun hợp nhất đa tầng có cổng thặng dư ALF khai thác các tầng trung gian $X^{(i)}_{\text{mid}}$ thông qua nhánh chiếu hạng thấp kích thước $r = 128$, kèm một mạng MLP nhỏ sinh trọng số cổng mềm $g = \operatorname{Softmax}(\operatorname{MLP}([u_1 \parallel \dots \parallel u_M \parallel u_{\text{last}}]))$ phụ thuộc vào tóm tắt không-thời gian của từng đoạn video. Tổng hợp trung gian được nội suy tam tuyến tính $\mathcal{I}_{\text{trilin}}$ về cùng lưới không-thời gian với tầng cuối và cộng thặng dư:
 \begin{equation}
     H_{\text{enc}} = \phi_{\text{last}}(X_{\text{last}}) + \gamma_{\text{ml}}\, \mathcal{I}_{\text{trilin}}\!\left(\sum_{i=1}^{M} g_i\, \phi^{(i)}_{\text{mid}}\!\left(\operatorname{LN}_i(X^{(i)}_{\text{mid}})\right)\right),
     \label{eq:v5a-mlf}
 \end{equation}
-trong đó $\phi_{\text{last}}$ chiếu tầng cuối về $D = 384$ chiều, $M$ là số tầng trung gian và hệ số $\gamma_{\text{ml}}$ khởi tạo ở mức $0{,}05$.
+trong đó $\phi_{\text{last}}$ chiếu tầng cuối về $D = 384$ chiều, $M$ là số tầng trung gian gồm $3$ tầng ở thế hệ V5 và $2$ tầng $[5, 11]$ ở thế hệ V6, còn $\gamma_{\text{ml}}$ khởi tạo ở mức $0{,}05$.
 
-\indent\indent Song song với hợp nhất đa tầng, \texttt{V5A} giới thiệu cơ chế chú ý soi ngược có hướng dẫn dự đoán, gọi tắt là Backward-AGA. Thay vì ghép nối thụ động luồng encoder và predictor, cơ chế này sử dụng trực tiếp các token dự đoán tương lai đã tăng cường độ dịch chuyển làm truy vấn $Q$ để soi ngược về các token quá khứ $K, V$ của encoder thông qua một khối \texttt{TRSBiasedCrossAttentionBlock}, cộng thặng dư với hệ số $\gamma_{\text{baga}}$ khởi tạo $0{,}05$. Cách thiết kế này giúp mô hình định vị lại chính xác bàn tay và vật thể trong quá khứ đang gây ra sự thay đổi dự đoán ở tương lai.
+\indent\indent Thứ hai, cơ chế chú ý soi ngược có hướng dẫn dự đoán Backward-AGA sử dụng trực tiếp các token dự đoán tương lai đã tăng cường độ dịch chuyển làm truy vấn $Q$ để soi ngược về các token quá khứ $K, V$ của bộ mã hóa thông qua một khối chú ý chéo TRS, cộng thặng dư với hệ số $\gamma_{\text{baga}}$ khởi tạo $0{,}05$. Thiết lập này cho phép biểu diễn tương lai liên kết ngược lại các vùng bàn tay và vật thể trong quá khứ có biến đổi trước thời điểm khởi phát.
 
 \subsubsection{3.4. Truy vấn đa tương lai trực giao và hàm mất mát CILA trong \texttt{V5B}}
-\indent\indent Do hành vi diễn ra sau $\tau_a$ giây vốn chứa tính bất định đa phương thức cao, việc dùng một vector truy vấn duy nhất dễ ép mô hình dự đoán trung bình về các lớp phổ biến như chuột hoặc bàn phím. Biến thể \texttt{V5B} với $9{,}46$ triệu tham số ở bản ba tầng giữa và $9{,}25$ triệu tham số ở bản rút gọn hai tầng giữa mở rộng bộ giải mã với $K = 4$ vector truy vấn tương lai học được. Các truy vấn này tương tác cùng $16$ truy vấn ngữ cảnh qua hai khối tự chú ý và một khối chú ý chéo cuối để sinh ra tập biểu diễn $Z = [z^{(1)}, \dots, z^{(K)}]^\top \in \mathbb{R}^{K \times D}$. Sau đó, cổng ý định $w_k = \operatorname{Softmax}_k(W_{\text{int}} z^{(k)})$ thực hiện tổng hợp xác suất trên không gian logit thông qua toán tử LogSumExp:
+\indent\indent Do hành vi sắp diễn ra sau $\tau_a$ giây chứa tính bất định đa phương thức, biến thể \texttt{V5B} mở rộng bộ giải mã với $K = 4$ vector truy vấn tương lai học được, đạt $9{,}46$ triệu tham số ở bản ba tầng trung gian và $9{,}25$ triệu tham số ở bản rút gọn hai tầng trung gian \texttt{V5B\_Ref\_2L} trên phòng máy hay $10{,}10$ triệu tham số trên \texttt{ek100\_dev\_80v}. Các truy vấn này tương tác cùng $16$ truy vấn ngữ cảnh qua hai khối tự chú ý và một khối chú ý chéo cuối để sinh tập biểu diễn $Z = [z^{(1)}, \dots, z^{(K)}]^\top \in \mathbb{R}^{K \times D}$. Cổng ý định $w_k = \operatorname{Softmax}_k(W_{\text{int}} z^{(k)})$ tổng hợp xác suất trên không gian logit bằng toán tử LogSumExp:
 \begin{equation}
     \ell_{\text{next}} = \log \sum_{k=1}^{K} \exp\!\left(W_{\text{head}}\, z^{(k)} + \log w_k\right),
     \label{eq:v5b-lse}
 \end{equation}
-trong đó $W_{\text{head}} \in \mathbb{R}^{C \times D}$ là đầu phân lớp dùng chung. Để ngăn chặn hiện tượng các truy vấn cùng hội tụ về một biểu diễn giống nhau, hàm mục tiêu bổ sung ràng buộc trực giao Frobenius với hệ số $\lambda_{\text{ortho}} = 0{,}02$:
+với $W_{\text{head}} \in \mathbb{R}^{C \times D}$ là đầu phân lớp dùng chung. Để hạn chế các truy vấn hội tụ trùng lặp, hàm mục tiêu cộng thêm số hạng trực giao Frobenius trọng số $\lambda_{\text{ortho}} = 0{,}02$:
 \begin{equation}
     \mathcal{L}_{\text{ortho}} = \frac{\lambda_{\text{ortho}}}{K^2}\, \left\|\hat{Z}\hat{Z}^\top - I_K\right\|_F^2,
     \label{eq:v5b-ortho}
 \end{equation}
 trong đó mỗi hàng của $\hat{Z} \in \mathbb{R}^{K \times D}$ là vector $z^{(k)}$ đã chuẩn hóa $L_2$ và $I_K$ là ma trận đơn vị cấp $K$.
 
-\indent\indent Nhằm xử lý đồng thời sự mất cân bằng đuôi dài lẫn hiện tượng nhầm lẫn cục bộ giữa các hành vi gần nhau như gõ phím, thao tác chuột và sử dụng điện thoại, đề tài xây dựng hàm mất mát điều chỉnh logit theo độ nhầm lẫn từng mẫu CILA trực tiếp trên nền lý thuyết Logit Adjustment của Menon và cộng sự~\cite{menon2021longtail}. Gọi $\pi = (\pi_1, \dots, \pi_C)$ là phân bố xác suất tiên nghiệm các lớp trên tập huấn luyện và $z \in \mathbb{R}^C$ là vector logit dự đoán cho mẫu có nhãn đúng $y$. Trước hết, vector xác suất nhầm lẫn ngoài lớp đích được xác định bằng $p^{\text{conf}}_c = \operatorname{Softmax}(z)_c \cdot \mathbb{I}[c \neq y]$ và chuẩn hóa về đoạn $[0, 1]$ theo giá trị cực đại $\tilde{p}^{\text{conf}}_c = p^{\text{conf}}_c / \max_{j} p^{\text{conf}}_j$ không truyền đạo hàm. Hệ số điều biến cục bộ $m_c(z, y) = (1 - 0{,}5\,\alpha_{\text{cila}}) + \alpha_{\text{cila}}\,\tilde{p}^{\text{conf}}_c$ sau đó kiểm soát độ mạnh điều chỉnh biên trong hàm mất mát:
+\indent\indent Nhằm xử lý đồng thời sự mất cân bằng đuôi dài lẫn nhầm lẫn giữa các hành vi gần nhau, đề tài thiết kế hàm mất mát điều chỉnh logit theo độ nhầm lẫn từng mẫu CILA dựa trên Logit Adjustment của Menon và cộng sự~\cite{menon2021longtail}. Gọi $\pi = (\pi_1, \dots, \pi_C)$ là xác suất tiên nghiệm tính riêng trên tập huấn luyện và $z \in \mathbb{R}^C$ là vector logit dự đoán cho mẫu có nhãn đúng $y$. Vector xác suất nhầm lẫn ngoài lớp đích $p^{\text{conf}}_c = \operatorname{Softmax}(z)_c \cdot \mathbb{I}[c \neq y]$ được chuẩn hóa về $[0, 1]$ theo giá trị cực đại $\tilde{p}^{\text{conf}}_c = p^{\text{conf}}_c / \max_j p^{\text{conf}}_j$ không truyền đạo hàm, tạo hệ số điều biến $m_c(z, y) = (1 - 0{,}5\,\alpha_{\text{cila}}) + \alpha_{\text{cila}}\,\tilde{p}^{\text{conf}}_c$ trong công thức:
 \begin{equation}
     \mathcal{L}_{\text{CILA}}(z, y) = \mathcal{L}_{\text{CE}}\!\left(z + \tau_{\text{la}}\, m(z, y) \odot \left(\log \pi - \log \pi_y \mathbf{1}\right),\; y\right),
     \label{eq:cila}
 \end{equation}
-trong đó $\odot$ là phép nhân từng phần tử, $\tau_{\text{la}}$ kiểm soát mức độ bù tiên nghiệm tổng thể và $\alpha_{\text{cila}}$ kiểm soát tỉ trọng tập trung vào các cặp lớp thực sự dễ nhầm lẫn trên chính mẫu đó. Kiến trúc \texttt{V5B} được giữ thống nhất hoàn toàn một đối một trên cả hai miền phòng máy và \texttt{ek100\_dev\_80v}.
+trong đó $\odot$ là phép nhân từng phần tử, $\tau_{\text{la}} = 0{,}40$ và $\alpha_{\text{cila}} = 0{,}50$.
 
-\subsubsection{3.5. Mở rộng \texttt{V5C} và thế hệ tinh chỉnh dẫn hướng bởi XAI \texttt{V6A}--\texttt{V6D}}
-\indent\indent Nhằm khai thác sâu hơn cấu trúc chuyển tiếp của camera tĩnh, biến thể \texttt{V5C} có kích thước $11{,}10$ triệu tham số bổ sung cơ chế chú ý kép Dual-AGA đưa thông tin hành động hiện tại vào điều kiện hóa truy vấn tương lai cùng đầu phụ phân biệt giữ nguyên hay chuyển tiếp hành vi. Bên cạnh đó, hệ thống cũng cài đặt thêm hai phép hiệu chỉnh hậu xử lý gồm \texttt{BS-cRT} theo hướng tách biệt biểu diễn và bộ phân lớp của Kang và cộng sự~\cite{kang2020decoupling} và nhân tiên nghiệm ma trận chuyển tiếp \texttt{TransPrior} để kiểm chứng thực nghiệm công bằng.
+\subsubsection{3.5. Mở rộng \texttt{V5C} và thế hệ sàng lọc hai pha \texttt{V6A}--\texttt{V6D}}
+\indent\indent Ở mốc thử nghiệm V5 sơ bộ, biến thể \texttt{V5C} gồm $11{,}10$ triệu tham số bổ sung cơ chế chú ý kép đưa hành động hiện tại vào điều kiện hóa truy vấn tương lai cùng đầu phụ phân biệt giữ nguyên hay chuyển tiếp hành vi; ngoài ra hai phép hậu xử lý gồm tách biệt biểu diễn theo Kang và cộng sự~\cite{kang2020decoupling} và tiên nghiệm chuyển tiếp Markov cũng được khảo sát đối chứng.
 
-\indent\indent Từ các bằng chứng giải thích hộp trắng của thế hệ V5 và kết quả phân tích xung đột giữa tín hiệu hiện tại với tương lai ở \texttt{V5C}, đề tài thiết kế thế hệ tinh chỉnh \texttt{V6} đại diện cho nhánh \texttt{V5+} trên bộ dữ liệu chốt $20{,}82$ giờ ở cả hai cửa sổ ngữ cảnh $2{,}0$ giây và $4{,}0$ giây. Thế hệ này áp dụng cấu trúc hai tầng trung gian rút gọn $[5, 11]$ và gồm bốn biến thể có mục tiêu kiểm chứng độc lập rõ ràng. Thứ nhất, \texttt{V6A} thay thế cổng TRS tĩnh bằng mô-đun \texttt{ALiBiRecencyTRS} lấy cảm hứng từ thiên kiến khoảng cách tuyến tính ALiBi của Press và cộng sự~\cite{press2022train}, mở rộng sàn phạt từ $-4{,}0$ xuống $-8{,}0$ và cộng thêm độ dốc suy giảm đơn điệu học được riêng trên từng đầu chú ý $h$:
+\indent\indent Chuyển sang bộ dữ liệu chốt $20{,}82$ giờ ở cửa sổ ngữ cảnh $2{,}0$ giây với $8$ khung hình mỗi giây, thế hệ V6 áp dụng cấu trúc hai tầng trung gian $[5, 11]$ và được tổ chức thành hai pha. Ở Pha~1 trên tập kiểm định cố định $4$ chủ thể, đề tài sàng lọc bốn giả thuyết chỉnh sửa độc lập dựa trên bản tham chiếu \texttt{V5B\_Ref\_2L}. Thứ nhất, biến thể \texttt{V6A\_RecencyTRS} lấy cảm hứng từ thiên kiến khoảng cách tuyến tính ALiBi của Press và cộng sự~\cite{press2022train}, mở rộng sàn phạt từ $-4{,}0$ xuống $-8{,}0$ và cộng thêm độ dốc suy giảm đơn điệu theo khoảng cách thời gian trên từng đầu chú ý $h$:
 \begin{equation}
     b^{\text{ALiBi}}_{h,t} = \max\!\left(\log\sigma\!\left(g_{\text{trs}}(\bar{h}_t)\right),\, -8{,}0\right) - \operatorname{softplus}(r_h)\,(T - 1 - t),
     \label{eq:alibi-trs}
 \end{equation}
-trong đó $r_h$ là tham số độ dốc thô học được của đầu chú ý $h$ và $T - 1 - t$ đo khoảng cách thời gian từ khung hình $t$ đến mốc quan sát cuối cùng. Thứ hai, \texttt{V6B} bổ sung nhánh giám sát hành động hiện tại tách rời \texttt{Decoupled AuxCurr} với truy vấn riêng $q_{\text{curr}}$, khối chú ý chéo riêng và đầu phân lớp $C + 1$ lớp gồm cả \texttt{IDLE}, huấn luyện bằng hàm mất mát phụ trọng số $\lambda_{\text{curr}} = 0{,}20$ mà không truyền đầu ra này vào các truy vấn tương lai nhằm tránh xung đột gradient từng gặp ở \texttt{V5C}. Thứ ba, \texttt{V6C} tích hợp điều chuẩn bất biến miền \texttt{DomainReg} thông qua việc loại bỏ ngẫu nhiên $12\%$ token không gian trong quá trình huấn luyện và thay thế bằng vector trung bình không gian, kết hợp nhiễu Gaussian độ lệch chuẩn $0{,}02$ và hệ số $\tau_{\text{la}} = 0{,}40$ nhằm phá vỡ các đường tắt dựa trên nền bàn tĩnh và danh tính chủ thể. Thứ tư, \texttt{V6D} cắt bỏ so sánh biến thể truy vấn đơn $K = 1$ với đa truy vấn $K = 4$ dưới cùng hàm mất mát CILA để lượng hóa chính xác đóng góp của giải mã đa phương thức. Bảng~\ref{tab:probe-ladder} tổng hợp toàn bộ chuỗi kiến trúc đối chứng của nhánh AA.
+trong đó các tham số độ dốc sau hàm softplus được khởi tạo đều tuyến tính trong đoạn $[0{,}08;\ 0{,}55]$ cho $6$ đầu chú ý. Thiết lập khởi tạo có chủ đích này cho phép Chương~3 kiểm chứng định lượng liệu độ dốc có thực sự rời xa giá trị khởi tạo trong quá trình học hay chủ yếu vận hành như một thiên kiến cố định. Thứ hai, \texttt{V6B} bổ sung nhánh giám sát hành động hiện tại tách rời với trọng số hàm mất mát phụ $\lambda_{\text{curr}} = 0{,}20$ không truyền vào truy vấn tương lai. Thứ ba, \texttt{V6C} thêm điều chuẩn loại bỏ ngẫu nhiên $12\%$ token không gian kết hợp nhiễu Gaussian độ lệch chuẩn $0{,}02$. Thứ tư, biến thể truy vấn đơn \texttt{V6A\_1Q} (tức \texttt{V6D} khi kiểm thử cắt bỏ trên nền CILA) đặt $K = 1$ để so sánh trực tiếp với $K = 4$.
+
+\indent\indent Sau bước sàng lọc Pha~1, hai biến thể không cải thiện là \texttt{V6B} và \texttt{V6C} được loại bỏ; năm mô hình cốt lõi gồm \texttt{B0\_Meta\_Official}, \texttt{V4\_Core}, \texttt{V5B\_Ref\_2L}, \texttt{V6A\_RecencyTRS} và \texttt{V6A\_1Q} được đưa nguyên vẹn sang Pha~2 trên kiểm định chéo $5$ phần $13$ chủ thể phòng máy và đối chứng xuyên miền một đối một trên \texttt{ek100\_dev\_80v}. Bảng~\ref{tab:probe-ladder} tổng hợp toàn bộ thang kiến trúc đối chứng của nhánh AA.
 
 \begin{table}[H]
     \centering
-    \caption{Thang đối chứng kiến trúc nhánh Dự đoán sớm hành động AA từ mốc cơ sở đến V5 và thế hệ V6.}
+    \caption{Thang đối chứng kiến trúc nhánh Dự đoán sớm hành động AA với số tham số thực tế trên phòng máy và tập con EK100.}
     \label{tab:probe-ladder}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{5pt}
+    \setlength{\tabcolsep}{4.8pt}
     \renewcommand{\arraystretch}{1.25}
     \begin{tabular}{llccc}
         \hline
-        \textbf{Phiên bản AA}\rule{0pt}{14pt} & \textbf{Thành phần cốt lõi} & \textbf{Đặc trưng đầu vào} & \textbf{Loss / Hiệu chỉnh} & \textbf{Phạm vi} \\
+        \textbf{Phiên bản AA}\rule{0pt}{14pt} & \textbf{Thành phần cốt lõi} & \textbf{Tham số (PM / EK)} & \textbf{Loss / Hiệu chỉnh} & \textbf{Phạm vi đánh giá} \\
         \hline
-        \texttt{Markov\_Prior} & Ma trận $P(a_{\text{next}} \mid a_{\text{prev}})$ & Phi thị giác & Laplace Prior & phòng máy \\
-        \texttt{Linear/MeanPool} & Gộp trung bình + tuyến tính & Tầng cuối encoder & CE / Logit-Adj & phòng máy \& \texttt{dev80} \\
-        \texttt{B0\_Meta} & \texttt{AttentivePooler}, 49,35\,M & Tầng cuối + pred 1024-D & Sigmoid Focal & EK100 \& phòng máy \\
-        \texttt{B1\_Meta+LA} & \texttt{AttentivePooler}, 49,35\,M & Tầng cuối + pred 1024-D & Logit-Adjusted CE & phòng máy \\
-        \texttt{V4\_Core} & 384-D, HaloTok, MATA, TRS, 7,29\,M & Tầng cuối + pred 1664-D & Logit-Adjusted CE & phòng máy \& \texttt{dev80} \\
-        \texttt{V5A} & V4 + Gated 4L + B-AGA, 9,46\,M & 4 tầng + pred 1664-D & Logit-Adjusted CE & phòng máy \& \texttt{dev80} \\
-        \texttt{V5B} & V5A + $K=4$ trực giao, 9,46\,M & 4 tầng + pred 1664-D & CILA Loss & phòng máy \& \texttt{dev80} \\
-        \texttt{V5C} & V5B + Dual-AGA, 11,10\,M & 4 tầng + pred 1664-D & CILA + Stay/Trans & phòng máy \\
-        \texttt{V6A} (\texttt{V5+}) & \texttt{V5B\_2L} + \texttt{ALiBiRecencyTRS} & 2 tầng giữa + pred 1664-D & CILA Loss & phòng máy 20,82\,h \\
-        \texttt{V6B} (\texttt{V5+}) & \texttt{V5B\_2L} + \texttt{Decoupled AuxCurr} & 2 tầng giữa + pred 1664-D & CILA + $\lambda_{\text{curr}}$ CE & phòng máy 20,82\,h \\
-        \texttt{V6C} (\texttt{V5+}) & \texttt{V5B\_2L} + \texttt{DomainReg} 12\% & 2 tầng giữa + pred 1664-D & CILA, $\tau_{\text{la}}=0{,}40$ & phòng máy 20,82\,h \\
-        \texttt{V6D} (\texttt{V5+}) & \texttt{V5B\_2L} cắt bỏ $K=1$ vs. $K=4$ & 2 tầng giữa + pred 1664-D & CILA Loss & phòng máy 20,82\,h \\
+        \texttt{Markov\_Prior} & Ma trận $P(a_{\text{next}} \mid a_{\text{prev}})$ & Phi thị giác & Laplace Prior & Phòng máy 18v \\
+        \texttt{Linear/MeanPool} & Gộp trung bình + tuyến tính & Lớp cuối & CE / Logit-Adj & Phòng máy 18v \\
+        \texttt{B0\_Meta\_Official} & Pooler chính chủ Meta, 4 khối & 49,35\,M / 52,08\,M & Sigmoid Focal & PM 13ct \& \texttt{dev80} \\
+        \texttt{V4\_Core} & 384-D, Halo, MATA, TRS, $K=1$ & 7,29\,M / 8,15\,M & Logit-Adj CE & PM 13ct \& \texttt{dev80} \\
+        \texttt{V5A} & V4 + Gated 4L + B-AGA & 9,46\,M / -- & Logit-Adj CE & Phòng máy 18v \\
+        \texttt{V5B} / \texttt{V5B\_Ref\_2L} & V4 + ALF $[5,11]$ + B-AGA, $K=4$ & 9,25\,M / 10,10\,M & CILA Loss & PM 13ct \& \texttt{dev80} \\
+        \texttt{V5C} & V5B + Dual-AGA + Stay/Trans & 11,10\,M / -- & CILA + Aux CE & Phòng máy 18v \\
+        \texttt{V6B} (\texttt{AuxCurr}) & \texttt{V5B\_2L} + nhánh hiện tại rời & -- & CILA + $0{,}20$ CE & PM Pha 1 \\
+        \texttt{V6C} (\texttt{DomainReg}) & \texttt{V5B\_2L} + loại 12\% token & -- & CILA, $\tau_{\text{la}}=0{,}40$ & PM Pha 1 \\
+        \texttt{V6A\_RecencyTRS} & \texttt{V5B\_2L} + ALiBi TRS, $K=4$ & 9,25\,M / 10,10\,M & CILA Loss & PM 13ct \& \texttt{dev80} \\
+        \texttt{V6A\_1Q} & \texttt{V6A\_RecencyTRS}, $K=1$ & 9,24\,M / 10,10\,M & CILA Loss & PM 13ct \& \texttt{dev80} \\
         \hline
     \end{tabular}}
 \end{table}

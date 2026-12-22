@@ -1,64 +1,132 @@
 % [Phân công chính: Kiệt]
-\subsection{2. Thiết kế và cải tiến nhánh Nhận dạng hành động}
+\subsection{2. Kiến trúc thăm dò lõi dùng chung trên V-JEPA~2.1 đóng băng}
 
-\indent\indent Sau khi chuẩn hóa bộ dữ liệu phòng máy sạch $13$ chủ thể ở Mục~1, bước tiếp theo là thiết kế và đối chứng kiến trúc cho nhánh nhận dạng hành động AC. Nhánh này giữ hai vai trò trong cấu trúc nghiên cứu: một mặt ước lượng năng lực phân biệt động học tinh vi của bộ khung đóng băng V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} trong môi trường phi thiên kiến bối cảnh tương đồng Diving48~\cite{li2018resound}, mặt khác kiểm chứng hành vi nhận dạng liên tục theo thời gian thực khi xuất hiện trạng thái nền không hành động tại phòng thực hành máy tính.
+\indent\indent Cả hai bài toán nhận dạng hành động AC và dự đoán sớm hành động AA đều khai thác cùng bộ khung đóng băng V-JEPA~2.1 ViT-L/16~\cite{murlabadia2026vjepa2_1} ở độ phân giải $384 \times 384$ điểm ảnh trên cửa sổ quan sát dài $2{,}0$ giây gồm $16$ khung hình lấy mẫu ở $8$ khung hình mỗi giây. Thay vì xây dựng hai mạng rời rạc, đề tài thiết kế một kiến trúc thăm dò lõi gọn nhẹ dùng chung cho cả hai tác vụ.
 
-\subsubsection{2.1. Hai chế độ đánh giá và định thức toán học của nhánh AC}
-\indent\indent Để đánh giá cả chất lượng biểu diễn lẫn độ ổn định khi triển khai liên tục, nhánh AC được xây dựng trên hai chế độ bổ trợ nhau sử dụng chung cửa sổ quan sát dài $2{,}0$ giây gồm $16$ khung hình lấy mẫu ở tốc độ $8$ khung hình mỗi giây. Chế độ thứ nhất là phân loại đoạn hành động theo kiểm định chéo $5$ phần trên đúng $5$ phần chủ thể độc lập của Bảng~\ref{tab:phongmay-5fold}, với $2\,096$ sự kiện hợp lệ được lấy mẫu ở độ phân giải không gian đầy đủ có bước gộp không gian bằng $1$. Mỗi đoạn ánh xạ tới một nhãn đơn $y \in \{1, \dots, C\}$ với $C = 9$ hành vi mục tiêu và được đánh giá bằng Macro-F1 gộp ngoài mẫu, Tail-6 F1, Core-3 F1, độ chính xác cân bằng, độ chính xác Top-1 và điểm F1 tách riêng theo nhóm máy tính để bàn với máy tính xách tay.
+\subsubsection{2.1. Tổng quan kiến trúc và mô hình cơ sở}
+\indent\indent Mô hình cơ sở bám theo bộ gộp chú ý chính thức của V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} gồm $4$ khối chú ý chiều $1\,024$ với $16$ đầu chú ý, chỉ nhận đặc trưng từ tầng cuối khối $23$ đối với nhánh AC hoặc nối thêm đầu ra bộ dự đoán tương lai đã cắt về $1\,024$ chiều đối với nhánh AA, huấn luyện bằng hàm mất mát Focal dạng sigmoid~\cite{lin2017focal}. Cấu trúc này xử lý toàn bộ token đầu ra không nén, dẫn đến kích thước lớn từ $49{,}35$ đến $51{,}45$ triệu tham số.
 
-\indent\indent Chế độ thứ hai là nhận dạng trực tuyến nhân quả trên cửa sổ trượt dọc theo toàn bộ chiều dài video gốc của $4$ chủ thể kiểm định Pha~1 gồm N02, N07, N08 và N11, có bổ sung lớp nền thứ $10$ là \texttt{IDLE} đại diện cho các đoạn không phát sinh hành vi mục tiêu. Do tổng số cửa sổ lớn, bước gộp không gian được đặt bằng $2$ để đưa mỗi lát cắt về $12 \times 12 = 144$ token, với bước trượt $6{,}0$ giây khi huấn luyện và $2{,}0$ giây khi đánh giá liên tục; nhãn mục tiêu được gán khi độ chồng lấn hành vi đạt tối thiểu $50\%$. Hiệu năng trực tuyến được đo bằng mAP chín lớp thô, mAP chín lớp sau lọc mượt nhân quả, mAP tách riêng cho Core-3 và Tail-6, Macro-F1 trên $10$ lớp gồm cả \texttt{IDLE}, cùng tỉ lệ dương tính giả từ nền sang hành vi sử dụng điện thoại.
+\indent\indent Tiếp nối sơ đồ nguyên lý tại Hình~\ref{fig:vjepa21-overview} của Chương~1, kiến trúc đề xuất chiếu toàn bộ đặc trưng về nút cổ chai $384$ chiều với $6$ đầu chú ý để cắt giảm mạnh chi phí tính toán đồng thời bảo toàn tín hiệu động học cục bộ. Luồng xử lý tổng quát cho cả hai nhánh được minh họa tại Hình~\ref{fig:ch2-arch}, trong đó nhánh trái là lõi mã hóa dùng chung còn nhánh phải là phần mở rộng dành riêng cho dự đoán tương lai.
 
-\subsubsection{2.2. Khảo sát tiền đề về hợp nhất đặc trưng đa tầng và nén nền}
-\indent\indent Các bộ thăm dò cơ sở thường chỉ khai thác tầng sâu cuối cùng của mạng Vision Transformer~\cite{dosovitskiy2021vit}, vốn giàu ngữ nghĩa toàn cục nhưng dễ suy giảm chi tiết biên của các vật thể nhỏ như điện thoại hoặc bút viết. Trong vòng thử nghiệm tiền đề trên bộ khung V-JEPA~2.1 ViT-L/16 ở độ phân giải $384$ điểm ảnh, đề tài trích xuất bốn tầng đã chuẩn hóa tại các chỉ số khối $[5, 11, 17, 23]$ và thử nghiệm hai kỹ thuật trên nền khối gộp chú ý \texttt{AttentivePooler} kích thước gần $49{,}4$ triệu tham số.
-
-\indent\indent Kỹ thuật thứ nhất là bộ nén nền \texttt{SinkQuad} lấy cảm hứng từ vai trò hấp thụ thông tin toàn cục của các token chuẩn lớn trong Vision Transformer~\cite{darcet2024vision}, giữ nguyên vùng chuyển động mạnh và gom nhóm vùng nền tĩnh để cắt giảm $62{,}5\%$ số token đầu vào. Kỹ thuật thứ hai là cơ chế hợp nhất theo từng token \texttt{CrossLayerTokenWiseFusion}. Với $L = 4$ tầng được chuẩn hóa lớp riêng biệt qua $\operatorname{LN}_\ell$, mô-đun tính trọng số trộn mềm thích nghi tại từng tọa độ thời gian $t$ và không gian $s$ theo công thức:
-\begin{equation}
-\begin{aligned}
-    \alpha_{t,s} &= \operatorname{Softmax}\!\left(W_g \left[X^{(1)}_{t,s} \parallel X^{(2)}_{t,s} \parallel \dots \parallel X^{(L)}_{t,s}\right] + b_g\right), \\
-    \tilde{X}_{t,s} &= \sum_{\ell=1}^{L} \alpha_{t,s,\ell}\, \operatorname{LN}_\ell\!\left(X^{(\ell)}_{t,s}\right),
-\end{aligned}
-    \label{eq:ac-clfusion}
-\end{equation}
-trong đó $\parallel$ là phép ghép nối theo chiều đặc trưng, $W_g \in \mathbb{R}^{L \times (L D_{\text{enc}})}$ và $b_g \in \mathbb{R}^L$ là tham số bộ điều khiển cổng, còn $\alpha_{t,s} \in \Delta^{L-1}$ là vector trọng số có tổng bằng $1$. Ba cấu hình tiền đề gồm \texttt{M0\_Last1} dùng riêng tầng cuối $23$, \texttt{M1\_SinkQuad} thêm nén nền và \texttt{M2\_CLFusion} kết hợp nén nền với hợp nhất bốn tầng theo Phương trình~\eqref{eq:ac-clfusion} đã chỉ ra hai nhận định quan trọng làm nền cho thiết kế chính thức ở Mục~2.3: đặc trưng tầng nông thứ năm giữ vai trò rõ rệt khi phân biệt thao tác vật thể nhỏ, trong khi kiến trúc gần $49{,}4$ triệu tham số có chi phí tính toán lớn và vẫn phát sinh báo động giả từ nền \texttt{IDLE}.
-
-\subsubsection{2.3. Chuỗi mô hình gọn nhẹ V6-AC trên bộ dữ liệu $13$ chủ thể sạch}
-\indent\indent Khác với nhánh dự đoán sớm AA cần kết hợp thêm đầu ra của bộ dự đoán tương lai, nhánh nhận dạng AC chỉ sử dụng bộ mã hóa đóng băng V-JEPA~2.1 ViT-L/16 và trích đồng thời tầng cuối thứ $23$ cùng hai tầng trung gian $[5, 11]$ đã được rút gọn sau chẩn đoán XAI. Trên bộ dữ liệu $13$ chủ thể sạch, đề tài thiết lập chuỗi đối chứng gồm đúng bốn mô hình dùng chung dữ liệu, chung lịch trình tối ưu và được đánh giá trên cả hai chế độ đoạn và liên tục.
-
-\indent\indent Mô hình cơ sở \texttt{B0\_Meta\_Official} tái hiện kiến trúc chính chủ của Meta~\cite{murlabadia2026vjepa2_1} gồm bộ gộp chú ý $4$ khối ở chiều biểu diễn $1\,024$ với $16$ đầu chú ý, tổng cộng $51{,}45$ triệu tham số, tiếp nhận toàn bộ $4\,608$ token ở chế độ đoạn hoặc $1\,152$ token ở chế độ liên tục từ tầng cuối thứ $23$, và huấn luyện bằng hàm mất mát Sigmoid Focal Loss~\cite{lin2017focal} với tham số $\alpha = 0{,}25$ và $\gamma = 2{,}0$.
-
-\indent\indent Mô hình gọn nhẹ thứ nhất là \texttt{V4\_Core\_AC} có $6{,}33$ triệu tham số, nhỏ hơn $8{,}1$ lần so với \texttt{B0\_Meta\_Official}. Mô hình nén chiều biểu diễn về $384$ chiều với $6$ đầu chú ý, tích hợp bộ nén bảo toàn chuyển động HaloTok để cắt giảm token từ $4\,608$ xuống $1\,734$ ở chế độ đoạn và từ $1\,152$ xuống $438$ ở chế độ liên tục, đi kèm bộ thích nghi thời gian MATA, cổng thiên kiến TRS cơ sở, truy vấn đơn $K = 1$ và hàm mất mát Logit-Adjusted Cross-Entropy~\cite{menon2021longtail} với hệ số $\tau_{\text{la}} = 0{,}50$.
-
-\indent\indent Mô hình gọn nhẹ thứ hai là \texttt{V6\_AC\_SymTRS} có $6{,}80$ triệu tham số, bổ sung mô-đun hợp nhất hai tầng trung gian có cổng ALF từ $[5, 11]$, mở rộng giải mã thành $K = 4$ truy vấn trực giao, chuyển sang hàm mất mát CILA với $\tau_{\text{la}} = 0{,}50$ và $\alpha_{\text{cila}} = 0{,}50$ như trình bày tại Mục~3.4, nhưng giữ cổng TRS đối xứng không áp dụng phạt suy giảm theo tuổi khung hình. Mô hình thứ ba là \texttt{V6\_AC\_RecencyTRS} cũng có $6{,}80$ triệu tham số và giữ nguyên toàn bộ cấu trúc của \texttt{V6\_AC\_SymTRS}, chỉ thay thế cổng TRS đối xứng bằng cổng suy giảm thời gian ALiBi. Cặp đối chứng có kiểm soát này được thiết kế để kiểm định giả thuyết rằng thiên kiến ưu tiên khung hình gần của ALiBi chỉ phù hợp với bài toán dự đoán sớm nhân quả, hay cũng có lợi khi nhận dạng hành động đang diễn ra trải đều trên toàn cửa sổ $2{,}0$ giây.
-
-\subsubsection{2.4. Làm mượt nhân quả theo thời gian và tổng hợp thang đối chứng AC}
-\indent\indent Ở chế độ nhận dạng liên tục, đầu ra xác suất thô theo từng cửa sổ trượt thường dao động tại vùng biên chuyển tiếp giữa hai hành vi. Để ổn định chuỗi dự đoán mà không vi phạm tính nhân quả, hệ thống áp dụng bộ lọc trung bình trượt mũ nhân quả EMA chỉ dựa trên giá trị hiện tại và quá khứ:
-\begin{equation}
-    \tilde{p}_c(t) = \beta\, \hat{p}_c(t) + (1 - \beta)\, \tilde{p}_c(t - \Delta t), \qquad \beta \in (0, 1],
-    \label{eq:ac-ema}
-\end{equation}
-trong đó $\tilde{p}_c(t)$ là xác suất đã làm mượt tại thời điểm $t$, $\Delta t = 2{,}0$ giây là bước trượt giữa hai cửa sổ liên tiếp và hệ số làm mượt được khảo sát tại hai giá trị $\beta \in \{0{,}4;\ 0{,}6\}$. Bảng~\ref{tab:ac-probe-ladder} tổng hợp đầy đủ các phiên bản tiền đề V3 và bốn mô hình chính thức V6-AC của nhánh nhận dạng hành động.
-
-\begin{table}[H]
+\begin{figure}[H]
     \centering
-    \caption{Thang đối chứng các mô hình tiền đề và chính thức của nhánh Nhận dạng hành động AC trên bộ dữ liệu phòng máy.}
-    \label{tab:ac-probe-ladder}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{5pt}
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{llccc}
-        \hline
-        \textbf{Phiên bản AC}\rule{0pt}{14pt} & \textbf{Đặc trưng đầu vào} & \textbf{Số token / Nén} & \textbf{Kiến trúc / Hàm mất mát} & \textbf{Vai trò kiểm chứng} \\
-        \hline
-        \texttt{M0\_Last1} & Tầng cuối lớp 23 & 576 ô, không nén & Pooler, 49,35\,M & Tiền đề 1 tầng \\
-        \texttt{M1\_SinkQuad} & Tầng cuối lớp 23 & \texttt{SinkQuad}, 62,5\% & Pooler, 49,35\,M & Tiền đề nén nền \\
-        \texttt{M2\_CLFusion} & 4 tầng theo token & \texttt{SinkQuad}, 62,5\% & \texttt{CLFusion} + Pooler, 49,40\,M & Tiền đề đa tầng \\
-        \hline
-        \texttt{B0\_Meta\_Official} & Tầng cuối lớp 23 & 4\,608 / 1\,152 & Pooler 1024-D, 51,45\,M, Focal & Mốc chuẩn Meta V6-AC \\
-        \texttt{V4\_Core\_AC} & Tầng cuối lớp 23 & 1\,734 / 438, Halo & 384-D, $K=1$, 6,33\,M, LA & Bản gọn cơ sở V6-AC \\
-        \texttt{V6\_AC\_SymTRS} & Lớp 23 + $[5, 11]$ & 1\,734 / 438, Halo & ALF, TRS đối xứng, 6,80\,M, CILA & Kiểm chứng không Recency \\
-        \texttt{V6\_AC\_RecencyTRS} & Lớp 23 + $[5, 11]$ & 1\,734 / 438, Halo & ALF, ALiBi TRS, 6,80\,M, CILA & Kiểm chứng có Recency \\
-        \hline
-    \end{tabular}}
-\end{table}
+    \begin{tikzpicture}[x=1cm, y=1cm, >=stealth,
+        box/.style={draw, rounded corners=3pt, line width=0.85pt, align=center, font=\footnotesize, inner sep=4.5pt}
+    ]
+        \definecolor{colin}{RGB}{235,239,245}
+        \definecolor{colinbd}{RGB}{90,108,130}
+        \definecolor{colenc}{RGB}{217,232,248}
+        \definecolor{colencbd}{RGB}{44,107,170}
+        \definecolor{colpred}{RGB}{252,232,213}
+        \definecolor{colpredbd}{RGB}{214,120,30}
+        \definecolor{colcore}{RGB}{230,238,248}
+        \definecolor{colac}{RGB}{220,240,228}
+        \definecolor{colacbd}{RGB}{46,139,87}
+        \definecolor{colaa}{RGB}{245,224,224}
+        \definecolor{colaabd}{RGB}{180,62,52}
 
-\indent\indent Cấu trúc phân tách từng biến trong Bảng~\ref{tab:ac-probe-ladder} cho phép đối chiếu rõ rệt chi phí tham số, khả năng kiểm soát báo động giả trên nền \texttt{IDLE} và tác động đối xứng của thiên kiến thời gian giữa nhánh AC và nhánh AA trình bày tại Mục~3 tiếp theo.
+        % Hang 1: Nen dong bang
+        \node[box, fill=colin, draw=colinbd, minimum width=9.2cm, minimum height=0.95cm] (bb) at (0, 6.25)
+            {Bộ khung nền V-JEPA~2.1 ViT-L đóng băng\\Cửa sổ $2{,}0$ giây, kích thước $384 \times 384$ điểm ảnh};
+
+        % Hang 2: Hai luong dac trung tu nen
+        \node[box, fill=colenc, draw=colencbd, minimum width=5.8cm, minimum height=1.05cm] (enc) at (-3.25, 4.75)
+            {Bộ mã hóa tại khối $5, 11$ và $23$\\Hợp nhất đa tầng có cổng về $384$ chiều};
+
+        \node[box, fill=colpred, draw=colpredbd, minimum width=5.8cm, minimum height=1.05cm] (pred) at (3.25, 4.75)
+            {Bộ dự đoán tương lai cho nhánh AA\\Giữ nguyên $1\,664$ chiều và chiếu về $384$ chiều};
+
+        % Hang 3: Nen khong-thoi gian
+        \node[box, fill=colcore, draw=colencbd, minimum width=5.8cm, minimum height=0.95cm] (comp) at (-3.25, 3.35)
+            {Nén token không-thời gian bảo toàn chuyển động\\Gộp quá khứ xa và chọn vùng nổi bật};
+
+        \node[box, fill=colpred!70, draw=colpredbd, minimum width=5.8cm, minimum height=0.95cm] (disp) at (3.25, 3.35)
+            {Đồng bộ mặt nạ nén không-thời gian\\và tăng cường độ dịch chuyển tiềm ẩn};
+
+        % Hang 4: Thich nghi thoi gian & soi nguoc
+        \node[box, fill=colcore, draw=colencbd, minimum width=5.8cm, minimum height=0.95cm] (mata) at (-3.25, 1.95)
+            {Thích nghi thời gian theo trục chuỗi\\Mã hóa vị trí học được và tích chập sâu một chiều};
+
+        \node[box, fill=colpred!70, draw=colpredbd, minimum width=5.8cm, minimum height=0.95cm] (baga) at (3.25, 1.95)
+            {Chú ý soi ngược từ tương lai về quá khứ\\Liên kết dự đoán tương lai với ngữ cảnh mã hóa};
+
+        % Hang 5: Hai khoi giai ma rieng biet theo hai nhanh
+        \node[box, fill=colin, draw=colencbd, minimum width=5.8cm, minimum height=0.95cm] (decac) at (-3.25, 0.55)
+            {Giải mã chú ý chéo nhánh AC\\Thiên kiến độ tin cậy thời gian và tổng hợp truy vấn};
+
+        \node[box, fill=colin, draw=colpredbd, minimum width=5.8cm, minimum height=0.95cm] (decaa) at (3.25, 0.55)
+            {Giải mã chú ý chéo nhánh AA\\Thiên kiến suy giảm ALiBi và tổng hợp truy vấn};
+
+        % Hang 6: Hai dau ra
+        \node[box, fill=colac, draw=colacbd, minimum width=5.8cm, minimum height=0.95cm] (outac) at (-3.25, -0.85)
+            {Đầu ra nhận dạng hành động AC\\$9$ lớp đoạn hoặc $10$ lớp liên tục lọc EMA};
+
+        \node[box, fill=colaa, draw=colaabd, minimum width=5.8cm, minimum height=0.95cm] (outaa) at (3.25, -0.85)
+            {Đầu ra dự đoán sớm hành động AA\\Xác suất $9$ lớp hành vi tại tầm dự báo $\tau_a > 0$};
+
+        % Mui ten
+        \draw[->, line width=0.85pt, color=colencbd] (bb.south) -- ++(0, -0.18) -| (enc.north);
+        \draw[->, line width=0.85pt, color=colpredbd] (bb.south) -- ++(0, -0.18) -| (pred.north);
+
+        \draw[->, line width=0.85pt, color=colencbd] (enc.south) -- (comp.north);
+        \draw[->, line width=0.85pt, color=colencbd] (comp.south) -- (mata.north);
+        \draw[->, line width=0.85pt, color=colencbd] (mata.south) -- (decac.north);
+
+        \draw[->, line width=0.85pt, color=colpredbd] (pred.south) -- (disp.north);
+        \draw[->, line width=0.85pt, color=colpredbd] (disp.south) -- (baga.north);
+        \draw[->, line width=0.85pt, color=colpredbd] (baga.south) -- (decaa.north);
+
+        % Duong ket noi net dut giua nhanh trai va nhanh phai
+        \draw[->, dashed, line width=0.75pt, color=black!65] (comp.east) -- (disp.west);
+        \draw[->, dashed, line width=0.75pt, color=black!65] (mata.east) -- (baga.west);
+        \draw[->, dashed, line width=0.75pt, color=black!65] (mata.south) ++(0, -0.22) -- (0, 1.25) |- (decaa.west);
+
+        \draw[->, line width=0.85pt, color=colacbd] (decac.south) -- (outac.north);
+        \draw[->, line width=0.85pt, color=colaabd] (decaa.south) -- (outaa.north);
+    \end{tikzpicture}}
+    \vspace{0.15cm}
+    \caption{Sơ đồ kiến trúc tổng quát của họ mô hình thăm dò gọn nhẹ dùng chung lõi cho nhánh nhận dạng hành động AC và nhánh dự đoán sớm hành động AA trên nền V-JEPA~2.1 đóng băng.}
+    \label{fig:ch2-arch}
+\end{figure}
+
+\subsubsection{2.2. Các khối xử lý lõi dùng chung}
+\indent\indent Theo đúng thứ tự luồng dữ liệu trên nhánh trái của Hình~\ref{fig:ch2-arch}, kiến trúc lõi gồm năm khối xử lý nối tiếp nhau:
+
+\indent\indent Khối 1 -- Hợp nhất đa tầng có cổng thặng dư: Ngoài tầng cuối tại chỉ số khối $23$, hệ thống trích xuất thêm hai tầng trung gian tại chỉ số khối $5$ và $11$ của bộ mã hóa đóng băng nhằm bổ sung chi tiết biên của bàn tay và vật thể nhỏ, đồng thời loại bỏ khối thứ $17$ vốn đóng góp rất nhỏ để tiết kiệm một phần ba dung lượng lưu trữ đặc trưng trung gian. Mỗi tầng trung gian được chuẩn hóa lớp và chiếu qua nhánh hạng thấp $128$ chiều; một mạng truyền thẳng nhỏ sinh trọng số cổng mềm $g_i$ theo nội dung từng đoạn video, nội suy tam tuyến tính về lưới không-thời gian của tầng cuối rồi cộng thặng dư:
+\begin{equation}
+    H_{\text{enc}} = \phi_{\text{last}}(X_{\text{last}}) + \gamma_{\text{ml}}\, \mathcal{I}_{\text{trilin}}\!\left(\sum_{i=1}^{M} g_i\, \phi^{(i)}_{\text{mid}}\!\left(\operatorname{LN}_i(X^{(i)}_{\text{mid}})\right)\right),
+    \label{eq:v5a-mlf}
+\end{equation}
+trong đó $M = 2$ là số tầng trung gian và $\gamma_{\text{ml}}$ là hệ số thặng dư học được khởi tạo bằng $0{,}05$.
+
+\indent\indent Khối 2 -- Nén token không-thời gian bảo toàn chuyển động: Lấy cảm hứng từ ý tưởng gộp token tương đồng~\cite{bolya2023token}, khối nén giữ nguyên $4$ bước thời gian gần nhất và gộp cặp theo độ tương đồng cosine trên các bước quá khứ xa hơn. Trên lưới không gian, điểm nổi bật học được cộng với năng lượng chuyển động chuẩn hóa và lan truyền qua vùng lân cận $3 \times 3$ để giữ lại $50\%$ vị trí giàu thông tin nhất, còn phần nền tĩnh được gom thành hai token tóm tắt nền~\cite{darcet2024vision}. Hình~\ref{fig:halotok-demo} minh họa bản đồ điểm nổi bật sau lan truyền lân cận $3 \times 3$ và mặt nạ giữ $50\%$ ô token trích xuất trực tiếp từ trọng số đã huấn luyện trên một đoạn kiểm định thực tế của bộ dữ liệu phòng máy, cho thấy vùng bàn tay và vật thể tương tác được ưu tiên giữ lại trong khi phần lớn nền tĩnh và vùng mặt bị nén.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\linewidth]{images/part-02/chap-02/halotok_compression_demo.png}
+    \vspace{0.12cm}
+    \caption{Bản đồ điểm nổi bật sau lan truyền $3 \times 3$ và mặt nạ giữ $50\%$ ô token trên lưới $24 \times 24$ trích xuất trực tiếp từ trọng số đã huấn luyện trên một đoạn kiểm định thực tế.}
+    \label{fig:halotok-demo}
+\end{figure}
+
+\indent\indent Khối 3 -- Thích nghi thời gian theo trục chuỗi: Sau bước nén, biểu diễn được cộng mã hóa vị trí thời gian học được rồi đưa qua một tầng tích chập sâu một chiều kích thước $3$ dọc trục thời gian theo dạng cộng thặng dư khởi tạo bằng $0$ nhằm tăng cường liên kết động học giữa các bước thời gian kế tiếp.
+
+\indent\indent Khối 4 -- Giải mã chú ý chéo có thiên kiến thời gian và tổng hợp truy vấn: Khối giải mã dùng cơ chế chú ý chéo đa đầu~\cite{vaswani2017attention} kèm thiên kiến độ tin cậy thời gian cộng vào điểm chú ý tại mỗi bước thời gian $t$. Bên cạnh dạng đối xứng chặn dưới tại $-4{,}0$, kiến trúc hỗ trợ dạng suy giảm đơn điệu theo khoảng cách đến khung hình gần nhất lấy cảm hứng từ ALiBi~\cite{press2022train} trên từng đầu chú ý $h$:
+\begin{equation}
+    b^{\text{ALiBi}}_{h,t} = \max\!\left(\log\sigma\!\left(g_{\text{trs}}(\bar{h}_t)\right),\, -8{,}0\right) - \operatorname{softplus}(r_h)\,(T - 1 - t),
+    \label{eq:alibi-trs}
+\end{equation}
+với $\bar{h}_t$ là trung bình không gian tại bước thời gian $t$ và độ dốc sau biến đổi softplus khởi tạo trải đều trong đoạn $[0{,}08;\ 0{,}55]$ cho $6$ đầu chú ý. Đầu ra của $K$ truy vấn học được được tổng hợp trên không gian logit bằng toán tử LogSumExp theo trọng số cổng ý định $w_k$:
+\begin{equation}
+    \ell_{\text{next}} = \log \sum_{k=1}^{K} \exp\!\left(W_{\text{head}}\, z^{(k)} + \log w_k\right),
+    \label{eq:v5b-lse}
+\end{equation}
+kèm ràng buộc trực giao chuẩn Frobenius trọng số $\lambda_{\text{ortho}} = 0{,}02$ khi $K > 1$ nhằm hạn chế các truy vấn hội tụ trùng nhau.
+
+\indent\indent Khối 5 -- Hàm mất mát điều chỉnh logit theo độ nhầm lẫn CILA: Mở rộng từ Phương trình~\eqref{eq:logit-adj} của Chương~1~\cite{menon2021longtail}, hàm mất mát kết hợp phân bố tiên nghiệm các lớp huấn luyện $\pi$, hệ số điều chỉnh $\tau_{\text{la}}$ và trọng số điều biến $m(z, y)$ tăng mức hiệu chỉnh trên những lớp ngoài nhãn đích dễ nhầm nhất mà không truyền đạo hàm qua $m$:
+\begin{equation}
+    \mathcal{L}_{\text{CILA}}(z, y) = \mathcal{L}_{\text{CE}}\!\left(z + \tau_{\text{la}}\, m(z, y) \odot \left(\log \pi - \log \pi_y \mathbf{1}\right),\; y\right),
+    \label{eq:cila}
+\end{equation}
+với $\tau_{\text{la}} = 0{,}50$ và $\alpha_{\text{cila}} = 0{,}50$ ở cấu hình tiêu chuẩn.

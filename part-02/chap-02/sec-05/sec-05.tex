@@ -1,43 +1,57 @@
 % [Phân công chính: Phi Yên]
-\subsection{5. Cài đặt hệ thống, tối ưu hóa huấn luyện và đo lường hiệu năng}
+\subsection{4. Cài đặt huấn luyện}
 
-\indent\indent Để triển khai chuỗi thực nghiệm đối chứng xuyên miền giữa EPIC-KITCHENS-100~\cite{damen2022rescaling} và bộ dữ liệu phòng máy trong giới hạn phần cứng sẵn có, hệ thống giải quyết đồng thời ba vấn đề kỹ thuật gồm giới hạn bộ nhớ hệ thống khi giải mã video dài, chi phí đọc ghi lặp lại giữa nhiều biến thể thăm dò và nhu cầu đo lường công bằng chi phí tính toán cùng độ tin cậy thống kê.
+\indent\indent Quy trình cài đặt cho cả hai nhánh nhận dạng hành động và dự đoán sớm hành động được tách thành hai giai đoạn nối tiếp gồm trích xuất đặc trưng một lần từ nền đóng băng và huấn luyện các tầng thăm dò gọn nhẹ trên kho đặc trưng cố định.
 
-\subsubsection{5.1. Đường ống EK100 và thiết lập đối chứng \texttt{ek100\_dev\_80v}}
-\indent\indent Toàn bộ tập huấn luyện EK100 gồm $67\,217$ phân đoạn trích từ $633$ video gốc độ phân giải $1080$p đòi hỏi băng thông giải mã lớn. Trên máy chủ trường bị giới hạn bộ nhớ RAM khoảng $16$\,GB với một GPU RTX 4090, giai đoạn kiểm toán giao thức sử dụng đường ống chuyển mã một lần sang độ phân giải $320$p bằng bộ tăng tốc phần cứng \texttt{h264\_nvenc}, giải mã theo batch bằng Decord kết hợp \texttt{POSIX\_FADV\_DONTNEED} và \texttt{malloc\_trim(0)} để tránh tràn bộ nhớ đệm trang của hệ điều hành, đồng thời kiểm toán đối chiếu trực tiếp trên nguồn gốc $1080$p.
+\indent\indent Ở giai đoạn trích xuất đặc trưng, bộ đọc video PyAV giải mã từng đoạn theo dấu thời gian hiển thị PTS nghiêm ngặt để bảo đảm không có khung hình vượt mốc kết thúc quan sát đối với bài toán dự đoán sớm. Đầu ra từ V-JEPA~2.1 được lưu dưới dạng tệp ánh xạ bộ nhớ 16-bit nhằm tái sử dụng thống nhất cho mọi cấu hình mà không phải chạy lại mạng nền: tầng cuối bộ mã hóa và luồng dự đoán tương lai giữ nguyên lưới $24 \times 24$ token ở nhánh dự đoán sớm và chế độ phân loại đoạn, hạ mẫu không gian hệ số $2$ cho chế độ nhận dạng liên tục, còn hai tầng trung gian tại chỉ số khối $5$ và $11$ hạ mẫu hệ số $2$ theo cả không gian lẫn thời gian.
 
-\indent\indent Đối với thí nghiệm đối chứng xuyên miền năm mô hình trên V-JEPA~2.1 ViT-L/16 ở độ phân giải $384$ điểm ảnh, nghiên cứu sử dụng tập con phân tầng \texttt{ek100\_dev\_80v} gồm $80$ video với $64$ video huấn luyện và $16$ video kiểm định, không trùng lặp video và tuân theo quy ước chia tập gốc của EK100. Toàn bộ $80$ video được chuyển mã về độ phân giải $448$p tương ứng kích thước $796 \times 448$ điểm ảnh, tốc độ $25$ đến $30$ khung hình mỗi giây nhằm giữ cạnh ngắn lớn hơn kích thước đầu vào $384$ điểm ảnh của V-JEPA~2.1 mà không phải phóng đại hình ảnh. Sau khi áp dụng quy tắc nhân quả nghiêm ngặt ở tầm dự báo $\tau_a = 1{,}0$ giây với cửa sổ quan sát $2{,}0$ giây tại $8$ khung hình mỗi giây và loại bỏ $7$ đoạn bắt đầu đúng mốc $0{,}0$ giây không có khung hình quá khứ, tập đối chứng gồm $21\,755$ mẫu hợp lệ, trong đó có $17\,510$ mẫu huấn luyện và $4\,245$ mẫu kiểm định thuộc $719$ lớp hành động với $372$ lớp đuôi dài. Đặc trưng được trích xuất một lượt với bước gộp không gian bằng $2$ tạo lưới $12 \times 12 = 144$ token mỗi lát cắt, lưu thành kho đệm FP16 dung lượng $74{,}6$\,GB trên SSD cục bộ của Google Colab Pro GPU L4.
+\indent\indent Ở giai đoạn huấn luyện, toàn bộ mô hình trong cùng bài toán áp dụng chung một bộ siêu tham số với độ chính xác hỗn hợp 16-bit và cơ chế chú ý tối ưu bộ nhớ~\cite{dao2022flashattention}. Bộ tối ưu AdamW~\cite{loshchilov2019decoupled} chạy trong $12$ epoch với tốc độ học ban đầu $0{,}0003$, suy giảm trọng số $0{,}05$ tách riêng nhóm không phạt cho tham số chuẩn hóa, độ lệch, truy vấn, mã hóa vị trí và cổng vô hướng, kết hợp $2$ epoch khởi động ấm nối tiếp giảm dần theo hàm cosine~\cite{loshchilov2017sgdr}, cắt ngưỡng đạo hàm tại $1{,}0$ và giữ cố định hạt giống ngẫu nhiên bằng $42$. Kích thước lô là $8$ cho nhánh dự đoán sớm và $16$ cho nhánh nhận dạng hành động. Thông số môi trường phần cứng, quy trình đo lường hiệu năng suy luận và kiểm định thống kê Bootstrap ghép cặp được trình bày cùng kết quả thực nghiệm tại Chương~3. Luồng thực thi hai giai đoạn của quy trình cài đặt được tóm tắt tại Hình~\ref{fig:train-pipeline}.
 
-\subsubsection{5.2. Kho đặc trưng Memmap bất đối xứng và siêu tham số huấn luyện}
-\indent\indent Trên bộ dữ liệu phòng máy $20{,}82$ giờ, trước khi trích xuất đặc trưng, toàn bộ $24$ tệp MP4 bậc \texttt{540p\_16fps} được sao chép sang ổ cứng SSD NVMe cục bộ để loại bỏ độ trễ đọc qua mạng. Bộ đọc video PyAV áp dụng bộ lọc thời gian hiển thị PTS nghiêm ngặt với cận trên $t_{\text{obs\_end}} = \min(t_s - \tau_a,\ t_s - \Delta t)$, kiểm tra thực tế mốc thời gian của mọi khung hình giải mã để đảm bảo số mẫu rò rỉ bằng $0$ trên cả phòng máy lẫn EK100.
-
-\indent\indent Các đặc trưng trích từ V-JEPA~2.1 được lưu trong kho memmap bất đối xứng ở định dạng dấu phẩy động $16$-bit: giữ nguyên $100\%$ độ phân giải không-thời gian $24 \times 24 = 576$ token đối với tầng cuối và bộ dự đoán tương lai trên phòng máy AA cùng AC mức đoạn, trong khi hạ mẫu $2$ lần theo không gian và thời gian đối với các tầng trung gian $[5, 11]$. Khi dung lượng RAM trống vượt tổng kích thước kho cộng phần dự phòng $12$\,GB, hệ thống nạp trọn vẹn kho đặc trưng vào RAM; với các kho lớn như EK100 dung lượng $74{,}6$\,GB, dữ liệu được đọc trực tiếp từ NVMe SSD theo từng batch.
-
-\indent\indent Quá trình huấn luyện sử dụng bộ điều phối dùng chung đa mô hình kết hợp độ chính xác hỗn hợp \texttt{bfloat16}, nhân ma trận TF32 và cơ chế chú ý SDPA~\cite{dao2022flashattention}. Mọi mô hình trong cùng bài toán đều dùng chung một bộ siêu tham số để đảm bảo tính công bằng về ngân sách một GPU: thuật toán AdamW~\cite{loshchilov2019decoupled} với tốc độ học $3 \times 10^{-4}$, weight decay $0{,}05$ áp dụng tách biệt để không phạt các tham số chuẩn hóa, vector truy vấn, nhúng luồng, độ lệch và tham số cổng vô hướng; huấn luyện $12$ epoch gồm $2$ epoch warmup nối tiếp cosine decay~\cite{loshchilov2017sgdr}; gradient clipping tại $1{,}0$; random seed cố định bằng $42$. Batch size lần lượt là $8$ trên phòng máy AA, $16$ trên phòng máy AC và $32$ trên \texttt{ek100\_dev\_80v}. Riêng \texttt{B0\_Meta\_Official} trên EK100 bật kỹ thuật activation checkpointing trong pha huấn luyện theo đúng cài đặt gốc của Meta để vừa bộ nhớ $24$\,GB VRAM của GPU L4.
-
-\subsubsection{5.3. Đo lường hiệu năng cô lập và kiểm định thống kê Bootstrap}
-\indent\indent Nhằm hạn chế nhiễu do thực thi bất đồng bộ giữa các mô hình trên GPU, thông số suy luận của từng kiến trúc được đo cô lập sau khi gọi đồng bộ hóa GPU và đặt lại thống kê đỉnh VRAM của PyTorch. Bốn chỉ số hiệu năng được báo cáo trực tiếp từ số đo thực tế gồm tổng số tham số huấn luyện tính theo triệu, số token hiệu dụng, độ trễ suy luận trung bình ở batch size bằng $1$ tính bằng mili giây trên mỗi đoạn và đỉnh VRAM khi suy luận tính bằng megabyte, đi kèm thời gian huấn luyện trung bình một epoch đo theo giây. Bảng~\ref{tab:env-specs} tóm tắt cấu hình hạ tầng cho các cụm thực nghiệm.
-
-\begin{table}[H]
+\begin{figure}[H]
     \centering
-    \caption{Cấu hình môi trường phần cứng và phần mềm phục vụ các cụm thực nghiệm.}
-    \label{tab:env-specs}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{7pt}
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{lll}
-        \hline
-        \textbf{Thành phần}\rule{0pt}{14pt} & \textbf{Cụm kiểm toán EK100 máy chủ \texttt{khmt}} & \textbf{Cụm phòng máy AC/AA, \texttt{dev80} \& XAI} \\
-        \hline
-        GPU & $1\times$ NVIDIA RTX 4090, 24\,GB & Google Colab Pro: L4 24\,GB \\
-        Môi trường phần mềm & Python 3.12, PyTorch CUDA, Decord & Python 3.13, PyTorch \texttt{bfloat16}/TF32, PyAV \\
-        Bộ khung nền tảng & V-JEPA~2 ViT-L/16 tại 256\,px & V-JEPA~2.1 ViT-L/16 tại 384\,px \\
-        Công cụ bổ trợ & FFmpeg \texttt{h264\_nvenc}, PyArrow & BORIS, OpenCV, Scikit-learn \\
-        \hline
-    \end{tabular}}
-\end{table}
+    \begin{tikzpicture}[x=1cm, y=1cm, >=stealth,
+        box/.style={draw, rounded corners=3pt, line width=0.85pt, align=center, font=\footnotesize, inner sep=4.5pt, minimum height=1.05cm}
+    ]
+        \definecolor{colin}{RGB}{235,239,245}
+        \definecolor{colinbd}{RGB}{90,108,130}
+        \definecolor{colenc}{RGB}{217,232,248}
+        \definecolor{colencbd}{RGB}{44,107,170}
+        \definecolor{colpred}{RGB}{252,232,213}
+        \definecolor{colpredbd}{RGB}{214,120,30}
+        \definecolor{colac}{RGB}{220,240,228}
+        \definecolor{colacbd}{RGB}{46,139,87}
 
-\indent\indent Để đánh giá ý nghĩa thống kê khi so sánh hai mô hình $A$ và $B$, đề tài áp dụng phép kiểm định tái lấy mẫu Bootstrap ghép cặp theo lý thuyết của Efron và Tibshirani~\cite{efron1994introduction}. Trên bộ dữ liệu phòng máy AA và AC, do mỗi sự kiện có thể sinh nhiều mẫu kiểm định, quá trình tái lấy mẫu thực hiện theo cụm định danh sự kiện gốc với $B = 2\,000$ lượt lặp; trên tập \texttt{ek100\_dev\_80v}, mỗi mẫu kiểm định tương ứng một hành động độc lập và được lấy mẫu ghép cặp với $B = 1\,000$ lượt lặp. Từ phân bố thực nghiệm của chênh lệch $\Delta_b = M(A) - M(B)$, hệ thống báo cáo khoảng tin cậy $95\%$ theo phân vị thứ $2{,}5$ và $97{,}5$ cùng giá trị $p$ hai phía $p = \min\!\left(1,\, 2 \min\{\Pr(\Delta_b \le 0),\, \Pr(\Delta_b \ge 0)\}\right)$. Cần lưu ý rõ ràng rằng toàn bộ số liệu trong báo cáo hiện được thu thập trên một random seed duy nhất và với một cấu hình siêu tham số chung; các hạn chế này sẽ được thảo luận cụ thể tại Chương~3 và Phần~III.
+        % Hang 1: Giai doan 1 - Trich xuat mot lan
+        \node[box, fill=colin, draw=colinbd, minimum width=2.8cm] (v1) at (0, 2.2) {Video chuẩn hóa\\và cắt vùng quan tâm};
+        \node[box, fill=colenc, draw=colencbd, minimum width=2.9cm] (v2) at (3.55, 2.2) {Bộ đọc PyAV\\lọc nhân quả theo PTS};
+        \node[box, fill=colenc, draw=colencbd, minimum width=2.9cm] (v3) at (7.15, 2.2) {V-JEPA~2.1 đóng băng\\khối $5, 11, 23$ và dự đoán};
+        \node[box, fill=colpred, draw=colpredbd, minimum width=2.9cm] (v4) at (10.75, 2.2) {Kho ánh xạ bộ nhớ\\đặc trưng 16-bit cố định};
 
-\subsection{6. Kết luận chương 2}
-\indent\indent Chương~2 đã trình bày toàn diện quy trình dữ liệu, kiến trúc mô hình, khung chẩn đoán và thiết lập thực nghiệm của đề tài. Về dữ liệu, bộ dữ liệu phòng máy được làm sạch sau khi phát hiện và gộp phiên trùng định danh, chốt ở quy mô $24$ phiên ghi hình thuộc $13$ chủ thể độc lập với $20{,}82$ giờ và $2\,153$ sự kiện trên chín hành vi đuôi dài, áp dụng chung bảng kiểm định chéo $5$ phần cho cả hai nhánh AA và AC ở mức đoạn. Về mô hình, nhánh AC đối chứng hai chế độ đoạn và liên tục với bốn mô hình chính thức V6-AC trên bộ mã hóa đóng băng; nhánh AA triển khai thang kiến trúc gồm mô hình chuẩn chính chủ Meta cùng các biến thể gọn nhẹ V4, V5 và V6 tương thích một đối một giữa phòng máy và tập con $80$ video EK100. Toàn bộ thử nghiệm được kiểm soát chặt chẽ về rò rỉ thời gian bằng dấu thời gian PTS, sử dụng kho đặc trưng bất đối xứng, đo lường hiệu năng cô lập và kiểm định Bootstrap ghép cặp. Các kết quả định lượng, phân tích chẩn đoán và thảo luận về giới hạn của từng thành phần sẽ được trình bày tại Chương~3.
+        % Hang 2: Giai doan 2 - Huan luyen
+        \node[box, fill=colac, draw=colacbd, minimum width=3.2cm] (t1) at (3.55, 0.2) {Kiến trúc thăm dò lõi\\cho nhánh AC và nhánh AA};
+        \node[box, fill=colac, draw=colacbd, minimum width=3.2cm] (t2) at (7.35, 0.2) {Tối ưu hóa AdamW $12$ epoch\\khởi động ấm và lịch cosine};
+        \node[box, fill=colin, draw=colinbd, minimum width=2.8cm] (t3) at (10.95, 0.2) {Kiểm định chéo $5$ phần\\và đánh giá tại Chương~3};
+
+        % Khung phan tach hai giai doan
+        \draw[dashed, color=colencbd!70, line width=0.75pt, rounded corners=4pt] (-1.65, 1.45) rectangle (12.45, 3.15);
+        \node[font=\scriptsize, text=colencbd!90!black, anchor=west] at (-1.55, 2.95) {Giai đoạn 1: Trích xuất đặc trưng một lần};
+
+        \draw[dashed, color=colacbd!70, line width=0.75pt, rounded corners=4pt] (1.75, -0.55) rectangle (12.55, 1.15);
+        \node[font=\scriptsize, text=colacbd!90!black, anchor=west] at (1.85, 0.95) {Giai đoạn 2: Huấn luyện lặp trên kho đặc trưng cố định};
+
+        % Mui ten
+        \draw[->, line width=0.85pt, color=colencbd] (v1.east) -- (v2.west);
+        \draw[->, line width=0.85pt, color=colencbd] (v2.east) -- (v3.west);
+        \draw[->, line width=0.85pt, color=colpredbd] (v3.east) -- (v4.west);
+        \draw[->, line width=0.85pt, color=colpredbd] (v4.south) -- ++(0, -0.35) -| (1.35, 0.2) -- (t1.west);
+        \draw[->, line width=0.85pt, color=colacbd] (t1.east) -- (t2.west);
+        \draw[->, line width=0.85pt, color=colacbd] (t2.east) -- (t3.west);
+    \end{tikzpicture}}
+    \vspace{0.12cm}
+    \caption{Sơ đồ quy trình cài đặt hai giai đoạn gồm trích xuất đặc trưng một lần theo dấu thời gian PTS và huấn luyện trên kho đặc trưng cố định.}
+    \label{fig:train-pipeline}
+\end{figure}
+
+\subsection{5. Kết luận chương 2}
+\indent\indent Chương~2 đã hoàn thiện bộ dữ liệu phòng máy chốt $24$ phiên của $13$ chủ thể độc lập với $20{,}82$ giờ và $2\,153$ sự kiện cùng bảng kiểm định chéo $5$ phần dùng chung cho hai bài toán. Trên nền V-JEPA~2.1 đóng băng, kiến trúc đề xuất lõi dùng chung nút cổ chai $384$ chiều kết hợp hợp nhất hai tầng trung gian, nén bảo toàn chuyển động, thích nghi thời gian, thiên kiến độ tin cậy thời gian và hàm mất mát CILA giúp giảm mạnh kích thước tham số so với mô hình cơ sở trên cả hai nhánh AC và AA. Quy trình trích xuất đặc trưng theo dấu thời gian PTS và cấu hình huấn luyện thống nhất tạo tiền đề trực tiếp cho việc đánh giá kết quả thực nghiệm và phân tích XAI tại Chương~3.

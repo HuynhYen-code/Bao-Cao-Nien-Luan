@@ -1,79 +1,84 @@
 % [Phân công chính: Kiệt]
-\subsection{1. Xây dựng và chuẩn hóa bộ dữ liệu phòng máy}
+\subsection{1. Tập dữ liệu}
 
-\indent\indent Việc đánh giá đồng thời bài toán nhận dạng hành động và dự đoán sớm hành động dưới góc nhìn thứ ba tĩnh đòi hỏi một bộ dữ liệu có mốc thời gian hiển thị chuẩn xác, phân bố chủ thể rõ ràng và giao thức tách biệt hoàn toàn giữa huấn luyện với kiểm định. Mục này trình bày toàn bộ quy trình từ khâu thu thập, kiểm định trùng lặp định danh, chuyển mã video, chuẩn hóa hệ thống nhãn hành vi cho đến thiết kế các kịch bản kiểm định chéo độc lập chủ thể trên bộ dữ liệu phòng máy đã chốt.
+\indent\indent Bộ dữ liệu phòng máy được thu thập tại phòng thực hành máy tính bằng camera đặt cố định ở góc nhìn thứ ba, ghi lại các thao tác học tập và làm việc tự nhiên của $13$ người tham gia qua $24$ phiên quay với tổng thời lượng $20{,}82$ giờ, bao phủ cả nhóm dùng máy tính để bàn lẫn máy tính xách tay. Các phiên quay của cùng một người tham gia được gộp về chung một chủ thể độc lập để tránh rò rỉ danh tính giữa huấn luyện và kiểm định. Chín hành vi mục tiêu được gán nhãn mốc thời gian bắt đầu và kết thúc bằng phần mềm BORIS~\cite{friard2016boris}, thu được $2\,153$ sự kiện hành vi.
 
-\subsubsection{1.1. Quy trình thu thập, kiểm định danh tính, chuẩn hóa phân giải và cắt vùng quan tâm}
-\indent\indent Bộ dữ liệu phòng máy được thu thập tại phòng thực hành máy tính thực tế bằng camera đặt cố định ở góc nhìn thứ ba, ghi lại chuỗi thao tác làm việc tự nhiên của sinh viên qua $24$ phiên ghi hình với tổng thời lượng $20{,}82$ giờ, tương đương $74\,942{,}0$ giây. Ở khâu quản lý tệp ban đầu, $24$ phiên ghi hình được gắn $14$ mã định danh từ N01 đến N14. Trước khi đánh giá kiểm định chéo cuối cùng, quá trình kiểm toán siêu dữ liệu thời gian tạo tệp và đối chiếu hình ảnh trực quan cho thấy phiên mang mã cũ \texttt{N12\_01} thực chất là phiên ghi hình liên tiếp thứ hai của cùng một chủ thể với \texttt{N09\_01}. Để loại trừ nguy cơ rò rỉ danh tính người làm việc giữa tập huấn luyện và tập kiểm định, phiên \texttt{N12\_01} được đổi tên và gộp về mã chủ thể N09 thành \texttt{N09\_02}, đưa toàn bộ bộ dữ liệu về đúng $13$ chủ thể độc lập gồm từ N01 đến N11 cùng N13 và N14. Tập dữ liệu bao quát cả nhóm dùng máy tính để bàn lẫn nhóm dùng máy tính xách tay tại các chủ thể N07, N10 và N13, đồng thời ghi nhận trường hợp viết bằng bút cảm ứng trên máy tính bảng tại phiên của chủ thể N04.
+\indent\indent Đặc tả dữ liệu đầu vào và đầu ra của hệ thống gồm:
+\begin{itemize}[label={--}, itemsep=2pt]
+    \item Dữ liệu đầu vào: Luồng video chuẩn hóa ở độ phân giải $960 \times 540$ điểm ảnh, tốc độ cố định $16$ khung hình mỗi giây, đã cắt vùng quan tâm quanh bàn làm việc để loại bỏ phần nền thừa ngoài phạm vi theo dõi.
+    \item Dữ liệu đầu ra: Với bài toán nhận dạng hành động, đầu ra là xác suất của $9$ lớp hành vi trong chế độ phân loại đoạn và $10$ lớp gồm $9$ hành vi cùng $1$ lớp nền trong chế độ cửa sổ trượt liên tục. Với bài toán dự đoán sớm hành động, đầu ra là xác suất của $9$ lớp hành vi sắp xảy ra.
+\end{itemize}
 
-\indent\indent Toàn bộ video gốc sau khi thu thập được chuẩn hóa đồng bộ sang ba bậc lưu trữ gắn kết trực tiếp với cùng một bộ tệp siêu dữ liệu thời gian đã cập nhật theo $13$ chủ thể. Bậc chuẩn trung tâm là \texttt{540p\_16fps} với độ phân giải $960 \times 540$ điểm ảnh, tốc độ khung hình cố định $16{,}0$ khung hình mỗi giây, chuẩn nén H.264 cấu hình Main, không gian màu SDR $8$-bit \texttt{yuv420p} theo tiêu chuẩn BT.709 và ma trận xoay được chuẩn hóa về không độ. Tổng dung lượng của cả $24$ tệp video ở bậc này là $11{,}87$\,GB, đã được kiểm toán tính toàn vẹn về số luồng, độ dài khớp mốc kết thúc nhãn và tốc độ khung hình không đổi. Cách lựa chọn tần số $16$ khung hình mỗi giây cho phép cung cấp đồng thời cả dữ liệu đầu vào $16$ khung hình mỗi giây lẫn phép hạ mẫu nguyên hai lần về $8$ khung hình mỗi giây sao cho tương thích trực tiếp với giao thức trích đặc trưng của V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} mà không gây sai số nội suy thời gian. Song song đó, hệ thống duy trì đồng bộ tệp CSV tổng hợp cho hai bậc còn lại gồm bậc 448p ở $8$ khung hình mỗi giây và bậc 1080p ở $30$ khung hình mỗi giây phục vụ đối chiếu chất lượng gốc.
-
-\indent\indent Do camera góc rộng thường thu kèm tường trống, lối đi và người di chuyển ngoài phạm vi nghiên cứu, mỗi phiên ghi hình được thiết lập một cửa sổ cắt vùng quan tâm chuẩn hóa theo tọa độ tương đối $[x_1, y_1, x_2, y_2] \in [0, 1]^4$ riêng cho từng góc đặt máy. Dù được gộp về cùng mã chủ thể N09, hai phiên liên tiếp quay bằng hai góc máy khác nhau vẫn giữ cửa sổ cắt riêng biệt: phiên \texttt{N09\_01} dùng vùng $[0{,}18;\ 0{,}02;\ 0{,}92;\ 0{,}98]$ và phiên \texttt{N09\_02} dùng vùng $[0{,}22;\ 0{,}06;\ 0{,}88;\ 0{,}98]$ nhằm loại bỏ người qua lại bên trái trạm làm việc. Thao tác này giúp tập trung lưới token $24 \times 24$ ở độ phân giải $384$ điểm ảnh của kiến trúc Vision Transformer~\cite{dosovitskiy2021vit} vào trực tiếp bàn tay, tư thế đầu, màn hình và các vật thể tương tác nhỏ.
-
-\subsubsection{1.2. Hệ thống chín nhãn hành vi chuẩn hóa và đặc trưng phân bố đuôi dài}
-\indent\indent Quá trình gán nhãn khoảng thời gian bắt đầu và kết thúc cho từng sự kiện trạng thái được thực hiện bằng phần mềm mã nguồn mở BORIS~\cite{friard2016boris}. Sau bước gán nhãn thủ công, kịch bản kiểm toán tự động chuẩn hóa tên lớp, đối chiếu dấu thời gian và loại bỏ hoàn toàn các trường hợp chồng lấn cùng lớp về mức $0$ lỗi. Riêng $87$ trường hợp chồng lấn khác lớp phản ánh hành vi đồng diễn tự nhiên của con người được bảo toàn nguyên vẹn, trong đó phổ biến nhất là sự kết hợp giữa thao tác chuột với gõ bàn phím gồm $58$ lượt và giữa thao tác chuột với sử dụng điện thoại gồm $20$ lượt. Đáng chú ý, nhãn viết trên giấy ở mốc thử nghiệm sơ bộ được thống nhất đổi tên thành \texttt{write\_note} trên toàn bộ $24$ phiên để mô tả chính xác bản chất động học của hành vi cầm bút viết trên một bề mặt, bao gồm cả giấy lẫn máy tính bảng.
-
-\indent\indent Hệ thống chín nhãn chuẩn hóa được phân chia thành nhóm phổ biến Core-3 gồm thao tác chuột, gõ bàn phím, sử dụng điện thoại và nhóm đuôi dài Tail-6 gồm sáu hành vi còn lại. Riêng cho chế độ nhận dạng liên tục nhân quả của nhánh AC, các đoạn nền không gán nhãn không thuộc chín hành vi mục tiêu được biểu diễn bởi trạng thái nền \texttt{IDLE} với tổng thời lượng $6{,}39$ giờ, tương đương $30{,}7\%$ tổng thời gian ghi hình, trong khi hợp của các khoảng hành vi hoạt động chiếm $14{,}42$ giờ, tương đương $69{,}3\%$. Do có các cặp hành vi đồng diễn khác lớp, tổng thời lượng cộng dồn theo từng nhãn đạt $70{,}38\%$ tổng thời lượng video. Bảng~\ref{tab:phongmay-stats} đối chiếu sự mở rộng của bộ dữ liệu từ mốc sơ bộ $18$ video với $1\,364$ sự kiện lên bộ dữ liệu chốt cuối gồm $24$ video, $13$ chủ thể độc lập và $2\,153$ sự kiện.
+\indent\indent Chín hành vi chuẩn hóa thể hiện rõ phân bố đuôi dài giữa ba hành vi phổ biến nhất là thao tác chuột, gõ bàn phím, sử dụng điện thoại với sáu hành vi hiếm còn lại. Trong chế độ nhận dạng liên tục, các khoảng không thuộc chín hành vi mục tiêu tạo thành lớp nền IDLE chiếm $30{,}7\%$ tổng thời lượng, trong khi các khoảng hoạt động chiếm $69{,}3\%$ và tổng cộng dồn theo từng nhãn đạt $70{,}38\%$ do có một số hành vi diễn ra đồng thời. Bảng~\ref{tab:phongmay-stats} tổng hợp phân bố chín lớp hành vi của bộ dữ liệu chốt gồm $24$ phiên ghi hình trên $13$ chủ thể độc lập.
 
 \begin{table}[H]
     \centering
-    \caption{Phân bố chín lớp hành vi trong bộ dữ liệu phòng máy tại mốc sơ bộ $18$ video và bộ dữ liệu chốt $24$ video với $13$ chủ thể độc lập, thời lượng $20{,}82$ giờ.}
+    \caption{Phân bố chín lớp hành vi trong bộ dữ liệu phòng máy gồm $24$ phiên ghi hình với $13$ chủ thể độc lập, thời lượng $20{,}82$ giờ.}
     \label{tab:phongmay-stats}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{5.5pt}
+    \setlength{\tabcolsep}{7.5pt}
     \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{llcccccc}
+    \begin{tabular}{lccccc}
         \hline
-        \textbf{Nhãn hành vi}\rule{0pt}{14pt} & \textbf{Nhóm} & \textbf{SK 18v} & \textbf{SK 24v} & \textbf{Tỉ lệ (\%)} & \textbf{TG media (\%)} & \textbf{Trung vị (s)} & \textbf{Chủ thể} \\
+        Hành vi\rule{0pt}{14pt} & Số sự kiện & Tỉ lệ (\%) & Thời lượng (\%) & Trung vị (s) & Chủ thể \\
         \hline
-        \texttt{operate\_mouse} & Core-3 & 578 & 913 & 42,4 & 32,67 & 14,4 & 13/13 \\
-        \texttt{type\_keyboard} & Core-3 & 527 & 771 & 35,8 & 19,89 & 11,1 & 13/13 \\
-        \texttt{write\_note} & Tail-6 & 86 & 181 & 8,4 & 5,29 & 14,3 & 9/13 \\
-        \texttt{use\_phone} & Core-3 & 60 & 138 & 6,4 & 9,50 & 28,5 & 9/13 \\
-        \texttt{drink\_from\_container} & Tail-6 & 28 & 34 & 1,6 & 0,40 & 7,8 & 7/13 \\
-        \texttt{leave\_workstation} & Tail-6 & 27 & 33 & 1,5 & 0,14 & 2,0 & 9/13 \\
-        \texttt{rest\_head\_on\_desk} & Tail-6 & 21 & 30 & 1,4 & 1,57 & 18,2 & 9/13 \\
-        \texttt{return\_to\_workstation} & Tail-6 & 24 & 29 & 1,3 & 0,22 & 3,4 & 7/13 \\
-        \texttt{consult\_document} & Tail-6 & 13 & 24 & 1,1 & 0,70 & 20,5 & 8/13 \\
+        Thao tác chuột & 913 & 42,4 & 32,67 & 14,4 & 13/13 \\
+        Gõ bàn phím & 771 & 35,8 & 19,89 & 11,1 & 13/13 \\
+        Ghi chép & 181 & 8,4 & 5,29 & 14,3 & 9/13 \\
+        Sử dụng điện thoại & 138 & 6,4 & 9,50 & 28,5 & 9/13 \\
+        Uống nước & 34 & 1,6 & 0,40 & 7,8 & 7/13 \\
+        Rời khỏi bàn & 33 & 1,5 & 0,14 & 2,0 & 9/13 \\
+        Gục đầu nghỉ & 30 & 1,4 & 1,57 & 18,2 & 9/13 \\
+        Quay lại bàn & 29 & 1,3 & 0,22 & 3,4 & 7/13 \\
+        Tra cứu tài liệu & 24 & 1,1 & 0,70 & 20,5 & 8/13 \\
         \hline
-        \textbf{Tổng cộng} & \textbf{9 lớp} & \textbf{1\,364} & \textbf{2\,153} & \textbf{100,0} & \textbf{70,38} & \textbf{--} & \textbf{13/13} \\
+        Tổng cộng & 2\,153 & 100,0 & 70,38 & -- & 13/13 \\
         \hline
     \end{tabular}}
 \end{table}
 
-\indent\indent Số liệu từ Bảng~\ref{tab:phongmay-stats} cho thấy việc mở rộng từ $18$ lên $24$ video đã tăng tổng số sự kiện thêm $57{,}8\%$ và mỗi hành vi hiếm đều xuất hiện trên tối thiểu $7$ trong tổng số $13$ chủ thể độc lập. Tỉ lệ mất cân bằng giữa lớp nhiều nhất và lớp ít nhất giảm từ $44{,}5$ lần xuống còn $38{,}0$ lần với $913$ mẫu thao tác chuột so với $24$ mẫu tra cứu tài liệu. Về cấu trúc chuỗi, bộ dữ liệu ghi nhận $2\,129$ bước chuyển tiếp tuần tự, trong đó có $1\,706$ bước tương đương $80{,}1\%$ là chuyển tiếp sang một hành vi khác nhãn, cùng $2\,136$ sự kiện có mốc khởi phát từ $5{,}0$ giây trở lên. Sau khi lọc các sự kiện có thời lượng dưới $1{,}0$ giây gồm $40$ trường hợp, còn lại $2\,113$ sự kiện đủ độ dài và sau khi kiểm tra biên quan sát nhân quả trên video gốc, có $2\,097$ sự kiện hợp lệ cho nhánh AA và $2\,096$ sự kiện hợp lệ cho đánh giá đoạn của nhánh AC. Các hành vi chuyển trạng thái như rời vị trí và quay lại vị trí chỉ kéo dài trung vị $2{,}0$ giây và $3{,}4$ giây, trong khi toàn bộ chín nhãn diễn ra trên cùng nền bàn làm việc tĩnh, tạo nên tính chất phi thiên kiến bối cảnh tương đồng với Diving48~\cite{li2018resound}. Hình~\ref{fig:phongmay-same-scene} minh họa sáu hành vi đại diện của cùng một chủ thể sau khi áp dụng cắt vùng quan tâm chuẩn hóa và làm mờ ẩn danh khuôn mặt.
+\indent\indent Theo Bảng~\ref{tab:phongmay-stats} và Hình~\ref{fig:phongmay-dist}, mỗi hành vi hiếm đều xuất hiện trên tối thiểu $7$ trên $13$ chủ thể và tỉ lệ mất cân bằng giữa lớp nhiều nhất với lớp ít nhất là $38{,}0$ lần, trong khi các hành vi chuyển trạng thái như rời khỏi bàn và quay lại bàn có thời lượng trung vị rất ngắn chỉ từ $2{,}0$ đến $3{,}4$ giây. Sau khi kiểm tra độ dài tối thiểu và điều kiện biên quan sát nhân quả, bộ dữ liệu gồm $2\,097$ sự kiện hợp lệ cho nhánh AA và $2\,096$ sự kiện hợp lệ cho chế độ phân loại đoạn của nhánh AC.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.96\linewidth]{images/part-02/chap-02/phongmay_same_scene_6actions.png}
+    \includegraphics[width=0.98\linewidth]{images/part-02/chap-02/phongmay_dist_duration.png}
+    \vspace{0.12cm}
+    \caption{Phân bố số lượng sự kiện và thời lượng trung vị của chín lớp hành vi trong bộ dữ liệu phòng máy $20{,}82$ giờ.}
+    \label{fig:phongmay-dist}
+\end{figure}
+
+\indent\indent Hình~\ref{fig:phongmay-same-scene} minh họa đầy đủ chín hành vi mục tiêu của cùng một chủ thể trên cùng góc máy và phông nền tĩnh sau khi cắt vùng quan tâm và ẩn danh hóa khuôn mặt.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\linewidth]{images/part-02/chap-02/phongmay_same_scene_9actions.png}
     \vspace{0.15cm}
-    \caption[Minh họa sáu hành vi trên cùng góc máy và phông nền tĩnh sau khi cắt vùng quan tâm.]{Minh họa sáu hành vi khác nhau của cùng một chủ thể trên cùng góc máy và phông nền bàn làm việc tĩnh sau khi cắt vùng quan tâm và ẩn danh hóa khuôn mặt; khung nét đứt đánh dấu vùng tương tác bàn tay và vật thể nhỏ mang tín hiệu phân biệt chính.}
+    \caption[Minh họa chín hành vi trên cùng góc máy và phông nền tĩnh sau khi cắt vùng quan tâm.]{Minh họa đầy đủ chín hành vi khác nhau của cùng một chủ thể trên cùng góc máy và phông nền bàn làm việc tĩnh sau khi cắt vùng quan tâm và ẩn danh hóa khuôn mặt; khung nét đứt đánh dấu vùng tương tác bàn tay, tư thế và vật thể mang tín hiệu phân biệt chính.}
     \label{fig:phongmay-same-scene}
 \end{figure}
 
-\subsubsection{1.3. Giao thức phân chia độc lập chủ thể và kiểm định chéo $5$ phần}
-\indent\indent Nhằm loại trừ rò rỉ danh tính người làm việc và góc máy cố định giữa hai tập huấn luyện và kiểm định, cả nhánh AC lẫn nhánh AA đều áp dụng nguyên tắc phân chia độc lập theo chủ thể. Đề tài tổ chức ba tầng giao thức nối tiếp theo tiến trình thực nghiệm. Thứ nhất, ở mốc thử nghiệm sơ bộ $18$ video, $6$ chủ thể gồm N01, N03, N04, N05, N06 và N08 được dùng cho huấn luyện, còn $2$ chủ thể chưa từng xuất hiện là N02 và N07 được giữ cho kiểm định. Thứ hai, trên bộ dữ liệu chốt $20{,}82$ giờ ở Pha~1, tập kiểm định cố định gồm $4$ chủ thể là N02, N07, N08 và N11 với $7$ video và $609$ sự kiện AA hợp lệ, còn lại $9$ chủ thể độc lập với $17$ video nằm trọn trong tập huấn luyện, bao gồm cả hai phiên liên tiếp của N09 nên không xảy ra rò rỉ định danh. Cách chia Pha~1 cũng được tái sử dụng cho chế độ nhận dạng liên tục trên luồng video gốc của nhánh AC. Thứ ba, đối với kết quả chính thức của thế hệ V6 ở cả hai nhánh AA và AC, đề tài sử dụng giao thức kiểm định chéo $5$ phần phân tầng độc lập trên đúng $13$ chủ thể sạch như trình bày tại Bảng~\ref{tab:phongmay-5fold}.
+\indent\indent Để đánh giá trên người chưa xuất hiện khi huấn luyện, tập dữ liệu luôn được tách riêng theo từng chủ thể theo hai thiết lập gồm chia cố định $9$ người huấn luyện qua $17$ video với $4$ người kiểm định qua $7$ video, đồng thời dùng làm tập đánh giá cho chế độ nhận dạng liên tục, và kiểm định chéo $5$ phần độc lập trên toàn bộ $13$ chủ thể như trình bày tại Bảng~\ref{tab:phongmay-5fold}.
 
 \begin{table}[H]
     \centering
     \caption{Cấu hình kiểm định chéo $5$ phần độc lập trên $13$ chủ thể sạch của bộ dữ liệu phòng máy $20{,}82$ giờ, dùng chung cho nhánh AA và nhánh AC ở mức đoạn.}
     \label{tab:phongmay-5fold}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{6.5pt}
+    \setlength{\tabcolsep}{6.2pt}
     \renewcommand{\arraystretch}{1.25}
     \begin{tabular}{lccccc}
         \hline
-        \textbf{Phần kiểm định}\rule{0pt}{14pt} & \textbf{Chủ thể kiểm định} & \textbf{Số video} & \textbf{Tổng SK} & \textbf{SK AA hợp lệ} & \textbf{Độ phủ lớp} \\
+        Phần kiểm định\rule{0pt}{14pt} & Số chủ thể & Số video & Tổng sự kiện & Sự kiện AA hợp lệ & Độ phủ lớp \\
         \hline
-        Fold 1 & N03, N07, N09 & 8 & 649 & 624 & 9/9 lớp, tối thiểu 6 \\
-        Fold 2 & N04, N10, N11 & 3 & 372 & 359 & 9/9 lớp, tối thiểu 2 \\
-        Fold 3 & N05, N13, N14 & 5 & 499 & 496 & 9/9 lớp, tối thiểu 8 \\
-        Fold 4 & N01, N06 & 3 & 245 & 241 & 6/9 lớp, tối thiểu 2 \\
-        Fold 5 & N02, N08 & 5 & 388 & 377 & 9/9 lớp, tối thiểu 4 \\
+        Fold 1 & 3 & 8 & 649 & 624 & 9/9 lớp, tối thiểu 6 \\
+        Fold 2 & 3 & 3 & 372 & 359 & 9/9 lớp, tối thiểu 2 \\
+        Fold 3 & 3 & 5 & 499 & 496 & 9/9 lớp, tối thiểu 8 \\
+        Fold 4 & 2 & 3 & 245 & 241 & 6/9 lớp, tối thiểu 2 \\
+        Fold 5 & 2 & 5 & 388 & 377 & 9/9 lớp, tối thiểu 4 \\
         \hline
-        \textbf{Tổng cộng} & \textbf{13 chủ thể độc lập} & \textbf{24} & \textbf{2\,153} & \textbf{2\,097} & \textbf{4/5 phần đủ 9 lớp} \\
+        Tổng cộng & 13 & 24 & 2\,153 & 2\,097 & 4/5 phần đủ 9 lớp \\
         \hline
     \end{tabular}}
 \end{table}
 
-\indent\indent Qua Bảng~\ref{tab:phongmay-5fold}, việc gộp hai phiên của N09 vào cùng Fold~1 làm mất đi tính trùng lặp giả tạo trước đó, đồng thời khiến Fold~4 gồm N01 và N06 chỉ còn $6$ trên $9$ lớp do hai chủ thể này không phát sinh đầy đủ mọi hành vi hiếm trong phiên quay. Vì lý do đó, chỉ số đánh giá chính của báo cáo được tính bằng cách gộp toàn bộ dự đoán ngoài mẫu trên cả $5$ phần kiểm định, tương ứng $2\,097$ sự kiện hoặc $4\,194$ đoạn chính ở các tầm dự báo $\tau_a \in \{0{,}25;\ 0{,}50\}$ giây cùng tập đối chiếu tại $\tau_a = 1{,}00$ giây cho nhánh AA và $2\,096$ sự kiện hợp lệ cho nhánh AC, kết hợp báo cáo thêm trung bình cùng độ lệch chuẩn theo từng phần kiểm định. Mọi mẫu dự đoán sớm đều tuân thủ điều kiện nhân quả nghiêm ngặt $t_{\text{end}} < t_s$ để không có khung hình tương lai nào lọt vào cửa sổ quan sát.
+\indent\indent Trong cách chia tại Bảng~\ref{tab:phongmay-5fold}, Fold~4 chỉ phủ $6$ trên $9$ lớp hành vi và Fold~2 có lớp hiếm nhất gồm $2$ sự kiện. Vì vậy, chỉ số đánh giá chính được tính bằng cách gộp toàn bộ dự đoán ngoài mẫu trên cả $5$ phần kiểm định, kết hợp báo cáo thêm trung bình và độ lệch chuẩn theo từng phần. Mọi mẫu dự đoán sớm đều bảo đảm điều kiện nhân quả $t_{\text{end}} < t_s$ theo dấu thời gian hiển thị PTS.

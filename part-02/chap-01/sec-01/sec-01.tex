@@ -89,14 +89,20 @@ trong đó $T_{\text{obs}}$ là độ dài đoạn ngữ cảnh quá khứ và $
 \subsubsection{1.2. Đặc trưng phi thiên kiến bối cảnh trên camera tĩnh góc nhìn thứ ba}
 \indent\indent Một luận điểm phương pháp luận xuyên suốt của đề tài là tính tương đồng cấu trúc giữa bộ dữ liệu phòng máy và bộ chuẩn Diving48 dưới góc nhìn khử thiên kiến đại diện do Li và cộng sự~\cite{li2018resound} đề xuất. Trong nhiều bộ dữ liệu video phổ thông, phông nền cảnh vật, đạo cụ đặc thù hoặc góc quay thường tiết lộ trực tiếp nhãn hành động, khiến mô hình có thể đạt độ chính xác cao chỉ bằng cách ghi nhớ bối cảnh tĩnh thay vì hiểu chuyển động. Ngược lại, tại phòng thực hành máy tính với camera đặt cố định hướng về trạm làm việc, toàn bộ chín hành vi gồm thao tác chuột, gõ bàn phím, ghi chép, sử dụng điện thoại, uống nước, rời khỏi bàn, quay lại bàn, gục đầu nghỉ và tra cứu tài liệu đều diễn ra trên cùng một mặt bàn, màn hình và phông nền hầu như không thay đổi.
 
-\indent\indent Đặc trưng môi trường tĩnh này tạo nên hai hệ quả quan trọng đối với quá trình thiết kế và đánh giá hệ thống. Về phía bài toán nhận dạng hành động AC, việc thiếu vắng gợi ý đổi cảnh biến bộ dữ liệu phòng máy thành môi trường phù hợp để đánh giá khả năng phân biệt động học tinh vi của bàn tay, ngón tay, tư thế đầu và các vật thể kích thước nhỏ, tương tự cách Diving48 kiểm định độ nhạy chuyển động trên các động tác nhảy cầu phức tạp. Về phía bài toán dự đoán sớm hành động AA, độ khó tăng lên đáng kể bởi mô hình buộc phải nhận diện các tín hiệu chuyển tiếp rất nhỏ như hướng với tay hay sự thay đổi tư thế xảy ra trước khi chạm vật thể từ $0{,}25$ đến $1{,}00$ giây, đồng thời phải tránh bị chi phối bởi đặc điểm ngoại hình và danh tính của người làm việc. Hình~\ref{fig:phongmay-same-scene} minh họa trực quan sáu hành vi khác nhau của cùng một chủ thể trên cùng một bối cảnh bàn làm việc tĩnh đã được cắt vùng quan tâm và ẩn danh hóa khuôn mặt.
+\indent\indent Đặc trưng môi trường tĩnh này tạo nên hai hệ quả quan trọng đối với quá trình thiết kế và đánh giá hệ thống. Về phía bài toán nhận dạng hành động AC, việc thiếu vắng gợi ý đổi cảnh biến bộ dữ liệu phòng máy thành môi trường phù hợp để đánh giá khả năng phân biệt động học tinh vi của bàn tay, ngón tay, tư thế đầu và các vật thể kích thước nhỏ, tương tự cách Diving48 kiểm định độ nhạy chuyển động trên các động tác nhảy cầu phức tạp. Về phía bài toán dự đoán sớm hành động AA, độ khó tăng lên đáng kể bởi mô hình buộc phải nhận diện các tín hiệu chuyển tiếp rất nhỏ như hướng với tay hay sự thay đổi tư thế xảy ra trước khi chạm vật thể từ $0{,}25$ đến $1{,}00$ giây, đồng thời phải tránh bị chi phối bởi đặc điểm ngoại hình và danh tính của người làm việc. Hình~\ref{fig:diving48-vs-phongmay} đối chiếu trực quan tính tương đồng phi thiên kiến bối cảnh giữa hai lớp động tác trong bộ dữ liệu Diving48~\cite{li2018resound} và hai hành vi trên cùng bàn làm việc tĩnh của bộ dữ liệu phòng máy.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.96\linewidth]{images/part-02/chap-01/phongmay_same_scene_6actions.png}
-    \vspace{0.2cm}
-    \caption{Minh họa sáu hành vi khác nhau của cùng một chủ thể trên cùng góc máy và phông nền bàn làm việc tĩnh đã cắt vùng quan tâm; khung nét đứt đánh dấu vùng tương tác bàn tay và vật thể nhỏ mang tín hiệu phân biệt chính.}
-    \label{fig:phongmay-same-scene}
+    \includegraphics[width=0.92\linewidth]{images/part-02/chap-01/diving48_debias.png}
+    \par\vspace{0.08cm}
+    {\small\textbf{(a)} Miền chuẩn Diving48 (hai lớp nhảy cầu trong cùng giải đấu gốc).}
+    \par\vspace{0.22cm}
+    \includegraphics[width=0.92\linewidth]{images/part-02/chap-01/phongmay_debias_pair.png}
+    \par\vspace{0.08cm}
+    {\small\textbf{(b)} Miền phòng máy (cùng góc máy tĩnh và chủ thể; khung nét đứt đánh dấu vùng thao tác).}
+    \vspace{0.16cm}
+    \caption[Đối chiếu đặc trưng phi thiên kiến bối cảnh giữa Diving48 và bộ dữ liệu phòng máy.]{Đối chiếu trực quan đặc trưng phi thiên kiến bối cảnh trên chuỗi khung hình trích từ video gốc: (a) hai lớp nhảy cầu khác nhau trong cùng video giải đấu (\texttt{nOlRwoxsDJ0}) thuộc bộ dữ liệu Diving48~\cite{li2018resound}; (b) hai hành vi khác lớp trên cùng góc máy, chủ thể (\texttt{N11\_01}) và nền bàn tĩnh thuộc bộ dữ liệu phòng máy (đã cắt vùng quan tâm và ẩn danh hóa khuôn mặt).}
+    \label{fig:diving48-vs-phongmay}
 \end{figure}
 
 \subsubsection{1.3. Đối sánh hai miền dữ liệu thực nghiệm và thách thức phân bố đuôi dài}

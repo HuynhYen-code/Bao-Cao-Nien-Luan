@@ -6,7 +6,7 @@
 \subsubsection{2.1. Học tự giám sát video trong không gian tiềm ẩn V-JEPA~2 và V-JEPA~2.1}
 \indent\indent Khác với các hướng tiền huấn luyện tạo sinh vốn tối ưu sai số tái tạo mức điểm ảnh và dễ tiêu tốn dung lượng mô hình vào chi tiết nhiễu nền, kiến trúc dự đoán nhúng chung V-JEPA~2 của Assran và cộng sự~\cite{assran2025vjepa2} học biểu diễn video bằng cách dự đoán trực tiếp vector đặc trưng tiềm ẩn của các vùng không-thời gian bị che khuất. Dựa trên nền tảng mạng Vision Transformer~\cite{dosovitskiy2021vit}, chuỗi video đầu vào gồm $F$ khung hình được chia thành lưới các khối không-thời gian kích thước $2 \times 16 \times 16$, tương ứng bước gộp hai khung hình theo thời gian và ô lưới $16 \times 16$ điểm ảnh theo không gian. Bộ mã hóa ngữ cảnh $E_\phi$ xử lý phần token quan sát được, còn bộ dự đoán $P_\psi$ tích hợp mã hóa vị trí quay ba chiều để ước lượng biểu diễn tiềm ẩn của các khối bị che do bộ mã hóa đích tạo ra.
 
-\indent\indent Phiên bản kế nhiệm V-JEPA~2.1 do Mur-Labadia và cộng sự~\cite{murlabadia2026vjepa2_1} đề xuất hướng tới cải thiện chất lượng đặc trưng dày đặc và độ nhất quán theo thời gian thông qua hai cơ chế chính. Cơ chế thứ nhất là hàm mục tiêu dự đoán dày đặc, tính sai số trên toàn bộ các token bao gồm cả vùng ngữ cảnh nhìn thấy lẫn vùng bị che khuất, qua đó duy trì thông tin hình dáng và chuyển động của vật thể nhỏ ở cấp độ token. Cơ chế thứ hai là giám sát tự thân sâu áp dụng tại bốn tầng độ sâu phân bố đều của bộ mã hóa, cụ thể là các tầng $5, 11, 17, 23$ đối với biến thể ViT-L/16 gồm $24$ tầng hoặc các tầng $2, 5, 8, 11$ đối với biến thể ViT-B/16 gồm $12$ tầng. Nhờ cơ chế này, các tầng nông giữ được thông tin chi tiết về đường biên giữa bàn tay và vật thể, trong khi đầu ra của bộ dự đoán được chưng cất lên không gian $1\,664$ chiều từ mô hình thầy quy mô lớn ViT-G nhằm bổ sung ngữ nghĩa cho các tác vụ hạ nguồn. Hình~\ref{fig:vjepa2-vs-21-pca} minh họa trực quan sự cải thiện về độ sắc nét và tính nhất quán không gian của bản đồ đặc trưng dày đặc giữa V-JEPA~2 và V-JEPA~2.1 trên ảnh tĩnh và chuỗi video nhảy cầu.
+\indent\indent Phiên bản kế nhiệm V-JEPA~2.1 do Mur-Labadia và cộng sự~\cite{murlabadia2026vjepa2_1} đề xuất hướng tới cải thiện chất lượng đặc trưng dày đặc và độ nhất quán theo thời gian thông qua hai cơ chế chính. Cơ chế thứ nhất là hàm mục tiêu dự đoán dày đặc, tính sai số trên toàn bộ các token bao gồm cả vùng ngữ cảnh nhìn thấy lẫn vùng bị che khuất, qua đó duy trì thông tin hình dáng và chuyển động của vật thể nhỏ ở cấp độ token. Cơ chế thứ hai là giám sát tự thân sâu áp dụng tại bốn tầng độ sâu phân bố đều của bộ mã hóa, cụ thể là các tầng $5, 11, 17, 23$ đối với biến thể ViT-L/16 gồm $24$ tầng hoặc các tầng $2, 5, 8, 11$ đối với biến thể ViT-B/16 gồm $12$ tầng. Nhờ cơ chế này, các tầng nông giữ được thông tin chi tiết về đường biên giữa bàn tay và vật thể, trong khi đầu ra của bộ dự đoán được chưng cất lên không gian $1\,664$ chiều từ mô hình teacher quy mô lớn ViT-G nhằm bổ sung ngữ nghĩa cho các tác vụ hạ nguồn. Hình~\ref{fig:vjepa2-vs-21-pca} minh họa trực quan sự cải thiện về độ sắc nét và tính nhất quán không gian của bản đồ đặc trưng dày đặc giữa V-JEPA~2 và V-JEPA~2.1 trên ảnh tĩnh và chuỗi video nhảy cầu.
 
 \begin{figure}[H]
     \centering
@@ -43,65 +43,65 @@ trong đó $d_h$ là số chiều trên mỗi đầu chú ý. Đối với bài 
         \definecolor{colaabd}{RGB}{180,62,52}
 
         % Cột 1: Đầu vào video và chia khối
-        \node[box, fill=colin, draw=colinbd, minimum width=2.2cm, minimum height=1.8cm] (vid) at (0, 2.2)
-            {\textbf{Đoạn video}\\$F = 32$ khung\\[2pt]\scriptsize 256 px hoặc 384 px};
+        \node[box, fill=colin, draw=colinbd, minimum width=1.95cm, minimum height=1.7cm] (vid) at (0, 2.2)
+            {\textbf{Đoạn video}\\$F = 32$ khung\\[2pt]\scriptsize 256 / 384 px};
 
-        \node[box, fill=colin, draw=colinbd, minimum width=2.35cm, minimum height=1.8cm] (patch) at (3.0, 2.2)
-            {\textbf{Chia khối 3D}\\$2 \times 16 \times 16$\\[2pt]\scriptsize $16$ lát $\times\, S$ token\\[-1pt]\scriptsize ($256$ hoặc $576$ token/lát)};
+        \node[box, fill=colin, draw=colinbd, minimum width=2.15cm, minimum height=1.7cm] (patch) at (2.55, 2.2)
+            {\textbf{Chia khối 3D}\\$2 \times 16 \times 16$\\[2pt]\scriptsize $16$ lát $\times\, S$ token\\[-1pt]\scriptsize ($256$ / $576$ ô)};
 
         \draw[->, line width=0.85pt, color=colinbd] (vid.east) -- (patch.west);
 
         % Cột 2: Bộ mã hóa đóng băng và bộ dự đoán
-        \node[box, fill=colenc, draw=colencbd, minimum width=3.55cm, minimum height=2.35cm] (enc) at (6.75, 3.05)
-            {\textbf{Bộ mã hóa $E_\phi$}\\\scriptsize (Đóng băng, ViT + 3D-RoPE)\\[4pt]\scriptsize Giám sát tự thân sâu 4 tầng:\\[-1pt]\scriptsize $\{2,5,8,11\}$ (ViT-B/16)\\[-1pt]\scriptsize $\{5,11,17,23\}$ (ViT-L/16)};
+        \node[box, fill=colenc, draw=colencbd, minimum width=3.15cm, minimum height=2.3cm] (enc) at (5.95, 3.05)
+            {\textbf{Bộ mã hóa $E_\phi$}\\\scriptsize (ViT + 3D-RoPE)\\[3pt]\scriptsize Giám sát tự thân 4 tầng:\\[-1pt]\scriptsize $\{2,5,8,11\}$ (ViT-B/16)\\[-1pt]\scriptsize $\{5,11,17,23\}$ (ViT-L/16)};
 
         % 4 vạch trích xuất tầng sâu bên trong cạnh phải của encoder
         \foreach \yy in {3.78, 3.45, 3.12, 2.79}{
-            \draw[colencbd, line width=1.1pt] (8.36, \yy) -- (8.55, \yy);
+            \draw[colencbd, line width=1.1pt] (7.36, \yy) -- (7.52, \yy);
         }
 
-        \node[box, fill=colpred, draw=colpredbd, minimum width=3.55cm, minimum height=1.55cm] (pred) at (6.75, 0.45)
-            {\textbf{Bộ dự đoán $P_\psi$}\\\scriptsize (Đóng băng, chưng cất ViT-G)\\[2pt]\scriptsize $1\,664$ chiều $\rightarrow$ $1$ lát tương lai};
+        \node[box, fill=colpred, draw=colpredbd, minimum width=3.15cm, minimum height=1.5cm] (pred) at (5.95, 0.45)
+            {\textbf{Bộ dự đoán $P_\psi$}\\\scriptsize (chưng cất ViT-G)\\[2pt]\scriptsize $1\,664$d $\rightarrow$ $1$ lát};
 
         % Đường nối từ chia khối tới encoder
-        \draw[->, line width=0.85pt, color=colencbd] (patch.east) -- ++(0.32,0) |- (enc.west);
+        \draw[->, line width=0.85pt, color=colencbd] (patch.east) -- ++(0.28,0) |- (enc.west);
         % Đường nối từ encoder xuống predictor
         \draw[->, line width=0.85pt, color=colpredbd] (enc.south) -- (pred.north)
-            node[midway, right, font=\scriptsize, text=black!75] {Token ngữ cảnh};
+            node[midway, right, font=\scriptsize, text=black!75] {Ngữ cảnh};
 
         % Cột 3: Hai nhánh thăm dò chú ý nguyên bản
         % Nhánh trên: AC đa tầng
-        \node[box, fill=colac, draw=colacbd, minimum width=3.55cm, minimum height=1.7cm] (acprobe) at (12.60, 3.7)
-            {\textbf{Thăm dò chú ý AC}\\\scriptsize (4 tầng độ sâu, kiểu Diving48)\\[2pt]\scriptsize $\operatorname{CrossAttn}(Q, K, V)$};
+        \node[box, fill=colac, draw=colacbd, minimum width=3.05cm, minimum height=1.65cm] (acprobe) at (10.75, 3.7)
+            {\textbf{Thăm dò AC}\\\scriptsize (4 tầng, kiểu Diving48)\\[2pt]\scriptsize $\operatorname{CrossAttn}(Q, K, V)$};
 
-        \node[box, fill=colac!55, draw=colacbd, minimum width=1.95cm, minimum height=1.05cm] (acout) at (15.95, 3.7)
-            {\textbf{Nhãn AC}\\\scriptsize hành động\\[-1pt]\scriptsize hiện tại};
+        \node[box, fill=colac!55, draw=colacbd, minimum width=1.6cm, minimum height=1.0cm] (acout) at (13.45, 3.7)
+            {\textbf{Nhãn AC}\\\scriptsize hiện tại};
 
-        \draw[->, line width=0.85pt, color=colacbd] (8.55, 3.7) -- (acprobe.west);
-        \node[font=\scriptsize, text=colacbd!85!black, align=center] at (9.78, 4.10) {4 tầng\\[-1pt]đặc trưng};
+        \draw[->, line width=0.85pt, color=colacbd] (7.52, 3.7) -- (acprobe.west);
+        \node[font=\scriptsize, text=colacbd!85!black, align=center] at (8.42, 4.02) {4 tầng};
         \draw[->, line width=0.85pt, color=colacbd] (acprobe.east) -- (acout.west);
 
         % Nhánh dưới: AA nguyên bản
-        \node[box, fill=colaa, draw=colaabd, minimum width=3.55cm, minimum height=2.15cm] (aaprobe) at (12.60, 0.95)
-            {\textbf{Thăm dò chú ý AA}\\\scriptsize (Kiến trúc nguyên bản)\\[2pt]\scriptsize Ghép $16$ lát $E_\phi$ + $1$ lát $P_\psi$\\[-1pt]\scriptsize $9\,792$ token tại $384$ px\\[2pt]\scriptsize $49{,}35$\,M tham số; $1\,958{,}6$\,GFLOPs};
+        \node[box, fill=colaa, draw=colaabd, minimum width=3.05cm, minimum height=2.05cm] (aaprobe) at (10.75, 0.95)
+            {\textbf{Thăm dò AA}\\\scriptsize (nguyên bản)\\[2pt]\scriptsize $16$ lát $E_\phi$ + $1$ lát $P_\psi$\\[-1pt]\scriptsize $9\,792$ token ($384$ px)\\[2pt]\scriptsize $49{,}35$\,M; $1\,958{,}6$\,G};
 
-        \node[box, fill=colaa!55, draw=colaabd, minimum width=1.95cm, minimum height=1.05cm] (aaout) at (15.95, 0.95)
-            {\textbf{Dự báo AA}\\\scriptsize hành động\\[-1pt]\scriptsize sắp tới};
+        \node[box, fill=colaa!55, draw=colaabd, minimum width=1.6cm, minimum height=1.0cm] (aaout) at (13.45, 0.95)
+            {\textbf{Dự báo AA}\\\scriptsize sắp tới};
 
         % Nối encoder (tầng cuối) và predictor vào AA probe
-        \draw[->, line width=0.85pt, color=colaabd] (8.525, 2.55) -- (9.50, 2.55) |- (aaprobe.west |- 0, 1.48);
-        \node[font=\scriptsize, text=colaabd!90!black, fill=white, inner sep=1.5pt] at (9.50, 2.02) {$16$ lát};
+        \draw[->, line width=0.85pt, color=colaabd] (7.52, 2.55) -- (8.32, 2.55) |- (aaprobe.west |- 0, 1.48);
+        \node[font=\scriptsize, text=colaabd!90!black, fill=white, inner sep=1.2pt] at (8.32, 2.02) {$16$ lát};
         \draw[->, line width=0.85pt, color=colpredbd] (pred.east) -- (aaprobe.west |- pred.east);
-        \node[font=\scriptsize, text=colpredbd!90!black, align=center] at (9.78, 0.08) {1 lát\\[-1pt]dự đoán};
+        \node[font=\scriptsize, text=colpredbd!90!black, align=center] at (8.42, 0.14) {$1$ lát};
         \draw[->, line width=0.85pt, color=colaabd] (aaprobe.east) -- (aaout.west);
 
         % Khung bao mờ thể hiện phạm vi mô hình nền V-JEPA 2.1 đóng băng
         \draw[dashed, color=colencbd!65, line width=0.8pt, rounded corners=4pt]
-            (4.65, -0.58) rectangle (8.72, 4.52);
-        \node[font=\scriptsize\itshape, text=colencbd!85!black] at (6.68, -0.85)
-            {Mô hình nền V-JEPA~2.1 đóng băng trọng số};
-        \node[font=\scriptsize\itshape, text=black!65] at (13.85, -0.85)
-            {Hai nhánh thăm dò chú ý nguyên bản (cơ sở cho Chương~2)};
+            (4.15, -0.52) rectangle (7.72, 4.46);
+        \node[font=\scriptsize\itshape, text=colencbd!85!black] at (5.93, -0.82)
+            {Nền V-JEPA~2.1 đóng băng};
+        \node[font=\scriptsize\itshape, text=black!65] at (11.75, -0.82)
+            {Hai nhánh thăm dò nguyên bản};
     \end{tikzpicture}}
     \vspace{0.2cm}
     \caption{Sơ đồ nguyên lý kiến trúc V-JEPA~2.1 với giám sát tự thân sâu tại bốn tầng độ sâu và hai luồng thăm dò chú ý chéo nguyên bản cho nhận dạng hành động AC và dự đoán sớm hành động AA.}
@@ -109,7 +109,7 @@ trong đó $d_h$ là số chiều trên mỗi đầu chú ý. Đối với bài 
 \end{figure}
 
 \subsubsection{2.3. Lý thuyết hàm mất mát cho phân bố đuôi dài và phân lớp đa nhãn}
-\indent\indent Trong các bộ dữ liệu hành vi thực tế, tần suất xuất hiện giữa các lớp phổ biến và các lớp hiếm thường chênh lệch hàng chục lần, khiến hàm mất mát chéo entropy thông thường bị thiên lệch mạnh về phía lớp đa số. Đối với bài toán phân lớp đa nhãn trực tuyến có kèm các đoạn nền không gán nhãn, Focal Loss của Lin và cộng sự~\cite{lin2017focal} cùng Asymmetric Loss của Ridnik và cộng sự~\cite{ridnik2021asymmetric} giảm trọng số đóng góp của các mẫu dễ nhận diện hoặc các khung hình âm chiếm ưu thế, giúp gradient tập trung vào những mẫu khó và ranh giới chuyển tiếp.
+\indent\indent Trong các bộ dữ liệu hành vi thực tế, tần suất xuất hiện giữa các lớp phổ biến và các lớp hiếm thường chênh lệch hàng chục lần, khiến hàm mất mát cross-entropy thông thường bị thiên lệch mạnh về phía lớp đa số. Đối với bài toán phân lớp đa nhãn trực tuyến có kèm các đoạn nền không gán nhãn, Focal Loss của Lin và cộng sự~\cite{lin2017focal} cùng Asymmetric Loss của Ridnik và cộng sự~\cite{ridnik2021asymmetric} giảm trọng số đóng góp của các mẫu dễ nhận diện hoặc các khung hình âm chiếm ưu thế, giúp gradient tập trung vào những mẫu khó và ranh giới chuyển tiếp.
 
 \indent\indent Đối với bài toán phân lớp đơn nhãn đuôi dài như dự đoán sớm hành động hoặc phân loại đoạn hành động, phương pháp điều chỉnh biên logit theo phân bố tiên nghiệm của Menon và cộng sự~\cite{menon2021longtail} bảo đảm tính nhất quán Bayes đối với sai số cân bằng theo lớp bằng cách cộng thêm một khoảng lệch tỉ lệ thuận với logarit tần suất xuất hiện $\pi_y$ của lớp $y$ trong quá trình huấn luyện:
 \begin{equation}

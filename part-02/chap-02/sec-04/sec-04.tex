@@ -1,14 +1,14 @@
-% [Phân công chính: Kiệt chủ trì khung chung & AC-XAI | Phối hợp: Phi Yên phần AA-XAI]
+% [Phân công chính: Kiệt chủ trì khung chung & AC-XAI | Phối hợp: Phi Yến phần AA-XAI]
 \subsection{4. Khung chẩn đoán White-Box XAI nhân quả cho AC và AA}
 
 \indent\indent Một bộ chỉ số phân lớp cao trên camera tĩnh vẫn có thể che giấu việc mô hình khai thác các đường tắt phi động học như hình dáng bàn làm việc, tư thế ngồi đặc thù hay danh tính của từng chủ thể. Do đó, nghiên cứu thiết lập một khung chẩn đoán giải thích hộp trắng nhân quả trên tập kiểm định độc lập chủ thể nhằm đánh giá xem các kiến trúc thăm dò có thực sự khai thác động học hành vi tinh vi theo tinh thần phi thiên kiến bối cảnh của Diving48~\cite{li2018resound} và đáp ứng tiêu chuẩn phản chứng của Adebayo và cộng sự~\cite{adebayo2018sanity} hay không.
 
 \subsubsection{4.1. Trực quan hóa Dense PCA đa tầng, trọng số tầng và bản đồ dịch chuyển}
-\indent\indent Trước khi can thiệp lên đầu ra mô hình, đề tài phân tích cấu trúc không gian biểu diễn nội tại của bộ khung V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} và các mô-đun hợp nhất. Thứ nhất, phép phân tích thành phần chính dày đặc Dense PCA được áp dụng trên toàn bộ token không gian tại bốn tầng độ sâu chuẩn hóa, gồm các tầng $2, 5, 8, 11$ đối với ViT-B/16 và $5, 11, 17, 23$ đối với ViT-L/16. Ba thành phần chính đầu tiên được ánh xạ tuyến tính sang ba kênh màu đỏ, xanh lá và xanh dương nhằm quan sát mức độ tách biệt giữa bàn tay, vật thể tương tác và phông nền bàn máy tính qua từng độ sâu, đồng thời ghi nhận tỉ lệ phương sai giải thích để định lượng khả năng bảo toàn cấu trúc hình học chi tiết.
+\indent\indent Trước khi can thiệp lên đầu ra mô hình, đề tài phân tích cấu trúc không gian biểu diễn nội tại của bộ khung V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} và các mô-đun hợp nhất. Thứ nhất, phép phân tích thành phần chính dày đặc Dense PCA được áp dụng trên toàn bộ token không gian tại bốn tầng độ sâu chuẩn hóa, gồm các tầng $2, 5, 8, 11$ đối với ViT-B/16 và $5, 11, 17, 23$ đối với ViT-L/16. Ba thành phần chính đầu tiên được ánh xạ tuyến tính sang ba kênh màu đỏ, xanh lá và xanh dương nhằm quan sát mức độ tách biệt giữa bàn tay, vật thể tương tác và phông nền bàn máy tính qua từng độ sâu, đồng thời ghi nhận tỷ lệ phương sai giải thích để định lượng khả năng bảo toàn cấu trúc hình học chi tiết.
 
 \indent\indent Thứ hai, đề tài theo dõi phân bố trọng số cổng học được của cơ chế hợp nhất đa tầng giữa các nhánh AC và AA, đồng thời kiểm tra trên hai miền dữ liệu phòng máy và EK100. Phép so sánh này làm rõ mức độ ưu tiên thực tế giữa đặc trưng biên vật thể ở tầng nông thứ năm với ngữ nghĩa ở tầng giữa thứ $11$ và tầng cuối thứ $23$.
 
-\indent\indent Thứ ba, nhằm kiểm tra xem nhánh dự đoán tương lai và bộ nén HaloTok có tập trung vào vùng phát sinh động học hay không, khung chẩn đoán đo tỉ lệ độ lệch dự đoán trên vùng chuyển động mạnh nhất so với nền tĩnh:
+\indent\indent Thứ ba, nhằm kiểm tra xem nhánh dự đoán tương lai và bộ nén HaloTok có tập trung vào vùng phát sinh động học hay không, khung chẩn đoán đo tỷ lệ độ lệch dự đoán trên vùng chuyển động mạnh nhất so với nền tĩnh:
 \begin{equation}
     R_{\text{disp}} = \frac{\frac{1}{|\Omega_{20}|}\sum_{s \in \Omega_{20}} \|h_{\text{pred},s} - h_{\text{anchor},s}\|_2}{\frac{1}{|\Omega_{\text{bg}}|}\sum_{s \in \Omega_{\text{bg}}} \|h_{\text{pred},s} - h_{\text{anchor},s}\|_2},
     \label{eq:xai-rdisp}

@@ -111,7 +111,7 @@ trong đó $d_h$ là số chiều trên mỗi đầu chú ý. Đối với bài 
 \subsubsection{2.3. Hàm mất mát cho đuôi dài và đa nhãn}
 \indent\indent Trong các bộ dữ liệu hành vi thực tế, tần suất xuất hiện giữa các lớp phổ biến và các lớp hiếm thường chênh lệch hàng chục lần, khiến hàm mất mát cross-entropy thông thường bị thiên lệch mạnh về phía lớp đa số. Đối với bài toán phân lớp đa nhãn trực tuyến có kèm các đoạn nền không gán nhãn, Focal Loss của Lin và cộng sự~\cite{lin2017focal} cùng Asymmetric Loss của Ridnik và cộng sự~\cite{ridnik2021asymmetric} giảm trọng số đóng góp của các mẫu dễ nhận diện hoặc các khung hình âm chiếm ưu thế, giúp gradient tập trung vào những mẫu khó và ranh giới chuyển tiếp.
 
-\indent\indent Đối với bài toán phân lớp đơn nhãn đuôi dài như dự đoán sớm hành động hoặc phân loại đoạn hành động, phương pháp điều chỉnh biên logit theo phân bố tiên nghiệm của Menon và cộng sự~\cite{menon2021longtail} bảo đảm tính nhất quán Bayes đối với sai số cân bằng theo lớp bằng cách cộng thêm một khoảng lệch tỉ lệ thuận với logarit tần suất xuất hiện $\pi_y$ của lớp $y$ trong quá trình huấn luyện:
+\indent\indent Đối với bài toán phân lớp đơn nhãn đuôi dài như dự đoán sớm hành động hoặc phân loại đoạn hành động, phương pháp điều chỉnh biên logit theo phân bố tiên nghiệm của Menon và cộng sự~\cite{menon2021longtail} bảo đảm tính nhất quán Bayes đối với sai số cân bằng theo lớp bằng cách cộng thêm một khoảng lệch tỷ lệ thuận với logarit tần suất xuất hiện $\pi_y$ của lớp $y$ trong quá trình huấn luyện:
 \begin{equation}
     \mathcal{L}_{\text{LA}}(z, y) = -\log \frac{\exp(z_y + \tau_{\text{la}} \log \pi_y)}{\sum_{k=1}^{C} \exp(z_k + \tau_{\text{la}} \log \pi_k)},
     \label{eq:logit-adj}

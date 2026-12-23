@@ -1,4 +1,4 @@
-% [Phân công chính: Phi Yên]
+% [Phân công chính: Phi Yến]
 \subsection{3. Kết quả dự đoán sớm hành động trên dữ liệu phòng máy}
 
 \subsubsection{3.1. Kết quả đánh giá trên $18$ phiên ghi hình}
@@ -29,14 +29,14 @@
     \raggedright\footnotesize\textit{Ghi chú:} Số token hiệu dụng là $9\,792$ ở hai mô hình Meta và $3\,190$ ở năm biến thể CTP; BalAcc là độ chính xác cân bằng; Cross-F1 là Macro-F1 khi chuyển hành động; F1@1s là Macro-F1 ở $\tau_a = 1{,}00$ giây.
 \end{table}
 
-\indent\indent CTP+4L-4Q đạt Macro-F1 $0{,}531$, giảm $109$ lần GFLOPs so với Meta-Focal, nhưng khoảng tin cậy $95\%$ trên $2$ chủ thể rất rộng: CTP-Ens3 có Macro-F1 $0{,}536$ trong $[0{,}396;\ 0{,}607]$ và Tail-6 $0{,}524$ trong $[0{,}313;\ 0{,}633]$. Ở mốc này, cơ chế chú ý kép CTP+DualAGA cũng không giúp tăng điểm khi tụt về $0{,}483$. Do cỡ mẫu kiểm định quá nhỏ, đề tài mở rộng sang $20{,}82$ giờ và kiểm định chéo $5$ phần trên $13$ chủ thể sạch.
+\indent\indent CTP+4L-4Q đạt Macro-F1 $0{,}531$, giảm $109$ lần GFLOPs so với Meta-Focal, nhưng khoảng tin cậy $95\%$ trên $2$ chủ thể rất rộng: CTP-Ens3 có Macro-F1 $0{,}536$ trong $[0{,}396;\ 0{,}607]$ và Tail-6 $0{,}524$ trong $[0{,}313;\ 0{,}633]$. Ở mốc này, cơ chế chú ý kép CTP+DualAGA cũng không giúp tăng điểm khi tụt về $0{,}483$. Do cỡ mẫu kiểm định quá nhỏ, đề tài mở rộng sang $20{,}82$ giờ và kiểm định chéo 5-fold trên $13$ chủ thể sạch.
 
-\subsubsection{3.2. Kết quả kiểm định chéo $5$ phần}
-\indent\indent Năm mô hình cốt lõi gồm Meta-Focal, CTP-Core, CTP+ALF-4Q, CTP+ALiBi-4Q và CTP+ALiBi-1Q được đánh giá theo kiểm định chéo $5$ phần trên $13$ chủ thể sạch với cửa sổ $2{,}0$ giây tại $8$\,fps và hai tầng trung gian $[5, 11]$, gồm $2\,097$ sự kiện tương ứng $4\,194$ đoạn ở tầm chính và $2\,097$ đoạn ở $1{,}00$ giây. Hiệu năng nằm tại Bảng~\ref{tab:phongmay-v6-5fold} và chi phí cô lập nằm tại Bảng~\ref{tab:phongmay-aa-cost}.
+\subsubsection{3.2. Kết quả kiểm định chéo 5-fold}
+\indent\indent Năm mô hình cốt lõi gồm Meta-Focal, CTP-Core, CTP+ALF-4Q, CTP+ALiBi-4Q và CTP+ALiBi-1Q được đánh giá theo kiểm định chéo 5-fold trên $13$ chủ thể sạch với cửa sổ $2{,}0$ giây tại $8$\,fps và hai tầng trung gian $[5, 11]$, gồm $2\,097$ sự kiện tương ứng $4\,194$ đoạn ở tầm chính và $2\,097$ đoạn ở $1{,}00$ giây. Hiệu năng nằm tại Bảng~\ref{tab:phongmay-v6-5fold} và chi phí cô lập nằm tại Bảng~\ref{tab:phongmay-aa-cost}.
 
 \begin{table}[H]
     \centering
-    \caption{Hiệu năng kiểm định chéo $5$ phần của năm mô hình nhánh AA trên $13$ chủ thể sạch gồm $2\,097$ sự kiện.}
+    \caption{Hiệu năng kiểm định chéo 5-fold của năm mô hình nhánh AA trên $13$ chủ thể sạch gồm $2\,097$ sự kiện.}
     \label{tab:phongmay-v6-5fold}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{4.0pt}
@@ -53,7 +53,7 @@
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} TB $\pm$ ĐLC qua $5$ phần; BalAcc là độ chính xác cân bằng; Cross-F1 là Macro-F1 khi chuyển hành động; PC và Laptop là Macro-F1 theo thiết bị.
+    \raggedright\footnotesize\textit{Ghi chú:} TB $\pm$ ĐLC qua $5$ fold; BalAcc là độ chính xác cân bằng; Cross-F1 là Macro-F1 khi chuyển hành động; PC và Laptop là Macro-F1 theo thiết bị.
 \end{table}
 
 \begin{table}[H]
@@ -140,14 +140,14 @@
 
 \begin{table}[H]
     \centering
-    \caption{Phân rã Macro-F1 theo từng phần kiểm định và ba tầm dự đoán sớm trên $13$ chủ thể sạch.}
+    \caption{Phân rã Macro-F1 theo từng fold kiểm định và ba tầm dự đoán sớm trên $13$ chủ thể sạch.}
     \label{tab:phongmay-v6-horizon}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{4.2pt}
     \renewcommand{\arraystretch}{1.24}
     \begin{tabular}{lccccc|ccc}
         \hline
-        \textbf{Mô hình AA}\rule{0pt}{14pt} & \textbf{Phần 1} & \textbf{Phần 2} & \textbf{Phần 3} & \textbf{Phần 4} & \textbf{Phần 5} & \textbf{0,25\,s (F1/T6)} & \textbf{0,50\,s (F1/T6)} & \textbf{1,00\,s (F1/T6)} \\
+        \textbf{Mô hình AA}\rule{0pt}{14pt} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} & \textbf{Fold 4} & \textbf{Fold 5} & \textbf{0,25\,s (F1/T6)} & \textbf{0,50\,s (F1/T6)} & \textbf{1,00\,s (F1/T6)} \\
         \hline
         Meta-Focal & 0,4805 & 0,4381 & 0,6172 & 0,3189 & 0,5568 & 0,5725 / 0,5328 & 0,4903 / 0,4279 & 0,4129 / 0,3387 \\
         CTP-Core & 0,5078 & 0,4862 & 0,5548 & 0,3473 & 0,6138 & 0,5807 / 0,5387 & 0,5320 / 0,4818 & 0,4200 / 0,3586 \\
@@ -164,15 +164,15 @@
     \centering
     \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/phongmay_v6_aa_13subj.png}
     \vspace{0.15cm}
-    \caption[Biến thiên Macro-F1 qua $5$ phần và theo tầm dự đoán của nhánh AA.]{Nhánh AA trên $13$ chủ thể sạch: (a) Macro-F1 từng phần và gộp ngoài mẫu, nổi bật mức thấp ở Phần~4 chỉ phủ $6$ trên $9$ lớp; (b) suy giảm Macro-F1 theo ba tầm $0{,}25$, $0{,}50$ và $1{,}00$ giây.}
+    \caption[Biến thiên Macro-F1 qua $5$ fold và theo tầm dự đoán của nhánh AA.]{Nhánh AA trên $13$ chủ thể sạch: (a) Macro-F1 từng fold và gộp ngoài mẫu, nổi bật mức thấp ở Fold~4 chỉ phủ $6$ trên $9$ lớp; (b) suy giảm Macro-F1 theo ba tầm $0{,}25$, $0{,}50$ và $1{,}00$ giây.}
     \label{fig:phongmay-v6-aa}
 \end{figure}
 
-\indent\indent Ba điểm cần lưu ý rút ra trực tiếp từ Pha~2 gồm:
+\indent\indent Ba điểm cần lưu ý rút ra trực tiếp từ kiểm định chéo 5-fold gồm:
 \begin{itemize}[label={--}, itemsep=2pt]
-    \item Độ lệch chuẩn giữa năm phần lên tới $0{,}079$ đến $0{,}102$, lớn hơn khoảng cách trung bình giữa các mô hình từ $0{,}005$ đến $0{,}051$. Riêng Phần~4 chỉ chứa hai chủ thể kiểm định và thiếu ba lớp gồm viết ghi chú, tra tài liệu và gục đầu nên điểm rơi về $0{,}319$ đến $0{,}388$, thấp hơn rõ so với mức $0{,}546$ đến $0{,}617$ ở Phần~3 và Phần~5.
+    \item Độ lệch chuẩn giữa năm fold lên tới $0{,}079$ đến $0{,}102$, lớn hơn khoảng cách trung bình giữa các mô hình từ $0{,}005$ đến $0{,}051$. Riêng Fold~4 chỉ chứa hai chủ thể kiểm định và thiếu ba lớp gồm viết ghi chú, tra tài liệu và gục đầu nên điểm rơi về $0{,}319$ đến $0{,}388$, thấp hơn rõ so với mức $0{,}546$ đến $0{,}617$ ở Fold~3 và Fold~5.
     \item Sáu độ dốc ALiBi sau huấn luyện nằm từ $0{,}0825$ đến $0{,}5822$ trên CTP+ALiBi-4Q và từ $0{,}0834$ đến $0{,}5722$ trên CTP+ALiBi-1Q, xê dịch không quá $0{,}033$ so với khởi tạo tuyến tính từ $0{,}080$ đến $0{,}550$, tức gần như hoạt động như thiên kiến cố định hơn là học ra quy luật xuyên miền.
-    \item Cổng hợp nhất $[5, 11]$ bão hòa về tầng $5$ ở tỷ trọng $[1{,}0000;\ 0{,}0001]$ với $\gamma_{\text{ml}}$ từ $0{,}1136$ đến $0{,}1488$; hệ số dịch chuyển tiềm ẩn $\gamma_{\text{disp}}$ giữ sát không trong $[-0{,}0006;\ +0{,}0001]$. Do mọi mô hình vẫn huấn luyện trên cấu trúc $[5, 11]$ cộng $23$, giả thuyết bỏ hẳn tầng $11$ vẫn cần kiểm chứng bằng cắt bỏ huấn luyện riêng.
+    \item Cổng hợp nhất $[5, 11]$ bão hòa về tầng $5$ ở tỷ trọng $[1{,}0000;\ 0{,}0001]$ với $\gamma_{\text{ml}}$ từ $0{,}1136$ đến $0{,}1488$; hệ số dịch chuyển tiềm ẩn $\gamma_{\text{disp}}$ giữ sát không trong $[-0{,}0006;\ +0{,}0001]$. Do mọi mô hình vẫn huấn luyện trên cấu trúc $[5, 11]$ cộng $23$, giả thuyết bỏ hẳn tầng $11$ vẫn cần kiểm chứng bằng thử nghiệm lược bỏ huấn luyện riêng.
 \end{itemize}
 
 \begin{figure}[H]

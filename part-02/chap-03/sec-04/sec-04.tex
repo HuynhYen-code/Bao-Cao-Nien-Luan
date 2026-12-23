@@ -1,11 +1,11 @@
-% [Phân công chính: Kiệt chủ trì khung & AC-XAI | Phối hợp: Phi Yên phần AA-XAI]
+% [Phân công chính: Kiệt chủ trì khung & AC-XAI | Phối hợp: Phi Yến phần AA-XAI]
 \clearpage
 \subsection{4. Kết quả phân tích giải thích nhân quả}
 
-\indent\indent Mục này kiểm định xem các mô hình có thực sự dùng tín hiệu thời gian và vùng tương tác bàn tay cùng vật thể hay chỉ dựa vào bối cảnh tĩnh, trên bộ khung V-JEPA~2.1 đóng băng~\cite{murlabadia2026vjepa2_1}. Cả hai phần kiểm định đều hoàn tất: $1\,827$ đoạn thuộc $609$ sự kiện trên $4$ chủ thể Pha~1 của phòng máy kèm đo che khuất cấp điểm ảnh trên $45$ đoạn, và kho đệm $9\,296$ đoạn của toàn bộ EK100.
+\indent\indent Mục này kiểm định xem các mô hình có thực sự dùng tín hiệu thời gian và vùng tương tác bàn tay cùng vật thể hay chỉ dựa vào bối cảnh tĩnh, trên bộ khung V-JEPA~2.1 đóng băng~\cite{murlabadia2026vjepa2_1}. Cả hai phần kiểm định đều hoàn tất: $1\,827$ đoạn thuộc $609$ sự kiện trên tập chia cố định $4$ chủ thể kiểm định của phòng máy kèm đo che khuất cấp điểm ảnh trên $45$ đoạn, và kho đệm $9\,296$ đoạn của toàn bộ EK100.
 
 \subsubsection{4.1. Biểu diễn đặc trưng nền và phân cụm}
-\indent\indent Hình~\ref{fig:phongmay-xai-pca} hiển thị Dense PCA qua bốn tầng $[5, 11, 17, 23]$. Phương sai giải thích giảm từ $41{,}55\%$ ở tầng $5$ xuống $28{,}21\%$ ở tầng $11$, $27{,}79\%$ ở tầng $17$ và $24{,}40\%$ ở tầng $23$. Tầng $5$ tách rõ cơ thể, tay và đồ vật khỏi nền; tầng $17$ và $23$ phân tán hơn do tổng hợp ngữ cảnh toàn cục.
+\indent\indent Hình~\ref{fig:phongmay-xai-pca} hiển thị Dense PCA qua bốn tầng $[5, 11, 17, 23]$ trên bốn tình huống đại diện. Trên toàn bộ bốn mẫu, phương sai giải thích giảm từ khoảng $36{,}3\%$ đến $41{,}7\%$ ở tầng $5$ xuống $23{,}9\%$ đến $28{,}2\%$ ở hai tầng giữa $11$ và $17$, rồi còn $22{,}4\%$ đến $24{,}5\%$ ở tầng $23$; riêng mẫu đầu về dùng điện thoại lần lượt đạt $41{,}5\%$, $28{,}2\%$, $27{,}8\%$ và $24{,}4\%$. Tầng $5$ tách rõ cơ thể, tay và đồ vật khỏi nền; tầng $17$ và $23$ phân tán hơn do tổng hợp ngữ cảnh toàn cục.
 
 \begin{figure}[H]
     \centering
@@ -15,25 +15,24 @@
     \label{fig:phongmay-xai-pca}
 \end{figure}
 
-\clearpage
-\indent\indent Trước bộ thăm dò, đặc trưng thô trên $1\,827$ đoạn Pha~1 phân cụm mạnh theo chủ thể và thiết bị thay vì hành động. Đầu ra bộ mã hóa có hệ số Silhouette~\cite{rousseeuw1987silhouettes} đạt $+0{,}4277$ theo chủ thể, $+0{,}2363$ theo thiết bị và $-0{,}2302$ theo hành động; tỉ lệ khớp 1-NN đạt $100\%$ theo chủ thể, $100\%$ theo thiết bị và $98{,}14\%$ theo hành động. Mức khớp hành động vẫn cao dù Silhouette âm vì phép đo chưa loại bỏ các láng giềng thuộc cùng một sự kiện có khung hình chồng lấn qua ba tầm dự đoán. Đầu ra bộ dự đoán tương lai cho xu hướng tương tự với Silhouette $+0{,}3745$, $+0{,}2402$ và $-0{,}2659$.
+\indent\indent Trước bộ thăm dò, đặc trưng thô trên $1\,827$ đoạn thuộc tập chia cố định $4$ chủ thể phân cụm mạnh theo chủ thể và thiết bị thay vì hành động. Đầu ra bộ mã hóa có hệ số Silhouette~\cite{rousseeuw1987silhouettes} đạt $+0{,}4277$ theo chủ thể, $+0{,}2363$ theo thiết bị và $-0{,}2302$ theo hành động; tỷ lệ khớp 1-NN đạt $100\%$ theo chủ thể, $100\%$ theo thiết bị và $98{,}14\%$ theo hành động. Mức khớp hành động vẫn cao dù Silhouette âm vì phép đo chưa loại bỏ các láng giềng thuộc cùng một sự kiện có khung hình chồng lấn qua ba tầm dự đoán. Đầu ra bộ dự đoán tương lai cho xu hướng tương tự với Silhouette $+0{,}3745$, $+0{,}2402$ và $-0{,}2659$.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.86\linewidth]{images/part-02/chap-03/phongmay_xai_silhouette.png}
     \vspace{0.12cm}
-    \caption[So sánh hệ số Silhouette hành động và chủ thể trước và sau bộ thăm dò.]{Hệ số Silhouette theo hành động và theo danh tính chủ thể trên $1\,827$ đoạn kiểm định Pha~1, đối chiếu đặc trưng thô của bộ mã hóa, bộ dự đoán với đầu ra của sáu mô hình thăm dò.}
+    \caption[So sánh hệ số Silhouette hành động và chủ thể trước và sau bộ thăm dò.]{Hệ số Silhouette theo hành động và theo danh tính chủ thể trên $1\,827$ đoạn thuộc tập chia cố định $4$ chủ thể, đối chiếu đặc trưng thô của bộ mã hóa, bộ dự đoán với đầu ra của sáu mô hình thăm dò.}
     \label{fig:phongmay-xai-silhouette}
 \end{figure}
 
 \indent\indent Hình~\ref{fig:phongmay-xai-silhouette} cho thấy thứ tự phân cụm đảo chiều rõ rệt sau khi đi qua bộ thăm dò. CTP-Core đẩy Silhouette hành động lên $+0{,}2141$, kéo Silhouette chủ thể về $-0{,}0044$ và hạ 1-NN chủ thể xuống $68{,}86\%$; Meta-LA đạt $+0{,}2365$, $-0{,}0362$ và $68{,}64\%$; CTP+ALiBi-4Q và CTP+ALiBi-1Q cũng giữ Silhouette chủ thể sát hoặc dưới không ở mức $-0{,}0234$ và $-0{,}0045$. Ngược lại, Meta-Focal vẫn giữ Silhouette chủ thể dương ở mức $+0{,}0438$ và 1-NN chủ thể rất cao là $92{,}61\%$. Kết quả này gợi ý phần lớn tác dụng giảm phụ thuộc danh tính chủ thể đến từ hàm mất mát Logit-Adjusted cân bằng lớp thay vì riêng kiến trúc CTP.
 
 \subsubsection{4.2. Kiểm định nhân quả trên dữ liệu phòng máy}
-\indent\indent Bốn phép kiểm định nhân quả~\cite{adebayo2018sanity,petsiuk2018rise} chạy trên đủ sáu mô hình với $1\,827$ đoạn Pha~1 gộp cả ba tầm $0{,}25$, $0{,}50$ và $1{,}00$ giây, Bootstrap $1\,000$ lượt lặp; Meta-LA được huấn luyện bổ sung trên cùng tập chia cố định. Kết quả nhiễu thời gian và nhánh dự đoán nằm ở Bảng~\ref{tab:xai-v6-phongmay}; trung thực không gian, hình học và Adebayo nằm ở Bảng~\ref{tab:xai-v6-phongmay-spatial}.
+\indent\indent Bốn phép kiểm định nhân quả~\cite{adebayo2018sanity,petsiuk2018rise} chạy trên đủ sáu mô hình với $1\,827$ đoạn thuộc tập chia cố định $4$ chủ thể gộp cả ba tầm $0{,}25$, $0{,}50$ và $1{,}00$ giây, Bootstrap $1\,000$ lượt lặp; Meta-LA được huấn luyện bổ sung trên cùng tập chia cố định. Kết quả nhiễu thời gian và nhánh dự đoán nằm ở Bảng~\ref{tab:xai-v6-phongmay}; trung thực không gian, hình học và Adebayo nằm ở Bảng~\ref{tab:xai-v6-phongmay-spatial}.
 
 \begin{table}[H]
     \centering
-    \caption{Biến thiên Macro-F1 khi gây nhiễu thời gian và tắt nhánh dự đoán của sáu mô hình trên $1\,827$ đoạn kiểm định phòng máy Pha~1.}
+    \caption{Biến thiên Macro-F1 khi gây nhiễu thời gian và tắt nhánh dự đoán của sáu mô hình trên $1\,827$ đoạn thuộc tập chia cố định $4$ chủ thể phòng máy.}
     \label{tab:xai-v6-phongmay}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{5.4pt}
@@ -58,17 +57,17 @@
     \centering
     \includegraphics[width=0.88\linewidth]{images/part-02/chap-03/phongmay_xai_perturbations.png}
     \vspace{0.12cm}
-    \caption[Biến thiên Macro-F1 dưới bốn phép nhiễu nhân quả trên phòng máy Pha~1.]{Biến thiên Macro-F1 so với đánh giá sạch của sáu mô hình dưới bốn phép nhiễu gồm đảo thời gian, xáo thời gian, giữ tĩnh lát cuối và tắt nhánh dự đoán trên $1\,827$ đoạn.}
+    \caption[Biến thiên Macro-F1 dưới bốn phép nhiễu nhân quả trên tập chia cố định phòng máy.]{Biến thiên Macro-F1 so với đánh giá sạch của sáu mô hình dưới bốn phép nhiễu gồm đảo thời gian, xáo thời gian, giữ tĩnh lát cuối và tắt nhánh dự đoán trên $1\,827$ đoạn.}
     \label{fig:phongmay-xai-perturb}
 \end{figure}
 
-\indent\indent Hình~\ref{fig:phongmay-xai-perturb} làm rõ độ nhạy khác biệt giữa hai họ kiến trúc khi tác động trực tiếp lên chuỗi đặc trưng đầu vào bộ thăm dò, không mã hóa lại video qua V-JEPA~2.1. Do không có mã hóa vị trí thời gian nội tại, Meta-Focal và Meta-LA có $\Delta$F1 bằng $0{,}000$ với $p = 1{,}000$ khi đảo hoặc xáo thời gian, tách biệt khỏi 3D-RoPE của bộ khung đóng băng. Ngược lại, cả bốn biến thể CTP giảm có ý nghĩa thống kê khi đảo chiều từ $-0{,}0541$ đến $-0{,}1581$ và khi xáo trộn từ $-0{,}1376$ đến $-0{,}1949$ với $p \le 0{,}016$. Riêng khi tắt nhánh dự đoán tương lai trên phòng máy tĩnh, khác với EK100, chỉ hai biến thể có ALiBi suy giảm có ý nghĩa gồm CTP+ALiBi-4Q với $-0{,}0612$ và CTP+ALiBi-1Q với $-0{,}0637$, cùng $p = 0{,}002$; trong khi CTP-Core giữ $+0{,}0040$ với $p = 0{,}062$ và CTP+ALF-4Q giảm $-0{,}0148$ với $p = 0{,}068$, khớp với tỷ trọng chú ý rất thấp của nhánh dự đoán từ $0{,}14\%$ đến $0{,}98\%$ ở ba mô hình đầu.
+\indent\indent Hình~\ref{fig:phongmay-xai-perturb} làm rõ độ nhạy khác biệt giữa hai họ kiến trúc khi tác động trực tiếp lên chuỗi đặc trưng đầu vào bộ thăm dò, không mã hóa lại video qua V-JEPA~2.1. Do không có mã hóa vị trí thời gian nội tại, Meta-Focal và Meta-LA có $\Delta$F1 bằng $0{,}000$ với $p = 1{,}000$ khi đảo hoặc xáo thời gian, tách biệt khỏi 3D-RoPE của bộ khung đóng băng. Ngược lại, cả bốn biến thể CTP giảm có ý nghĩa thống kê khi đảo chiều từ $-0{,}0541$ đến $-0{,}1581$ và khi xáo trộn từ $-0{,}1376$ đến $-0{,}1949$ với $p \le 0{,}016$. Riêng khi tắt nhánh dự đoán tương lai trên phòng máy tĩnh, khác với EK100, chỉ hai biến thể có ALiBi suy giảm có ý nghĩa gồm CTP+ALiBi-4Q với $-0{,}0612$ và CTP+ALiBi-1Q với $-0{,}0637$, cùng $p = 0{,}002$; trong khi CTP-Core giữ $+0{,}0040$ với $p = 0{,}062$ và CTP+ALF-4Q giảm $-0{,}0148$ với $p = 0{,}068$, khớp với tỷ trọng chú ý rất thấp của nhánh dự đoán ở ba biến thể CTP đầu tiên gồm CTP-Core ở mức $0{,}14\%$, CTP+ALF-4Q ở mức $0{,}20\%$ và CTP+ALiBi-4Q ở mức $0{,}98\%$, trong khi CTP+ALiBi-1Q đạt $2{,}85\%$.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.86\linewidth]{images/part-02/chap-03/phongmay_xai_temporal_profile.png}
     \vspace{0.12cm}
-    \caption[Hồ sơ chú ý dọc trục thời gian chuẩn hóa trên phòng máy Pha~1.]{Tỷ trọng chú ý trung bình dọc trục thời gian chuẩn hóa từ lát cắt cũ nhất đến gần mốc dự báo nhất trên $1\,827$ đoạn kiểm định Pha~1 của sáu mô hình.}
+    \caption[Hồ sơ chú ý dọc trục thời gian chuẩn hóa trên tập chia cố định phòng máy.]{Tỷ trọng chú ý trung bình dọc trục thời gian chuẩn hóa từ lát cắt cũ nhất đến gần mốc dự báo nhất trên $1\,827$ đoạn thuộc tập chia cố định $4$ chủ thể của sáu mô hình.}
     \label{fig:phongmay-xai-temporal}
 \end{figure}
 
@@ -76,7 +75,7 @@
 
 \begin{table}[H]
     \centering
-    \caption{Độ trung thực không gian trên $45$ đoạn cấp điểm ảnh, tỉ lệ 1-NN sau bộ thăm dò trên $1\,827$ đoạn và kiểm tra Adebayo trên $64$ đoạn của phòng máy Pha~1.}
+    \caption{Độ trung thực không gian trên $45$ đoạn cấp điểm ảnh, tỷ lệ 1-NN sau bộ thăm dò trên $1\,827$ đoạn và kiểm tra Adebayo trên $64$ đoạn thuộc tập chia cố định $4$ chủ thể phòng máy.}
     \label{tab:xai-v6-phongmay-spatial}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{5.2pt}
@@ -94,38 +93,31 @@
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} Del và Ins Gap là chênh AUC xóa và chèn so với ngẫu nhiên; Act và Subj 1-NN là tỉ lệ khớp láng giềng theo hành động và chủ thể; $\rho$ là tương quan hạng Spearman ở Adebayo.
+    \raggedright\footnotesize\textit{Ghi chú:} Del và Ins Gap là chênh AUC xóa và chèn so với ngẫu nhiên; Act và Subj 1-NN là tỷ lệ khớp láng giềng theo hành động và chủ thể; $\rho$ là tương quan hạng Spearman ở Adebayo.
 \end{table}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.86\linewidth]{images/part-02/chap-03/phongmay_xai_spatial_gap.png}
     \vspace{0.12cm}
-    \caption[Độ trung thực không gian Deletion Gap và Insertion Gap trên $45$ đoạn cấp điểm ảnh.]{Chênh lệch diện tích AUC xóa và chèn vùng ảnh nổi bật so với che phủ ngẫu nhiên trên $45$ đoạn cấp điểm ảnh của sáu mô hình phòng máy Pha~1.}
+    \caption[Độ trung thực không gian Deletion Gap và Insertion Gap trên $45$ đoạn cấp điểm ảnh.]{Chênh lệch diện tích AUC xóa và chèn vùng ảnh nổi bật so với che phủ ngẫu nhiên trên $45$ đoạn cấp điểm ảnh của sáu mô hình trên tập chia cố định $4$ chủ thể phòng máy.}
     \label{fig:phongmay-xai-spatial}
 \end{figure}
 
-\indent\indent Kết quả độ trung thực không gian tại Hình~\ref{fig:phongmay-xai-spatial} và Bảng~\ref{tab:xai-v6-phongmay-spatial} xác nhận cả sáu mô hình đều đạt giá trị dương ở Deletion Gap từ $+0{,}0915$ đến $+0{,}1724$ và Insertion Gap từ $+0{,}0141$ đến $+0{,}0614$, cho thấy các vùng được chú ý cao đóng góp thực chất hơn mức ngẫu nhiên. Song song đó, hai lưu ý chẩn đoán nội tại cần ghi nhận: thứ nhất, phép tắt dịch chuyển tiềm ẩn cho $\Delta$F1 gần không ở mọi mô hình, hệ số $\gamma_{\text{mata}}$ nằm từ $-0{,}0136$ đến $0{,}0000$, cổng hợp nhất dồn $95{,}7\%$ đến $100{,}0\%$ về tầng $5$ và độ làm giàu chuyển động của HaloTok chỉ ở mức $1{,}051$ đến $1{,}074$; thứ hai, trong kiểm tra Adebayo trên $64$ đoạn, Macro-F1 đều tụt về $0{,}004$ đến $0{,}054$, nhưng $\rho$ ở nhóm CTP vẫn dương từ $+0{,}330$ đến $+0{,}557$ so với $-0{,}06$ ở Meta do cấu trúc cố định của bộ lọc HaloTok và ưu tiên trục thời gian TRS hay ALiBi.
+\indent\indent Kết quả độ trung thực không gian tại Hình~\ref{fig:phongmay-xai-spatial} và Bảng~\ref{tab:xai-v6-phongmay-spatial} xác nhận cả sáu mô hình đều đạt giá trị dương ở Deletion Gap từ $+0{,}092$ đến $+0{,}172$ và Insertion Gap từ $+0{,}014$ đến $+0{,}061$, cho thấy các vùng được chú ý cao đóng góp thực chất hơn mức ngẫu nhiên. Song song đó, hai lưu ý chẩn đoán nội tại cần ghi nhận: thứ nhất, phép tắt dịch chuyển tiềm ẩn cho $\Delta$F1 gần không ở mọi mô hình, hệ số $\gamma_{\text{mata}}$ nằm từ $-0{,}0136$ đến $0{,}0000$, cổng hợp nhất dồn $95{,}7\%$ đến $100{,}0\%$ về tầng $5$ và độ làm giàu chuyển động của HaloTok chỉ ở mức $1{,}051$ đến $1{,}074$; thứ hai, trong kiểm tra Adebayo trên $64$ đoạn, Macro-F1 đều tụt về $0{,}004$ đến $0{,}054$, nhưng $\rho$ ở nhóm CTP vẫn dương từ $+0{,}330$ đến $+0{,}557$ so với $-0{,}06$ ở Meta do cấu trúc cố định của bộ lọc HaloTok và ưu tiên trục thời gian TRS hay ALiBi.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/phongmay_xai_occlusion_causal.png}
+    \includegraphics[width=0.89\linewidth]{images/part-02/chap-03/phongmay_xai_occlusion_causal.png}
     \vspace{0.15cm}
     \caption[Bản đồ độ nhạy che khuất đối chiếu Meta-Focal, CTP-Core và CTP+ALiBi-4Q.]{Độ nhạy che khuất bằng ô $96 \times 96$ điểm ảnh, bước trượt $48$, trên bốn tình huống đại diện của Meta-Focal, CTP-Core và CTP+ALiBi-4Q; màu thể hiện mức giảm logit lớp đúng lớn nhất.}
     \label{fig:phongmay-xai-occ}
 \end{figure}
 
-\indent\indent Do hiệu ứng token tập trung cực đại trên ViT dễ làm mờ vùng tương tác khi chỉ quan sát bản đồ chú ý thô, bản đồ độ nhạy che khuất tại Hình~\ref{fig:phongmay-xai-occ} được dùng để kiểm chứng trực tiếp trên bốn tình huống đại diện:
-\begin{itemize}[label={--}, itemsep=2pt]
-    \item Viết ghi chú: cả ba mô hình nhìn đúng tay cầm bút và giấy, nhưng logit của CTP-Core và CTP+ALiBi-4Q sụt $12{,}25$ và $12{,}63$ so với $1{,}27$ ở Meta-Focal.
-    \item Rời vị trí: Meta-Focal đoán sai sang dùng chuột và lệch lên mép trên, còn hai biến thể CTP bám tay nhấc ba lô cùng chân chuẩn bị đứng dậy để đoán đúng.
-    \item Tra tài liệu: hai biến thể CTP vẫn nhìn đúng tài liệu với mức sụt logit $4{,}69$ và $3{,}46$ nhưng đoán nhầm sang gõ phím hoặc chuột do chưa có động tác lật trang trước $0{,}25$ giây.
-    \item Uống nước: chỉ CTP+ALiBi-4Q khóa đúng chai nước với mức sụt logit $5{,}72$, còn Meta-Focal lệch về lưng áo và CTP-Core lệch về phía chuột.
-\end{itemize}
-\indent\indent Nhóm CTP dùng Softmax Logit-Adjusted và CILA thường sinh xác suất rất cao kể cả khi sai từ $78\%$ đến $96\%$, khác với mức $21\%$ đến $52\%$ của Sigmoid Focal ở Meta-Focal.
+\indent\indent Do hiệu ứng token tập trung cực đại trên ViT dễ làm mờ vùng tương tác khi chỉ quan sát bản đồ chú ý thô, bản đồ độ nhạy che khuất tại Hình~\ref{fig:phongmay-xai-occ} kiểm chứng trực tiếp trên bốn tình huống đại diện. Ở mẫu viết ghi chú, cả ba mô hình đều nhìn đúng tay cầm bút cùng trang giấy, nhưng logit lớp đúng của CTP-Core và CTP+ALiBi-4Q sụt $12{,}25$ và $12{,}63$ so với $1{,}27$ ở Meta-Focal. Ở mẫu rời vị trí, Meta-Focal đoán sai sang dùng chuột với vùng nhạy cảm lệch lên mép trên, còn hai biến thể CTP bám tay nhấc ba lô cùng vùng chân chuẩn bị đứng dậy để đoán đúng. Ngược lại, ở mẫu tra tài liệu, Meta-Focal đoán đúng với xác suất thấp $21\%$, trong khi hai biến thể CTP vẫn khoanh đúng vùng tài liệu và tay với mức sụt logit $4{,}69$ và $3{,}46$ nhưng đoán nhầm sang gõ phím hoặc dùng chuột do chưa có động tác lật trang rõ trước $0{,}25$ giây; còn ở mẫu uống nước, chỉ CTP+ALiBi-4Q khóa đúng chai nước với mức sụt logit $5{,}72$, trong khi Meta-Focal lệch về thân áo và CTP-Core lệch về vùng chuột. Xét độ tự tin, nhóm CTP dùng Softmax Logit-Adjusted và CILA thường sinh xác suất rất cao từ $78\%$ đến $96\%$ ngay cả khi dự đoán sai và từ $89\%$ đến $100\%$ khi đúng, khác rõ với mức $21\%$ đến $47\%$ của Sigmoid Focal ở Meta-Focal trên cùng bốn mẫu này.
 
 \subsubsection{4.3. Kiểm định nhân quả trên dữ liệu EK100}
-\indent\indent Phép kiểm định đơn lượt trên $9\,296$ đoạn EK100 khớp chính xác Action R@5 sạch với Bảng~\ref{tab:ek100-full-vjepa21}. Kết quả Bootstrap $2\,000$ lượt lặp và kiểm tra Adebayo trên $512$ đoạn nằm ở Bảng~\ref{tab:xai-v6-ek100}.
+\indent\indent Sau bối cảnh tĩnh góc nhìn thứ ba ở phòng máy, phép kiểm định nhân quả được mở rộng sang miền góc nhìn thứ nhất năng động của toàn bộ $9\,296$ đoạn EK100 để kiểm tra xem các quy luật trên có lặp lại xuyên miền hay không. Lượt chạy đơn lượt khớp chính xác Action R@5 sạch với Bảng~\ref{tab:ek100-full-vjepa21}; kết quả Bootstrap $2\,000$ lượt lặp và kiểm tra Adebayo trên $512$ đoạn được trình bày tại Bảng~\ref{tab:xai-v6-ek100}.
 
 \begin{table}[H]
     \centering
@@ -139,7 +131,7 @@
         \textbf{Mô hình (EK100)}\rule{0pt}{14pt} & \textbf{R@5 sạch} & \textbf{$\Delta$ Đảo} & \textbf{$\Delta$ Xáo} & \textbf{$\Delta$ Tĩnh} & \textbf{$\Delta$ Tắt DĐ} & \textbf{TT DĐ} & \textbf{TT cuối} & \textbf{Ad. R@5} & \textbf{Ad. $\rho$} \\
         \hline
         Meta-Focal & 14,33 & $+0{,}10$ & $+0{,}09$ & $-2{,}97$ & $-1{,}32$ & 0,028 & 0,057 & 0,112 & $+0{,}160$ \\
-        Meta-LA & 17,64 & $-0{,}00$ & $-0{,}01$ & $-4{,}00$ & $-2{,}44$ & 0,062 & 0,059 & 0,112 & $+0{,}102$ \\
+        Meta-LA & 17,64 & $0{,}00$ & $-0{,}01$ & $-4{,}00$ & $-2{,}44$ & 0,062 & 0,059 & 0,112 & $+0{,}102$ \\
         CTP-Core & 20,37 & $-1{,}23$ & $-0{,}04$ & $-3{,}26$ & $-3{,}40$ & 0,109 & 0,402 & 0,041 & $-0{,}024$ \\
         CTP+ALF-4Q & 20,36 & $-1{,}98$ & $-1{,}77$ & $-3{,}67$ & $-2{,}49$ & 0,188 & 0,416 & 0,165 & $+0{,}057$ \\
         CTP+ALiBi-4Q & 19,55 & $-2{,}83$ & $-2{,}29$ & $-2{,}04$ & $-2{,}17$ & 0,105 & 0,511 & 0,216 & $+0{,}051$ \\
@@ -150,9 +142,6 @@
     \raggedright\footnotesize\textit{Ghi chú:} DĐ là nhánh dự đoán tương lai; TT DĐ và TT cuối là tỷ trọng chú ý của nhánh dự đoán và lát cuối; Ad. R@5 và Ad. $\rho$ là Action R@5 và tương quan Spearman trong kiểm tra Adebayo.
 \end{table}
 
-\indent\indent Số liệu trên Bảng~\ref{tab:xai-v6-ek100} và Hình~\ref{fig:ek100-full-vjepa21}(b) làm rõ ba khác biệt giữa hai họ kiến trúc:
-\begin{itemize}[label={--}, itemsep=2pt]
-    \item Hai mô hình Meta gần như bất biến với thứ tự thời gian: đảo ngược hoặc xáo trộn $16$ lát cắt chỉ làm Meta-Focal đổi $+0{,}10$ và $+0{,}09$ điểm phần trăm với $p = 0{,}175$ và $0{,}403$, còn Meta-LA đổi $0{,}00$ và $-0{,}01$ điểm phần trăm với $p = 0{,}990$ và $0{,}280$. Điều này khớp với tỷ trọng chú ý đều ở lát cuối khoảng $0{,}057$ và $0{,}059$, xấp xỉ $1/16 = 0{,}0625$. Ngược lại, nhóm CTP dồn $40{,}2\%$ đến $51{,}1\%$ chú ý vào lát cuối và giảm $-1{,}23$ đến $-3{,}51$ điểm phần trăm khi đảo chiều với $p$ từ $0{,}017$ đến $0{,}001$; riêng CTP-Core ít giảm khi xáo với $-0{,}04$, $p = 0{,}931$, cho thấy biến thể một truy vấn không dùng ALiBi ưu tiên các lát gần cuối hơn là thứ tự xa.
-    \item Cả sáu mô hình giảm có ý nghĩa khi giữ tĩnh lát cuối từ $-2{,}04$ đến $-4{,}00$ điểm phần trăm và khi tắt nhánh dự đoán từ $-1{,}32$ đến $-4{,}88$ điểm phần trăm với $p \le 0{,}002$. Nhóm CTP khai thác nhánh dự đoán rõ hơn khi dồn $9{,}0\%$ đến $18{,}8\%$ chú ý so với $2{,}8\%$ đến $6{,}2\%$ ở Meta.
-    \item Tắt dịch chuyển tiềm ẩn chỉ làm Action R@5 đổi $-0{,}19$ đến $0{,}00$ điểm phần trăm với $p \ge 0{,}073$, xác nhận thành phần này chưa đóng góp thực chất. Cả sáu mô hình đều vượt kiểm tra Adebayo khi R@5 rơi về $0{,}04\%$ đến $0{,}22\%$ và $\rho$ nằm sát không trong $[-0{,}024;\ +0{,}160]$.
-\end{itemize}
+\indent\indent Số liệu trên Bảng~\ref{tab:xai-v6-ek100} và Hình~\ref{fig:ek100-full-vjepa21}(b) tái khẳng định sự tách biệt về độ nhạy thời gian giữa hai họ kiến trúc. Hai mô hình Meta gần như bất biến với thứ tự lát cắt: đảo ngược hoặc xáo trộn $16$ lát cắt làm Meta-Focal đổi $+0{,}10$ và $+0{,}09$ điểm phần trăm với $p = 0{,}175$ và $0{,}403$, còn Meta-LA đổi $0{,}00$ và $-0{,}01$ điểm phần trăm với $p = 0{,}990$ và $0{,}280$. So với mức $0{,}000$ tuyệt đối trên phòng máy, dao động nhỏ không có ý nghĩa thống kê của Meta-Focal trên EK100 xuất phát từ sai khác thứ tự cộng dấu phẩy động khi tổng hợp trên quy mô $9\,296$ đoạn và không gian lớp lớn, chứ không phản ánh độ nhạy thời gian thực chất; điều này khớp với tỷ trọng chú ý đều ở lát cuối khoảng $0{,}057$ và $0{,}059$, xấp xỉ $1/16 = 0{,}0625$. Ngược lại, nhóm CTP dồn $40{,}2\%$ đến $51{,}1\%$ chú ý vào lát cuối và giảm $-1{,}23$ đến $-3{,}51$ điểm phần trăm khi đảo chiều với $p$ từ $0{,}017$ đến $0{,}001$; riêng CTP-Core ít giảm khi xáo với $-0{,}04$, $p = 0{,}931$, cho thấy biến thể một truy vấn không dùng ALiBi ưu tiên các lát gần cuối hơn là thứ tự xa.
+
+\indent\indent Khác biệt giữa hai miền hiện rõ hơn ở vai trò nhánh dự đoán tương lai và kiểm tra Adebayo. Trên EK100, cả sáu mô hình giảm có ý nghĩa khi giữ tĩnh lát cuối từ $-2{,}04$ đến $-4{,}00$ điểm phần trăm và khi tắt nhánh dự đoán từ $-1{,}32$ đến $-4{,}88$ điểm phần trăm với $p \le 0{,}002$; riêng nhóm CTP dồn $9{,}0\%$ đến $18{,}8\%$ chú ý vào nhánh dự đoán, cao hơn rõ rệt so với mức $0{,}14\%$ đến $2{,}85\%$ trên phòng máy tĩnh, trong khi xu hướng ngược lại xảy ra ở Meta với $2{,}8\%$ đến $6{,}2\%$ trên EK100 so với $10{,}4\%$ đến $16{,}8\%$ trên phòng máy. Phép tắt dịch chuyển tiềm ẩn trên EK100 tiếp tục cho chênh lệch không có ý nghĩa từ $-0{,}19$ đến $0{,}00$ điểm phần trăm với $p \ge 0{,}073$, tương đồng với phòng máy và cho thấy thành phần này chưa đóng góp thực chất. Cuối cùng, cả sáu mô hình đều vượt kiểm tra Adebayo khi Action R@5 tụt về $0{,}04\%$ đến $0{,}22\%$ và tương quan hạng $\rho$ nằm sát không trong khoảng $[-0{,}024;\ +0{,}160]$, khác với mức dương $+0{,}330$ đến $+0{,}557$ của nhóm CTP trên phòng máy, gợi ý ràng buộc cấu trúc nội tại của CTP chi phối bản đồ không gian ít hơn trên góc nhìn thứ nhất nhiều chuyển động máy quay.

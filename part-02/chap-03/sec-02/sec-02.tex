@@ -2,7 +2,7 @@
 \subsection{2. Kết quả nhận dạng hành động trên dữ liệu phòng máy}
 
 \subsubsection{2.1. Đối chứng giữa V-JEPA~2 và V-JEPA~2.1}
-\indent\indent Ở khảo sát tiền đề gồm $6$ phiên ghi hình và $8$ hành vi, chưa gồm tra cứu tài liệu, các bộ thăm dò trên V-JEPA~2 ViT-L/16 ở $256$ điểm ảnh và $15$\,fps đạt mAP nhân quả từ $0{,}465$ đến $0{,}531$, tỉ lệ nhầm nền sang điện thoại từ $0{,}32$ đến $0{,}43$. Khi nâng lên V-JEPA~2.1 ViT-L/16 ở $384$ điểm ảnh~\cite{murlabadia2026vjepa2_1} với cấu hình $4$\,fps nhân $16$ khung hình trong $20$ epoch, mAP nhân quả tăng lên $0{,}658$ đến $0{,}855$ như Bảng~\ref{tab:phongmay-ac-v2}.
+\indent\indent Ở khảo sát tiền đề gồm $6$ phiên ghi hình và $8$ hành vi, chưa gồm tra cứu tài liệu, các bộ thăm dò trên V-JEPA~2 ViT-L/16 ở $256$ điểm ảnh và $15$\,fps đạt mAP nhân quả từ $0{,}465$ đến $0{,}531$, tỷ lệ nhầm nền sang điện thoại từ $0{,}32$ đến $0{,}43$. Khi nâng lên V-JEPA~2.1 ViT-L/16 ở $384$ điểm ảnh~\cite{murlabadia2026vjepa2_1} với cấu hình $4$\,fps nhân $16$ khung hình trong $20$ epoch, mAP nhân quả tăng lên $0{,}658$ đến $0{,}855$ như Bảng~\ref{tab:phongmay-ac-v2}.
 
 \begin{table}[H]
     \centering
@@ -21,17 +21,17 @@
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} TS (M) là triệu tham số; Ep là epoch đạt đỉnh; mAP Ep 20 là mAP tại epoch $20$; Core-3 tính theo mAP; Nền $\rightarrow$ ĐT là tỉ lệ nhầm nền sang điện thoại.
+    \raggedright\footnotesize\textit{Ghi chú:} TS (M) là triệu tham số; Ep là epoch đạt đỉnh; mAP Ep 20 là mAP tại epoch $20$; Core-3 tính theo mAP; Nền $\rightarrow$ ĐT là tỷ lệ nhầm nền sang điện thoại.
 \end{table}
 
 \indent\indent Biến thể hợp nhất bốn tầng AC-M2 đạt mAP nhân quả $0{,}855$, cao hơn AC-M0 thêm $+0{,}086$ nhờ dồn $95{,}4\%$ trọng số về tầng nông thứ năm và nâng AP hành vi viết ghi chú từ $0{,}282$ lên $0{,}795$. Tuy nhiên, cơ chế nén nền cứng trong AC-M1 và AC-M2 làm mất thông tin vật thể nhỏ, kéo AP hành vi sử dụng điện thoại giảm từ $0{,}934$ xuống $0{,}808$ trong khi kích thước mô hình vẫn xấp xỉ $49{,}4$ triệu tham số. Các quan sát này dẫn trực tiếp đến thiết kế bộ nén bảo toàn chuyển động HaloTok và chuỗi CTP-AC trên dữ liệu $13$ chủ thể sạch.
 
 \subsubsection{2.2. Kết quả phân loại đoạn và nhận dạng liên tục}
-\indent\indent Trên $24$ phiên ghi hình của $13$ chủ thể với $20{,}82$ giờ, bốn mô hình Meta-Focal, CTP-AC, CTP-AC+ALF và CTP-AC+ALF+ALiBi chạy ở hai chế độ: phân loại đoạn kiểm định chéo $5$ phần trên $2\,096$ sự kiện ở bước gộp không gian $1$, và nhận dạng liên tục có lớp nền trên $4$ chủ thể Pha~1 ở bước gộp $2$. Kết quả nằm tại Bảng~\ref{tab:phongmay-ac-clip5f}, Bảng~\ref{tab:phongmay-ac-cost} và Bảng~\ref{tab:phongmay-ac-cont}.
+\indent\indent Trên $24$ phiên ghi hình của $13$ chủ thể với $20{,}82$ giờ, bốn mô hình Meta-Focal, CTP-AC, CTP-AC+ALF và CTP-AC+ALF+ALiBi chạy ở hai chế độ: phân loại đoạn kiểm định chéo 5-fold trên $2\,096$ sự kiện ở bước gộp không gian $1$, và nhận dạng liên tục có lớp nền trên tập chia cố định $4$ chủ thể kiểm định ở bước gộp $2$. Kết quả nằm tại Bảng~\ref{tab:phongmay-ac-clip5f}, Bảng~\ref{tab:phongmay-ac-cost} và Bảng~\ref{tab:phongmay-ac-cont}.
 
 \begin{table}[H]
     \centering
-    \caption{Hiệu năng phân loại đoạn kiểm định chéo $5$ phần của chuỗi CTP-AC trên $2\,096$ sự kiện thuộc $13$ chủ thể sạch.}
+    \caption{Hiệu năng phân loại đoạn kiểm định chéo 5-fold của chuỗi CTP-AC trên $2\,096$ sự kiện thuộc $13$ chủ thể sạch.}
     \label{tab:phongmay-ac-clip5f}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{5.6pt}
@@ -47,7 +47,7 @@
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} Macro-F1 gộp ngoài mẫu; TB $\pm$ ĐLC là trung bình và độ lệch chuẩn qua $5$ phần; BalAcc là độ chính xác cân bằng.
+    \raggedright\footnotesize\textit{Ghi chú:} Macro-F1 gộp ngoài mẫu; TB $\pm$ ĐLC là trung bình và độ lệch chuẩn qua $5$ fold; BalAcc là độ chính xác cân bằng.
 \end{table}
 
 \begin{table}[H]
@@ -96,7 +96,7 @@
 
 \begin{table}[H]
     \centering
-    \caption{Kết quả nhận dạng trực tuyến liên tục nhân quả trên bốn chủ thể kiểm định Pha~1 kèm lớp nền; hệ số EMA tối ưu là $\beta = 0{,}6$.}
+    \caption{Kết quả nhận dạng trực tuyến liên tục nhân quả trên tập chia cố định bốn chủ thể kiểm định kèm lớp nền; hệ số EMA tối ưu là $\beta = 0{,}6$.}
     \label{tab:phongmay-ac-cont}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{4.6pt}
@@ -112,7 +112,7 @@
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} s/ep là giây mỗi epoch; mAP9 là mAP trên $9$ hành vi; Core-3 và Tail-6 tính theo mAP sau EMA; F1-10 là Macro-F1 trên $10$ lớp sau EMA; Nền $\rightarrow$ ĐT là tỉ lệ báo động giả sang điện thoại.
+    \raggedright\footnotesize\textit{Ghi chú:} s/ep là giây mỗi epoch; mAP9 là mAP trên $9$ hành vi; Core-3 và Tail-6 tính theo mAP sau EMA; F1-10 là Macro-F1 trên $10$ lớp sau EMA; Nền $\rightarrow$ ĐT là tỷ lệ báo động giả sang điện thoại.
 \end{table}
 
 \indent\indent Ở chế độ liên tục, lọc mượt EMA $\beta = 0{,}6$ nâng mAP9 trên cả bốn mô hình, mạnh nhất ở Meta-Focal lên $0{,}6709$ và CTP-AC+ALF lên $0{,}6616$. Ba mô hình CTP giảm khoảng một nửa báo động giả sang điện thoại sau EMA, từ $3{,}40\%$ ở Meta-Focal xuống $1{,}68\%$ ở CTP-AC và $1{,}73\%$ ở CTP-AC+ALF, giúp F1-10 đạt $0{,}6348$ và $0{,}6312$ so với $0{,}6203$ của Meta-Focal. Thêm ALiBi làm mAP9 EMA của CTP-AC+ALF+ALiBi rơi xuống $0{,}6338$, thấp hơn CTP-AC+ALF $0{,}0278$ và Meta-Focal $0{,}0371$.
@@ -124,7 +124,7 @@
     \centering
     \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/phongmay_v6_ac_13subj.png}
     \vspace{0.15cm}
-    \caption[Kết quả nhánh CTP-AC trên phòng máy $13$ chủ thể.]{Nhánh AC trên $13$ chủ thể sạch: (a) F1 từng hành vi ở chế độ đoạn kiểm định chéo $5$ phần; (b) mAP9 thô, mAP9 EMA, F1-10 và báo động giả sang điện thoại ở chế độ liên tục.}
+    \caption[Kết quả nhánh CTP-AC trên phòng máy $13$ chủ thể.]{Nhánh AC trên $13$ chủ thể sạch: (a) F1 từng hành vi ở chế độ đoạn kiểm định chéo 5-fold; (b) mAP9 thô, mAP9 EMA, F1-10 và báo động giả sang điện thoại ở chế độ liên tục.}
     \label{fig:phongmay-ac-res}
 \end{figure}
 
@@ -136,10 +136,10 @@
     \label{fig:phongmay-ac-cm}
 \end{figure}
 
-\indent\indent Ma trận nhầm lẫn của CTP-AC trên Hình~\ref{fig:phongmay-ac-cm} làm rõ nguồn sai số chính ở chế độ phân loại đoạn. Các lớp có biên động học rõ đạt độ thu hồi từ $76{,}5\%$ đến $96{,}9\%$, gồm rời vị trí $96{,}9\%$, gục đầu nghỉ $93{,}1\%$, dùng chuột $92{,}4\%$, viết ghi chú $91{,}2\%$ và gõ phím $89{,}6\%$. Ngược lại, lớp dùng điện thoại chỉ đạt độ thu hồi $60{,}0\%$ với $81$ trên $135$ mẫu đúng, do bị phân loại nhầm sang dùng chuột $27$ mẫu tương ứng $20{,}0\%$, sang viết ghi chú $14$ mẫu tương ứng $10{,}4\%$ và sang gõ phím $10$ mẫu tương ứng $7{,}4\%$. Ở hai lớp chiếm tỉ trọng lớn nhất, cặp nhầm qua lại giữa gõ phím và dùng chuột gồm $67$ mẫu gõ phím sang dùng chuột tương ứng $9{,}0\%$ và $38$ mẫu chiều ngược lại tương ứng $4{,}2\%$; để đối chiếu, Meta-Focal ghi nhận $75$ mẫu dùng chuột sang gõ phím tương ứng $8{,}4\%$ và $63$ mẫu chiều ngược lại tương ứng $8{,}4\%$. Ngoài ra, $5$ trên $34$ mẫu uống nước tương ứng $14{,}7\%$ cũng bị đẩy về lớp dùng chuột khi vật thể bị bàn tay hoặc màn hình che khuất.
+\indent\indent Ma trận nhầm lẫn của CTP-AC trên Hình~\ref{fig:phongmay-ac-cm} làm rõ nguồn sai số chính ở chế độ phân loại đoạn. Các lớp có biên động học rõ đạt độ thu hồi từ $76{,}5\%$ đến $96{,}9\%$, gồm rời vị trí $96{,}9\%$, gục đầu nghỉ $93{,}1\%$, dùng chuột $92{,}4\%$, viết ghi chú $91{,}2\%$ và gõ phím $89{,}6\%$. Ngược lại, lớp dùng điện thoại chỉ đạt độ thu hồi $60{,}0\%$ với $81$ trên $135$ mẫu đúng, do bị phân loại nhầm sang dùng chuột $27$ mẫu tương ứng $20{,}0\%$, sang viết ghi chú $14$ mẫu tương ứng $10{,}4\%$ và sang gõ phím $10$ mẫu tương ứng $7{,}4\%$. Ở hai lớp chiếm tỷ trọng lớn nhất, cặp nhầm qua lại giữa gõ phím và dùng chuột gồm $67$ mẫu gõ phím sang dùng chuột tương ứng $9{,}0\%$ và $38$ mẫu chiều ngược lại tương ứng $4{,}2\%$; để đối chiếu, Meta-Focal ghi nhận $75$ mẫu dùng chuột sang gõ phím tương ứng $8{,}4\%$ và $63$ mẫu chiều ngược lại tương ứng $8{,}4\%$. Ngoài ra, $5$ trên $34$ mẫu uống nước tương ứng $14{,}7\%$ cũng bị đẩy về lớp dùng chuột khi vật thể bị bàn tay hoặc màn hình che khuất.
 
 \indent\indent So với CTP-AC+ALF, CTP-AC+ALF+ALiBi giảm AP rõ ở tra tài liệu từ $0{,}5486$ xuống $0{,}3406$ và thao tác chuột từ $0{,}8195$ xuống $0{,}7769$, xác nhận ưu tiên khung hình cuối không hợp với nhận dạng hành động trải đều trên $2{,}0$ giây. Tham số cuối quá trình huấn luyện cho hai dấu hiệu lặp lại:
 \begin{itemize}[label={--}, itemsep=2pt]
     \item Sáu độ dốc ALiBi nằm trong dải $0{,}076$ đến $0{,}543$ ở chế độ đoạn và $0{,}075$ đến $0{,}539$ ở chế độ liên tục, lệch khỏi khởi tạo từ $0{,}080$ đến $0{,}550$ chưa tới $0{,}021$, tức gần như cố định.
-    \item Cổng hợp nhất hai tầng bão hòa về tầng $5$ với tỷ trọng $[0{,}9805;\ 0{,}0197]$ ở chế độ đoạn và $[1{,}0000;\ 0{,}0001]$ ở chế độ liên tục, kèm $\gamma_{\text{ml}}$ từ $0{,}066$ đến $0{,}107$. Tuy vậy, kết quả này chưa thay thế phép cắt bỏ huấn luyện riêng chỉ gồm tầng $5$ và $23$.
+    \item Cổng hợp nhất hai tầng bão hòa về tầng $5$ với tỷ trọng $[0{,}9805;\ 0{,}0197]$ ở chế độ đoạn và $[1{,}0000;\ 0{,}0001]$ ở chế độ liên tục, kèm $\gamma_{\text{ml}}$ từ $0{,}066$ đến $0{,}107$. Tuy vậy, kết quả này chưa thay thế phép thử nghiệm lược bỏ huấn luyện riêng chỉ gồm tầng $5$ và $23$.
 \end{itemize}

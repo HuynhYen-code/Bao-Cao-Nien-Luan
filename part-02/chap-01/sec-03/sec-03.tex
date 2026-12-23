@@ -1,4 +1,4 @@
-% [Phân công chính: Phi Yên]
+% [Phân công chính: Phi Yến]
 \subsection{3. Kiểm toán giao thức đánh giá trên EK100}
 
 \indent\indent Trước khi thiết kế các kiến trúc cải tiến và đối sánh xuyên miền giữa EK100 với bộ dữ liệu phòng máy, việc rà soát tính nhất quán thời gian của quy trình đánh giá trong môi trường thực nghiệm là bước cần thiết. Trong quá trình tái lập mốc công bố $32{,}7\%$ R@5 của mô hình V-JEPA~2 ViT-L/16 ở độ phân giải $256$ điểm ảnh từ mã nguồn công khai trên dữ liệu EK100 phân phối chuẩn, nghiên cứu ghi nhận hiện tượng cửa sổ quan sát bị chồng lấn lên hành động mục tiêu và sự chênh lệch do cấu hình chia tải phân tán. Cần lưu ý rằng các quan sát này phản ánh hành vi khi chạy mã nguồn công khai trên bộ tệp video chuẩn của EK100; nghiên cứu không loại trừ khả năng quy trình nội bộ của nhóm tác giả gốc sử dụng bước tiền xử lý video riêng, chẳng hạn chuẩn hóa trước toàn bộ tệp về tốc độ khung hình cố định.
@@ -25,7 +25,7 @@ trong đó $f_s$ và $f_e$ lần lượt là chỉ số khung hình bắt đầu
     \label{fig:ek100-audit-case1}
 \end{figure}
 
-\indent\indent Cơ chế thứ hai phát sinh từ sự không tương thích giữa chuẩn đánh số khung hình cố định $f_{\text{csv}} = 60$ khung hình mỗi giây trong bảng nhãn CSV của EK100 với tốc độ khung hình thực tế $f_{\text{real}}$ của tệp video phân phối chuẩn. Trên tập kiểm định EK100, có $9\,142$ trên tổng số $9\,236$ sự kiện hợp lệ, chiếm tỉ lệ $99{,}0\%$, thuộc các video quay ở tốc độ $59{,}94$ khung hình mỗi giây, bên cạnh một số video ở tốc độ $29{,}97$ khung hình mỗi giây. Khi ánh xạ trực tiếp chỉ số khung CSV sang tệp video có $f_{\text{real}} < f_{\text{csv}}$, mốc thời gian hiển thị thực tế bị dịch về phía tương lai theo tỉ số:
+\indent\indent Cơ chế thứ hai phát sinh từ sự không tương thích giữa chuẩn đánh số khung hình cố định $f_{\text{csv}} = 60$ khung hình mỗi giây trong bảng nhãn CSV của EK100 với tốc độ khung hình thực tế $f_{\text{real}}$ của tệp video phân phối chuẩn. Trên tập kiểm định EK100, có $9\,142$ trên tổng số $9\,236$ sự kiện hợp lệ, chiếm tỷ lệ $99{,}0\%$, thuộc các video quay ở tốc độ $59{,}94$ khung hình mỗi giây, bên cạnh một số video ở tốc độ $29{,}97$ khung hình mỗi giây. Khi ánh xạ trực tiếp chỉ số khung CSV sang tệp video có $f_{\text{real}} < f_{\text{csv}}$, mốc thời gian hiển thị thực tế bị dịch về phía tương lai theo tỷ số:
 \begin{equation}
     t_{\text{actual}} = \frac{f_s}{f_{\text{real}}} \approx \frac{f_{\text{csv}}}{f_{\text{real}}}\, t_s, \qquad \frac{f_{\text{csv}}}{f_{\text{real}}} > 1,
     \label{eq:fps-drift}
@@ -49,7 +49,7 @@ và độ trượt này tích lũy càng lớn ở các sự kiện nằm xa đ�
 \indent\indent Bên cạnh khâu lấy mẫu, cấu hình chia batch phân tán mặc định thiết lập cho $64$ GPU với batch size bằng $2$ và $72$ bước lặp mỗi vòng đánh giá tạo ra sự không đồng đều khi tái lập đánh giá đầy đủ trên tập kiểm định: mỗi chu kỳ ghi nhận khoảng $3\,058$ đến $3\,070$ mã sự kiện bị bỏ qua, tương đương gần $33\%$, đồng thời khoảng $2\,927$ mã sự kiện khác bị lặp lại, tương đương gần $32\%$. Khi kết hợp với khác biệt ở khâu lấy mẫu khung hình, yếu tố này làm tăng độ bất định khi đối sánh trực tiếp giữa các mô hình trên cùng tập dữ liệu.
 
 \subsubsection{3.2. Giao thức nhân quả theo PTS và độ phân giải}
-\indent\indent Để cô lập và định lượng riêng rẽ từng yếu tố mà không chỉnh sửa trực tiếp mã nguồn gốc của V-JEPA~2, nghiên cứu xây dựng bộ công cụ kiểm toán độc lập vận hành ở ba chế độ đối chứng trên cùng một tệp trọng số mô hình. Chế độ thứ nhất giữ nguyên logic lấy mẫu của mã nguồn công khai làm mốc tham chiếu nhằm đối chiếu khả năng tái tạo con số đã công bố. Chế độ thứ hai đổi điểm neo về chỉ số khung bắt đầu $f_s$ nhưng vẫn giữ công thức đọc chỉ số khung từ CSV; cách điều chỉnh này giảm tỉ lệ chồng lấn trên nhóm video $59{,}94$ khung hình mỗi giây xuống còn $7{,}48\%$, song vẫn còn $72{,}37\%$ số mẫu vượt biên dự báo $t_s - 1{,}0$ giây do độ trượt tích lũy theo Phương trình~\eqref{eq:fps-drift}. Chế độ thứ ba áp dụng lấy mẫu nhân quả dựa trực tiếp trên bảng dấu thời gian hiển thị PTS của từng khung hình, cưỡng bức điều kiện cứng $t_{\max} < t_s - 1{,}0$ giây và kết hợp lịch trình chia tải cân bằng bảo đảm mỗi sự kiện được đánh giá đúng một lần không rơi và không lặp. Thiết lập này đưa tỉ lệ chồng lấn về mức $0{,}09\%$ và tỉ lệ vượt biên $1{,}0$ giây về $0{,}27\%$. Bảng~\ref{tab:ek100-audit-modes} tổng hợp đối chiếu cấu hình kỹ thuật và các chỉ số toàn vẹn thời gian của ba chế độ kiểm toán.
+\indent\indent Để cô lập và định lượng riêng rẽ từng yếu tố mà không chỉnh sửa trực tiếp mã nguồn gốc của V-JEPA~2, nghiên cứu xây dựng bộ công cụ kiểm toán độc lập vận hành ở ba chế độ đối chứng trên cùng một tệp trọng số mô hình. Chế độ thứ nhất giữ nguyên logic lấy mẫu của mã nguồn công khai làm mốc tham chiếu nhằm đối chiếu khả năng tái tạo con số đã công bố. Chế độ thứ hai đổi điểm neo về chỉ số khung bắt đầu $f_s$ nhưng vẫn giữ công thức đọc chỉ số khung từ CSV; cách điều chỉnh này giảm tỷ lệ chồng lấn trên nhóm video $59{,}94$ khung hình mỗi giây xuống còn $7{,}48\%$, song vẫn còn $72{,}37\%$ số mẫu vượt biên dự báo $t_s - 1{,}0$ giây do độ trượt tích lũy theo Phương trình~\eqref{eq:fps-drift}. Chế độ thứ ba áp dụng lấy mẫu nhân quả dựa trực tiếp trên bảng dấu thời gian hiển thị PTS của từng khung hình, cưỡng bức điều kiện cứng $t_{\max} < t_s - 1{,}0$ giây và kết hợp lịch trình chia tải cân bằng bảo đảm mỗi sự kiện được đánh giá đúng một lần không rơi và không lặp. Thiết lập này đưa tỷ lệ chồng lấn về mức $0{,}09\%$ và tỷ lệ vượt biên $1{,}0$ giây về $0{,}27\%$. Bảng~\ref{tab:ek100-audit-modes} tổng hợp đối chiếu cấu hình kỹ thuật và các chỉ số toàn vẹn thời gian của ba chế độ kiểm toán.
 
 \begin{table}[H]
     \centering
@@ -94,7 +94,7 @@ và độ trượt này tích lũy càng lớn ở các sự kiện nằm xa đ�
         Tổng thời lượng và dung lượng & Chi phí $107{,}46$ giờ mỗi chu kỳ trên RTX~4090 & $24{,}4$ giờ; khoảng $13{,}42$\,GB ở độ phân giải $320$p \\
         Giao cắt tập kiểm định chuẩn & Không áp dụng & $0$ video trùng lặp \\
         Bao phủ lớp ở phần huấn luyện & $97$ động từ; $289$ danh từ; $3\,568$ hành động & $97/97$ ($100\%$) động từ; $287/289$ ($99{,}3\%$) danh từ; $2\,291/3\,568$ hành động \\
-        Tỉ lệ lớp kiểm định có ở huấn luyện & Không áp dụng & $100\%$ động từ; $99{,}62\%$ danh từ; $88{,}7\%$ hành động \\
+        Tỷ lệ lớp kiểm định có ở huấn luyện & Không áp dụng & $100\%$ động từ; $99{,}62\%$ danh từ; $88{,}7\%$ hành động \\
         \hline
     \end{tabular}}
 \end{table}

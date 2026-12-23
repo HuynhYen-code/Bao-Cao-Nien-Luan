@@ -1,4 +1,4 @@
-% [Phân công chính: Phi Yên]
+% [Phân công chính: Phi Yến]
 \subsection{1. Kết quả kiểm toán và thực nghiệm trên EK100}
 
 \subsubsection{1.1. Ảnh hưởng của giao thức và quy mô mô hình}
@@ -122,16 +122,16 @@
         \textbf{Mô hình (EK100)}\rule{0pt}{14pt} & \textbf{Action R@5} & \textbf{Head} & \textbf{Tail} & \textbf{Verb} & \textbf{Noun} & \textbf{Top-5} & \textbf{Top-1} \\
         \hline
         Meta-Focal & 14,33 & 27,07 & 7,34 & 29,78 & 29,59 & 35,97 & 16,00 \\
-        Meta-LA & 17,64 & 27,67 & 12,13 & 38,92 & 34,82 & 31,98 & 13,62 \\
+        Meta-LA & 17,64 & 27,67 & 12,13 & \textbf{38,92} & 34,82 & 31,98 & 13,62 \\
         \hline
-        CTP-Core & 20,37 & 31,36 & 14,34 & 36,93 & 36,53 & 35,67 & 15,66 \\
-        CTP+ALF-4Q & 20,36 & 30,77 & 14,65 & 36,77 & 36,67 & 36,19 & 15,00 \\
+        CTP-Core & \textbf{20,37} & 31,36 & 14,34 & 36,93 & 36,53 & 35,67 & 15,66 \\
+        CTP+ALF-4Q & 20,36 & 30,77 & \textbf{14,65} & 36,77 & 36,67 & \textbf{36,19} & 15,00 \\
         CTP+ALiBi-4Q & 19,55 & 31,24 & 13,13 & 37,75 & 37,18 & 35,68 & 14,85 \\
-        CTP+ALiBi-1Q & 20,08 & 31,88 & 13,59 & 38,13 & 37,95 & 36,14 & 16,05 \\
+        CTP+ALiBi-1Q & 20,08 & \textbf{31,88} & 13,59 & 38,13 & \textbf{37,95} & 36,14 & \textbf{16,05} \\
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} Head, Tail, Verb và Noun là Recall@5 tương ứng theo nhóm tần suất, động từ và danh từ; đơn vị là phần trăm.
+    \raggedright\footnotesize\textit{Ghi chú:} Head, Tail, Verb và Noun là Recall@5 tương ứng theo nhóm tần suất, động từ và danh từ; đơn vị là phần trăm; số in đậm biểu thị giá trị cao nhất theo từng cột.
 \end{table}
 
 \begin{table}[H]
@@ -183,17 +183,17 @@
         CTP-Core $-$ Meta-LA & $+2{,}74$ & $[+1{,}37;\ +4{,}15]$ & 0,0020 & $+3{,}69$ & $+2{,}21^*$ & $-1{,}99$ & $+1{,}71$ \\
         CTP-Core $-$ Meta-Focal & $+6{,}04$ & $[+4{,}44;\ +7{,}69]$ & 0,0010 & $+4{,}29$ & $+7{,}00$ & $+7{,}15$ & $+6{,}94$ \\
         CTP+ALF-4Q $-$ CTP-Core & $-0{,}01$ & $[-1{,}41;\ +1{,}45]$ & 0,9845 & $-0{,}59$ & $+0{,}31$ & $-0{,}16$ & $+0{,}14$ \\
-        CTP+ALiBi-4Q $-$ CTP+ALF-4Q & $-0{,}81$ & -- & 0,2139 & $+0{,}47$ & $-1{,}52^\dagger$ & $+0{,}98$ & $+0{,}51$ \\
-        CTP+ALiBi-1Q $-$ CTP-Core & $-0{,}30$ & -- & 0,6367 & $+0{,}52$ & $-0{,}75$ & $+1{,}20$ & $+1{,}42$ \\
+        CTP+ALiBi-4Q $-$ CTP+ALF-4Q & $-0{,}81$ & $[-2{,}10;\ +0{,}44]$ & 0,2139 & $+0{,}47$ & $-1{,}52^\dagger$ & $+0{,}98$ & $+0{,}51$ \\
+        CTP+ALiBi-1Q $-$ CTP-Core & $-0{,}30$ & $[-1{,}65;\ +0{,}97]$ & 0,6367 & $+0{,}52$ & $-0{,}75$ & $+1{,}20$ & $+1{,}42$ \\
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} $\Delta$ Action, 95\% CI và $p$ lấy từ Bootstrap ghép cặp $2\,000$ lượt lặp, lệch tối đa $0{,}01$ so với hiệu làm tròn trên Bảng~\ref{tab:ek100-full-vjepa21}; $\Delta$ Head, $\Delta$ Tail, $\Delta$ Verb và $\Delta$ Noun tính trực tiếp từ Bảng~\ref{tab:ek100-full-vjepa21}; $^*p = 0{,}0260$; $^\dagger$95\% CI $[-3{,}04;\ +0{,}17]$, $p = 0{,}0710$; dấu -- là cặp chưa lưu sẵn CI.
+    \raggedright\footnotesize\textit{Ghi chú:} $\Delta$ Action, 95\% CI và $p$ lấy từ Bootstrap ghép cặp $2\,000$ lượt lặp, lệch tối đa $0{,}01$ so với hiệu làm tròn trên Bảng~\ref{tab:ek100-full-vjepa21}; $\Delta$ Head, $\Delta$ Tail, $\Delta$ Verb và $\Delta$ Noun tính trực tiếp từ Bảng~\ref{tab:ek100-full-vjepa21}; $^*p = 0{,}0260$; $^\dagger$95\% CI $[-3{,}04;\ +0{,}17]$, $p = 0{,}0710$.
 \end{table}
 
 \begin{itemize}[label={--}, itemsep=2pt]
     \item Tác động hàm mất mát và kiến trúc lõi: đổi từ Sigmoid Focal sang Logit-Adjusted trên Meta-LA nâng Action R@5 thêm $+3{,}31$ điểm phần trăm, riêng nhóm Tail tăng $+4{,}79$ và động từ tăng $+9{,}14$. Khi đặt trên cùng hàm mất mát Logit-Adjusted, CTP-Core vẫn vượt Meta-LA $+2{,}74$ điểm phần trăm với mức tăng ở Head là $+3{,}69$ và ở Tail là $+2{,}21$, dù động từ thấp hơn $-1{,}99$. So với Meta-Focal, CTP-Core cải thiện đồng đều trên cả năm chỉ số của Bảng~\ref{tab:ek100-full-bootstrap}, với Action R@5 cao hơn $+6{,}04$ điểm phần trăm.
     \item Hiệu quả tài nguyên và khả năng chống quá khớp: đối chiếu Bảng~\ref{tab:ek100-full-cost}, CTP-Core giảm $6{,}2$ lần số tham số, $3{,}05$ lần số token hiệu dụng từ $2\,448$ xuống $802$ và $4{,}8$ lần đỉnh VRAM suy luận, đồng thời nhanh hơn $2{,}1$ lần khi suy luận đơn đoạn và $11{,}8$ lần mỗi epoch huấn luyện so với Meta-Focal. Trên Hình~\ref{fig:ek100-full-vjepa21}(a), hai bộ thăm dò $53{,}39$ triệu tham số quá khớp rõ khi mất mát huấn luyện tại epoch $20$ rơi về $0{,}066$ và $0{,}015$, kéo Top-5 tập kiểm định của Meta-Focal giảm từ $35{,}97\%$ ở epoch $10$ xuống $29{,}02\%$ ở epoch $20$; trái lại, CTP-Core giữ mất mát ở $3{,}653$ và Action R@5 ổn định tại $19{,}65\%$.
-    \item Kết quả cắt bỏ thành phần mở rộng: cả CTP+ALF-4Q, CTP+ALiBi-4Q lẫn CTP+ALiBi-1Q đều không tạo khác biệt có ý nghĩa thống kê so với CTP-Core. Các độ dốc ALiBi sau huấn luyện nằm trong dải $0{,}071$ đến $0{,}633$, lệch tối đa $0{,}060$ đến $0{,}083$ so với khởi tạo tuyến tính từ $0{,}080$ đến $0{,}550$, nhiều hơn trên dữ liệu phòng máy nhưng vẫn chưa giúp nâng độ chính xác.
+    \item Kết quả đánh giá lược bỏ thành phần mở rộng: cả CTP+ALF-4Q, CTP+ALiBi-4Q lẫn CTP+ALiBi-1Q đều không tạo khác biệt có ý nghĩa thống kê so với CTP-Core. Các độ dốc ALiBi sau huấn luyện nằm trong dải $0{,}071$ đến $0{,}633$, lệch tối đa $0{,}060$ đến $0{,}083$ so với khởi tạo tuyến tính từ $0{,}080$ đến $0{,}550$, nhiều hơn trên dữ liệu phòng máy nhưng vẫn chưa giúp nâng độ chính xác.
     \item Hành vi đảo chiều của cổng hợp nhất $[5, 11]$: trung bình trên $9\,296$ đoạn kiểm định EK100, trọng số cổng nghiêng về tầng $11$ ở mức $72{,}7\%$ với CTP+ALF-4Q, $62{,}9\%$ với CTP+ALiBi-4Q và $62{,}5\%$ với CTP+ALiBi-1Q, trái ngược với xu hướng dồn gần $100\%$ về tầng $5$ quan sát được trên dữ liệu phòng máy tĩnh.
 \end{itemize}

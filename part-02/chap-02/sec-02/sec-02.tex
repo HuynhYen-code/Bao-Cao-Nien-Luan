@@ -1,10 +1,10 @@
 % [Phân công chính: Kiệt]
 \subsection{2. Kiến trúc thăm dò lõi dùng chung trên V-JEPA~2.1 đóng băng}
 
-\indent\indent Cả hai bài toán nhận dạng hành động AC và dự đoán sớm hành động AA đều khai thác cùng bộ khung đóng băng V-JEPA~2.1 ViT-L/16~\cite{murlabadia2026vjepa2_1} ở độ phân giải $384 \times 384$ điểm ảnh trên cửa sổ quan sát dài $2{,}0$ giây gồm $16$ khung hình lấy mẫu ở $8$ khung hình mỗi giây. Thay vì xây dựng hai mạng rời rạc, đề tài thiết kế một kiến trúc thăm dò lõi gọn nhẹ dùng chung cho cả hai tác vụ.
+\indent\indent Cả hai bài toán nhận dạng hành động AC và dự đoán sớm hành động AA đều khai thác cùng bộ khung đóng băng V-JEPA~2.1 ViT-L/16~\cite{murlabadia2026vjepa2_1} ở độ phân giải $384 \times 384$ điểm ảnh. Cửa sổ quan sát dài $2{,}0$ giây gồm $16$ khung hình lấy mẫu ở $8$ khung hình mỗi giây trên bộ dữ liệu phòng máy và được mở rộng thành $4{,}0$ giây gồm $32$ khung hình ở $8$ khung hình mỗi giây theo thiết lập chuẩn khi đánh giá trên toàn bộ EPIC-KITCHENS-100. Thay vì xây dựng hai mạng rời rạc, đề tài thiết kế một kiến trúc thăm dò lõi gọn nhẹ dùng chung cho cả hai tác vụ.
 
 \subsubsection{2.1. Tổng quan kiến trúc và mô hình cơ sở}
-\indent\indent Mô hình cơ sở bám theo bộ gộp chú ý chính thức của V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} gồm $4$ khối chú ý chiều $1\,024$ với $16$ đầu chú ý, chỉ nhận đặc trưng từ tầng cuối khối $23$ đối với nhánh AC hoặc nối thêm đầu ra bộ dự đoán tương lai đã cắt về $1\,024$ chiều đối với nhánh AA, huấn luyện bằng hàm mất mát Focal dạng sigmoid~\cite{lin2017focal}. Cấu trúc này xử lý toàn bộ token đầu ra không nén, dẫn đến kích thước lớn từ $49{,}35$ đến $51{,}45$ triệu tham số.
+\indent\indent Mô hình cơ sở B0 bám theo bộ gộp chú ý chính thức của V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} gồm $4$ khối chú ý chiều $1\,024$ với $16$ đầu chú ý, chỉ nhận đặc trưng từ tầng cuối khối $23$ đối với nhánh AC hoặc nối thêm đầu ra bộ dự đoán tương lai đã cắt về $1\,024$ chiều đối với nhánh AA, huấn luyện bằng hàm mất mát Focal dạng sigmoid~\cite{lin2017focal}. Cấu trúc này xử lý toàn bộ token đầu ra không nén, dẫn đến kích thước lớn từ $49{,}35$ đến $51{,}45$ triệu tham số trên phòng máy và $53{,}39$ triệu tham số trên toàn bộ EK100. Để tách bạch tác động của hàm mất mát khỏi kiến trúc, đề tài đồng thời xét đối chứng B1 giữ nguyên bộ gộp chú ý chính thức của Meta nhưng thay Sigmoid Focal sang Logit-Adjusted Cross-Entropy~\cite{menon2021longtail}.
 
 \indent\indent Tiếp nối sơ đồ nguyên lý tại Hình~\ref{fig:vjepa21-overview} của Chương~1, kiến trúc đề xuất chiếu toàn bộ đặc trưng về nút cổ chai $384$ chiều với $6$ đầu chú ý để cắt giảm mạnh chi phí tính toán đồng thời bảo toàn tín hiệu động học cục bộ. Luồng xử lý tổng quát cho cả hai nhánh được minh họa tại Hình~\ref{fig:ch2-arch}, trong đó nhánh trái là lõi mã hóa dùng chung còn nhánh phải là phần mở rộng dành riêng cho dự đoán tương lai.
 
@@ -28,7 +28,7 @@
 
         % Hang 1: Nen dong bang
         \node[box, fill=colin, draw=colinbd, minimum width=9.2cm, minimum height=0.95cm] (bb) at (0, 6.25)
-            {Bộ khung nền V-JEPA~2.1 ViT-L đóng băng\\Cửa sổ $2{,}0$ giây, kích thước $384 \times 384$ điểm ảnh};
+            {Bộ khung nền V-JEPA~2.1 ViT-L đóng băng\\$384 \times 384$ điểm ảnh; $2{,}0$ giây (PM) hoặc $4{,}0$ giây (EK100)};
 
         % Hang 2: Hai luong dac trung tu nen
         \node[box, fill=colenc, draw=colencbd, minimum width=5.8cm, minimum height=1.05cm] (enc) at (-3.25, 4.75)
@@ -63,7 +63,7 @@
             {Đầu ra nhận dạng hành động AC\\$9$ lớp đoạn hoặc $10$ lớp liên tục lọc EMA};
 
         \node[box, fill=colaa, draw=colaabd, minimum width=5.8cm, minimum height=0.95cm] (outaa) at (3.25, -0.85)
-            {Đầu ra dự đoán sớm hành động AA\\Xác suất $9$ lớp hành vi tại tầm dự báo $\tau_a > 0$};
+            {Đầu ra dự đoán sớm hành động AA\\$9$ lớp (PM) hoặc V/N/A (EK100) tại $\tau_a > 0$};
 
         % Mui ten
         \draw[->, line width=0.85pt, color=colencbd] (bb.south) -- ++(0, -0.18) -| (enc.north);
@@ -100,13 +100,13 @@
 \end{equation}
 trong đó $M = 2$ là số tầng trung gian và $\gamma_{\text{ml}}$ là hệ số thặng dư học được khởi tạo bằng $0{,}05$.
 
-\indent\indent Khối 2 -- Nén token không-thời gian bảo toàn chuyển động: Lấy cảm hứng từ ý tưởng gộp token tương đồng~\cite{bolya2023token}, khối nén giữ nguyên $4$ bước thời gian gần nhất và gộp cặp theo độ tương đồng cosine trên các bước quá khứ xa hơn. Trên lưới không gian, điểm nổi bật học được cộng với năng lượng chuyển động chuẩn hóa và lan truyền qua vùng lân cận $3 \times 3$ để giữ lại $50\%$ vị trí giàu thông tin nhất, còn phần nền tĩnh được gom thành hai token tóm tắt nền~\cite{darcet2024vision}. Hình~\ref{fig:halotok-demo} minh họa bản đồ điểm nổi bật sau lan truyền lân cận $3 \times 3$ và mặt nạ giữ $50\%$ ô token trích xuất trực tiếp từ trọng số đã huấn luyện trên một đoạn kiểm định thực tế của bộ dữ liệu phòng máy, cho thấy vùng bàn tay và vật thể tương tác được ưu tiên giữ lại trong khi phần lớn nền tĩnh và vùng mặt bị nén.
+\indent\indent Khối 2 -- Nén token không-thời gian bảo toàn chuyển động: Lấy cảm hứng từ ý tưởng gộp token tương đồng~\cite{bolya2023token}, khối nén giữ nguyên $4$ bước thời gian gần nhất và gộp cặp theo độ tương đồng cosine trên các bước quá khứ xa hơn. Trên lưới không gian, điểm nổi bật học được cộng với năng lượng chuyển động chuẩn hóa và lan truyền qua vùng lân cận $3 \times 3$ để giữ lại $50\%$ vị trí giàu thông tin nhất, còn phần nền tĩnh được gom thành hai token tóm tắt nền ở nhánh AA phòng máy và một token tóm tắt nền ở nhánh AC phòng máy cũng như miền EK100 sau hạ mẫu không gian hệ số $2$~\cite{darcet2024vision}. Hình~\ref{fig:halotok-demo} minh họa bản đồ điểm nổi bật sau lan truyền lân cận $3 \times 3$ và mặt nạ giữ $50\%$ ô token trích xuất trực tiếp từ trọng số đã huấn luyện trên một đoạn kiểm định thực tế của bộ dữ liệu phòng máy: vùng tương tác giữa bàn tay, vật thể cầm tay và bàn phím đạt đỉnh điểm nổi bật và được ưu tiên giữ lại, trong khi vùng mặt đã ẩn danh hóa cùng nhiều vùng phía dưới và cạnh trái bị nén. Đồng thời, do ngưỡng giữ cố định $50\%$ lớn hơn diện tích thực tế của vùng tương tác trong khung hình tĩnh, một phần nền tường và dãy bàn phía sau vẫn nằm trong nửa số ô được giữ lại.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.96\linewidth]{images/part-02/chap-02/halotok_compression_demo.png}
     \vspace{0.12cm}
-    \caption{Bản đồ điểm nổi bật sau lan truyền $3 \times 3$ và mặt nạ giữ $50\%$ ô token trên lưới $24 \times 24$ trích xuất trực tiếp từ trọng số đã huấn luyện trên một đoạn kiểm định thực tế.}
+    \caption[Minh họa điểm nổi bật $3 \times 3$ và mặt nạ giữ $50\%$ ô token trên lưới $24 \times 24$ từ checkpoint thật.]{Minh họa cơ chế nén không-thời gian trên một khung hình kiểm định thực tế (đã ẩn danh hóa khuôn mặt): (a) lưới $24 \times 24 = 576$ ô token đầu vào; (b) bản đồ điểm nổi bật sau lan truyền lân cận $3 \times 3$ theo thang màu \textit{inferno}, với khung nét đứt đánh dấu cụm đỉnh nổi bật tại vùng tương tác bàn tay--vật thể--bàn phím; (c) mặt nạ chọn token từ trọng số đã huấn luyện, trong đó ô sáng được giữ lại ($50\% = 288$ ô) và ô tối được gom về hai token tóm tắt nền ($50\% = 288$ ô).}
     \label{fig:halotok-demo}
 \end{figure}
 
@@ -117,7 +117,7 @@ trong đó $M = 2$ là số tầng trung gian và $\gamma_{\text{ml}}$ là hệ 
     b^{\text{ALiBi}}_{h,t} = \max\!\left(\log\sigma\!\left(g_{\text{trs}}(\bar{h}_t)\right),\, -8{,}0\right) - \operatorname{softplus}(r_h)\,(T - 1 - t),
     \label{eq:alibi-trs}
 \end{equation}
-với $\bar{h}_t$ là trung bình không gian tại bước thời gian $t$ và độ dốc sau biến đổi softplus khởi tạo trải đều trong đoạn $[0{,}08;\ 0{,}55]$ cho $6$ đầu chú ý. Đầu ra của $K$ truy vấn học được được tổng hợp trên không gian logit bằng toán tử LogSumExp theo trọng số cổng ý định $w_k$:
+với $\bar{h}_t$ là trung bình không gian tại bước thời gian $t$ và độ dốc sau biến đổi softplus khởi tạo trải đều trong đoạn $[0{,}08;\ 0{,}55]$ cho $6$ đầu chú ý. Trong nhánh AC phòng máy và miền EK100, thành phần độ tin cậy trước suy giảm ALiBi được cài đặt ở mức từng token theo dạng phạt tuyến tính $b_{\text{floor}}(1 - \sigma(g_{\text{trs}}(h)))$ với cùng sàn $b_{\text{floor}} = -8{,}0$ (hoặc $-4{,}0$ ở dạng đối xứng) và cùng khởi tạo độ dốc $[0{,}08;\ 0{,}55]$. Đầu ra của $K$ truy vấn học được được tổng hợp trên không gian logit bằng toán tử LogSumExp theo trọng số cổng ý định $w_k$:
 \begin{equation}
     \ell_{\text{next}} = \log \sum_{k=1}^{K} \exp\!\left(W_{\text{head}}\, z^{(k)} + \log w_k\right),
     \label{eq:v5b-lse}
@@ -129,4 +129,4 @@ kèm ràng buộc trực giao chuẩn Frobenius trọng số $\lambda_{\text{ort
     \mathcal{L}_{\text{CILA}}(z, y) = \mathcal{L}_{\text{CE}}\!\left(z + \tau_{\text{la}}\, m(z, y) \odot \left(\log \pi - \log \pi_y \mathbf{1}\right),\; y\right),
     \label{eq:cila}
 \end{equation}
-với $\tau_{\text{la}} = 0{,}50$ và $\alpha_{\text{cila}} = 0{,}50$ ở cấu hình tiêu chuẩn.
+với $\tau_{\text{la}} = 0{,}50$ trên phòng máy ($0{,}40$ trên EK100 đầy đủ) và $\alpha_{\text{cila}} = 0{,}50$ ở cấu hình CILA; riêng biến thể lõi V4 và mô hình đối chứng B1 sử dụng dạng Logit-Adjusted Cross-Entropy gốc tương ứng $\alpha_{\text{cila}} = 0$.

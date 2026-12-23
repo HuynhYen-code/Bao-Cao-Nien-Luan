@@ -3,9 +3,34 @@
 
 \indent\indent Quy trình cài đặt cho cả hai nhánh nhận dạng hành động và dự đoán sớm hành động được tách thành hai giai đoạn nối tiếp gồm trích xuất đặc trưng một lần từ nền đóng băng và huấn luyện các tầng thăm dò gọn nhẹ trên kho đặc trưng cố định.
 
-\indent\indent Ở giai đoạn trích xuất đặc trưng, bộ đọc video PyAV giải mã từng đoạn theo dấu thời gian hiển thị PTS nghiêm ngặt để bảo đảm không có khung hình vượt mốc kết thúc quan sát đối với bài toán dự đoán sớm. Đầu ra từ V-JEPA~2.1 được lưu dưới dạng tệp ánh xạ bộ nhớ 16-bit nhằm tái sử dụng thống nhất cho mọi cấu hình mà không phải chạy lại mạng nền: tầng cuối bộ mã hóa và luồng dự đoán tương lai giữ nguyên lưới $24 \times 24$ token ở nhánh dự đoán sớm và chế độ phân loại đoạn, hạ mẫu không gian hệ số $2$ cho chế độ nhận dạng liên tục, còn hai tầng trung gian tại chỉ số khối $5$ và $11$ hạ mẫu hệ số $2$ theo cả không gian lẫn thời gian.
+\indent\indent Ở giai đoạn trích xuất đặc trưng, bộ đọc video (\texttt{PyAV} trên miền phòng máy; \texttt{decord} hoặc \texttt{PyAV} trên miền EK100) giải mã từng đoạn theo dấu thời gian hiển thị PTS nghiêm ngặt để bảo đảm không có khung hình vượt mốc kết thúc quan sát đối với bài toán dự đoán sớm. Đầu ra từ V-JEPA~2.1 được lưu dưới dạng tệp ánh xạ bộ nhớ 16-bit nhằm tái sử dụng thống nhất cho mọi cấu hình mà không phải chạy lại mạng nền: trên phòng máy, tầng cuối bộ mã hóa và luồng dự đoán tương lai giữ nguyên lưới $24 \times 24$ token ở nhánh dự đoán sớm và chế độ phân loại đoạn, hạ mẫu không gian hệ số $2$ cho chế độ nhận dạng liên tục; trên EK100, tập phát triển phân tầng $80$ video từ Chương~1 được dùng ở vòng thử nghiệm sơ bộ trước khi mở rộng trích xuất kho đặc trưng một lần lên toàn bộ $633$ video ($67\,217$ đoạn huấn luyện, $9\,296$ đoạn kiểm định) với bước hạ mẫu không gian hệ số $2$. Hai tầng trung gian tại chỉ số khối $5$ và $11$ đều được hạ mẫu hệ số $2$ theo cả không gian lẫn thời gian.
 
-\indent\indent Ở giai đoạn huấn luyện, toàn bộ mô hình trong cùng bài toán áp dụng chung một bộ siêu tham số với độ chính xác hỗn hợp 16-bit và cơ chế chú ý tối ưu bộ nhớ~\cite{dao2022flashattention}. Bộ tối ưu AdamW~\cite{loshchilov2019decoupled} chạy trong $12$ epoch với tốc độ học ban đầu $0{,}0003$, suy giảm trọng số $0{,}05$ tách riêng nhóm không phạt cho tham số chuẩn hóa, độ lệch, truy vấn, mã hóa vị trí và cổng vô hướng, kết hợp $2$ epoch khởi động ấm nối tiếp giảm dần theo hàm cosine~\cite{loshchilov2017sgdr}, cắt ngưỡng đạo hàm tại $1{,}0$ và giữ cố định hạt giống ngẫu nhiên bằng $42$. Kích thước lô là $8$ cho nhánh dự đoán sớm và $16$ cho nhánh nhận dạng hành động. Thông số môi trường phần cứng, quy trình đo lường hiệu năng suy luận và kiểm định thống kê Bootstrap ghép cặp được trình bày cùng kết quả thực nghiệm tại Chương~3. Luồng thực thi hai giai đoạn của quy trình cài đặt được tóm tắt tại Hình~\ref{fig:train-pipeline}.
+\indent\indent Ở giai đoạn huấn luyện, toàn bộ mô hình trong cùng miền áp dụng độ chính xác hỗn hợp 16-bit, cơ chế chú ý tối ưu bộ nhớ~\cite{dao2022flashattention} và bộ tối ưu AdamW~\cite{loshchilov2019decoupled} với tốc độ học ban đầu $3 \times 10^{-4}$, $2$ epoch khởi động ấm nối tiếp lịch giảm cosine~\cite{loshchilov2017sgdr}, cắt ngưỡng đạo hàm tại $1{,}0$ và hạt giống ngẫu nhiên $42$. Các tham số khác nhau giữa hai miền được đối chiếu trực tiếp tại Bảng~\ref{tab:train-config-2domains}. Thông số môi trường phần cứng, quy trình đo lường hiệu năng suy luận và kiểm định thống kê Bootstrap ghép cặp được trình bày cùng kết quả thực nghiệm tại Chương~3. Luồng thực thi hai giai đoạn của quy trình cài đặt được tóm tắt tại Hình~\ref{fig:train-pipeline}.
+
+\begin{table}[H]
+    \centering
+    \caption{So sánh cấu hình trích xuất đặc trưng và siêu tham số huấn luyện trên miền phòng máy và toàn bộ EPIC-KITCHENS-100.}
+    \label{tab:train-config-2domains}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{lcc}
+        \hline
+        \textbf{Thông số cấu hình}\rule{0pt}{14pt} & \textbf{Phòng máy ($13$ chủ thể)} & \textbf{EK100 đầy đủ ($633$ video)} \\
+        \hline
+        Cửa sổ ngữ cảnh & $2{,}0$\,s ($16$ khung @ $8$\,fps) & $4{,}0$\,s ($32$ khung @ $8$\,fps) \\
+        Lưới không gian tầng cuối & $24 \times 24$ (AA, AC đoạn) / $12 \times 12$ (AC liên tục) & $12 \times 12$ (hạ mẫu hệ số $2$) \\
+        Tầm dự báo $\tau_a$ (nhánh AA) & $0{,}25$ / $0{,}50$ / $1{,}00$\,s & $1{,}00$\,s \\
+        Số epoch (khởi động ấm) & $12$ ($2$ epoch) & $20$ ($2$ epoch) \\
+        Kích thước lô hiệu dụng & $16$ (AA: $8 \times 2$; AC: $16 \times 1$) & $128$ ($16 \times 8$ tích lũy đạo hàm) \\
+        Tốc độ học ban đầu / WD & $3 \times 10^{-4}$ / $0{,}05$ & $3 \times 10^{-4}$ / $0{,}05^*$ \\
+        Hệ số $\tau_{\text{la}}$ (Logit-Adj / CILA) & $0{,}50$ & $0{,}40$ \\
+        Hạt giống ngẫu nhiên & $42$ & $42$ \\
+        \hline
+    \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} $^*$Trên EK100 đầy đủ, riêng hai mô hình cơ sở B0 và B1 giữ suy giảm trọng số $10^{-3}$ và không thêm nhiễu đặc trưng theo thiết lập gốc của Meta.
+\end{table}
 
 \begin{figure}[H]
     \centering
@@ -23,15 +48,15 @@
         \definecolor{colacbd}{RGB}{46,139,87}
 
         % Hang 1: Giai doan 1 - Trich xuat mot lan
-        \node[box, fill=colin, draw=colinbd, minimum width=2.8cm] (v1) at (0, 2.2) {Video chuẩn hóa\\và cắt vùng quan tâm};
-        \node[box, fill=colenc, draw=colencbd, minimum width=2.9cm] (v2) at (3.55, 2.2) {Bộ đọc PyAV\\lọc nhân quả theo PTS};
+        \node[box, fill=colin, draw=colinbd, minimum width=2.8cm] (v1) at (0, 2.2) {Video chuẩn hóa\\và cắt vùng (ROI / tâm)};
+        \node[box, fill=colenc, draw=colencbd, minimum width=2.9cm] (v2) at (3.55, 2.2) {Bộ đọc video\\lọc nhân quả theo PTS};
         \node[box, fill=colenc, draw=colencbd, minimum width=2.9cm] (v3) at (7.15, 2.2) {V-JEPA~2.1 đóng băng\\khối $5, 11, 23$ và dự đoán};
         \node[box, fill=colpred, draw=colpredbd, minimum width=2.9cm] (v4) at (10.75, 2.2) {Kho ánh xạ bộ nhớ\\đặc trưng 16-bit cố định};
 
         % Hang 2: Giai doan 2 - Huan luyen
-        \node[box, fill=colac, draw=colacbd, minimum width=3.2cm] (t1) at (3.55, 0.2) {Kiến trúc thăm dò lõi\\cho nhánh AC và nhánh AA};
-        \node[box, fill=colac, draw=colacbd, minimum width=3.2cm] (t2) at (7.35, 0.2) {Tối ưu hóa AdamW $12$ epoch\\khởi động ấm và lịch cosine};
-        \node[box, fill=colin, draw=colinbd, minimum width=2.8cm] (t3) at (10.95, 0.2) {Kiểm định chéo $5$ phần\\và đánh giá tại Chương~3};
+        \node[box, fill=colac, draw=colacbd, minimum width=3.2cm] (t1) at (3.55, 0.2) {Mô hình cơ sở và các\\biến thể thăm dò (AC, AA)};
+        \node[box, fill=colac, draw=colacbd, minimum width=3.2cm] (t2) at (7.35, 0.2) {Tối ưu hóa AdamW\\$12$ (PM) / $20$ (EK100) epoch};
+        \node[box, fill=colin, draw=colinbd, minimum width=2.8cm] (t3) at (10.95, 0.2) {Đánh giá 5-fold (PM)\\và EK100 tại Chương~3};
 
         % Khung phan tach hai giai doan
         \draw[dashed, color=colencbd!70, line width=0.75pt, rounded corners=4pt] (-1.65, 1.45) rectangle (12.45, 3.15);
@@ -54,4 +79,4 @@
 \end{figure}
 
 \subsection{5. Kết luận chương 2}
-\indent\indent Chương~2 đã hoàn thiện bộ dữ liệu phòng máy chốt $24$ phiên của $13$ chủ thể độc lập với $20{,}82$ giờ và $2\,153$ sự kiện cùng bảng kiểm định chéo $5$ phần dùng chung cho hai bài toán. Trên nền V-JEPA~2.1 đóng băng, kiến trúc đề xuất lõi dùng chung nút cổ chai $384$ chiều kết hợp hợp nhất hai tầng trung gian, nén bảo toàn chuyển động, thích nghi thời gian, thiên kiến độ tin cậy thời gian và hàm mất mát CILA giúp giảm mạnh kích thước tham số so với mô hình cơ sở trên cả hai nhánh AC và AA. Quy trình trích xuất đặc trưng theo dấu thời gian PTS và cấu hình huấn luyện thống nhất tạo tiền đề trực tiếp cho việc đánh giá kết quả thực nghiệm và phân tích XAI tại Chương~3.
+\indent\indent Chương~2 đã hoàn thiện bộ dữ liệu phòng máy chốt $24$ phiên của $13$ chủ thể độc lập với $20{,}82$ giờ và $2\,153$ sự kiện cùng bảng kiểm định chéo $5$ phần dùng chung cho hai bài toán. Trên nền V-JEPA~2.1 đóng băng, kiến trúc đề xuất lõi dùng chung nút cổ chai $384$ chiều kết hợp hợp nhất hai tầng trung gian, nén bảo toàn chuyển động, thích nghi thời gian, thiên kiến độ tin cậy thời gian và hàm mất mát điều chỉnh logit/CILA được thiết kế nhằm cắt giảm mạnh kích thước tham số và chuẩn hóa thang biến thể đối chứng cho cả hai nhánh AC và AA trên hai miền phòng máy và EK100 đầy đủ. Quy trình trích xuất đặc trưng theo dấu thời gian PTS và bảng cấu hình huấn luyện hai miền tạo tiền đề trực tiếp cho việc đánh giá thực nghiệm và phân tích XAI tại Chương~3.

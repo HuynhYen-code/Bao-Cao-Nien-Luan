@@ -1,88 +1,140 @@
 % [Phân công chính: Phi Yên]
-\subsection{1. Kết quả kiểm toán giao thức và đối chứng AA trên EPIC-KITCHENS-100}
+\subsection{1. Kết quả kiểm toán giao thức và đối chứng dự đoán sớm trên EPIC-KITCHENS-100}
 
-\subsubsection{1.1. Tác động của rò rỉ tương lai, sharding 64-GPU và độ phân giải trên probe Meta}
-\indent\indent Bảng~\ref{tab:ek100-audit-3mode} tổng hợp kết quả kiểm toán probe chính thức của Meta (V-JEPA~2 ViT-L/16 @256px) theo lịch chia tải Exact-1x trên hai độ phân giải $292$p và $1080$p gốc. Số liệu xác nhận mốc công bố $32{,}7\%$ Action R@5 tái lập được trong giao thức gốc ($31{,}35\%$ Exact-1x Unmasked; $32{,}63\%$ Masked ở $1080$p; Bootstrap 95\% CI: $33{,}27\ [32{,}11;\ 34{,}29]$), nhưng bị thổi phồng mạnh bởi rò rỉ tương lai.
+\subsubsection{1.1. Tác động của rò rỉ tương lai, chia tải phân tán, độ phân giải và quy mô bộ khung}
+\indent\indent Nhằm kiểm chứng định lượng các phát hiện đã nêu tại Chương~1, toàn bộ quy trình kiểm toán ba chế độ được thực thi trên hai bộ trọng số chính chủ của Meta cho tác vụ dự đoán sớm hành động trên EPIC-KITCHENS-100~\cite{damen2022rescaling} gồm V-JEPA~2 ViT-L/16 ở độ phân giải $256$ điểm ảnh với mốc công bố $32{,}7\%$ và V-JEPA~2 ViT-G/16 quy mô một tỷ tham số ở độ phân giải $384$ điểm ảnh với mốc công bố $39{,}7\%$~\cite{assran2025vjepa2}. Do tập kiểm định EK100 chứa hơn $360$ lớp hành động đơn lẻ khiến việc tái lấy mẫu cấp đoạn thông thường dễ gây chệch cho chỉ số trung bình theo lớp, mọi khoảng tin cậy $95\%$ trong chương này được ước lượng bằng Bootstrap phân tầng hai giai đoạn theo lớp với $2\,000$ lượt lặp, kết hợp kiểm định Bootstrap ghép cặp~\cite{efron1994introduction} ở cả cấp lớp lẫn cấp cụm $138$ video kiểm định. Ba chế độ lấy mẫu đã thiết lập tại Chương~1 được gọi thống nhất trong chương này gồm chế độ gốc Meta có rò rỉ theo mã công khai, chế độ sửa neo khung CSV về mốc bắt đầu nhưng vẫn đọc chỉ số $60$ khung hình mỗi giây, và chế độ sạch theo mốc thời gian hiển thị thực tế PTS của video không rò rỉ tương lai. Bảng~\ref{tab:ek100-audit-3mode} tổng hợp đầy đủ kết quả kiểm toán ba chế độ theo lịch trình đánh giá đúng một lượt không che mặt nạ trên nguồn gốc $1080$p.
 
 \begin{table}[H]
     \centering
-    \caption{Kết quả kiểm toán probe chính thức Meta trên EK100 val (Exact-1x Unmasked, $292$p so với $1080$p).}
+    \caption{Kết quả kiểm toán ba chế độ của hai bộ thăm dò chính chủ Meta trên nguồn gốc $1080$p của tập kiểm định EK100 theo lịch trình đánh giá đúng một lượt không che mặt nạ; giá trị trong ngoặc ở cột Action R@5 là kết quả có che mặt nạ lớp hợp lệ.}
     \label{tab:ek100-audit-3mode}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{6pt}
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{llccccc}
+    \setlength{\tabcolsep}{4.6pt}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{llccccccc}
         \hline
-        \textbf{Chế độ (Mode)}\rule{0pt}{14pt} & \textbf{Độ phân giải} & \textbf{Action Acc@5} & \textbf{Action R@5} & \textbf{Verb R@5} & \textbf{Noun R@5} & \textbf{Tail-class R@5} \\
+        \textbf{Mô hình}\rule{0pt}{14pt} & \textbf{Chế độ lấy mẫu} & \textbf{Số mẫu} & \textbf{Acc@5} & \textbf{Action R@5} & \textbf{Verb R@5} & \textbf{Noun R@5} & \textbf{Tail R@5} & \textbf{95\% CI (R@5)} \\
         \hline
-        \texttt{orig\_meta} (Giao thức gốc) & 292p & 58,29 & 28,55 & 51,05 & 48,49 & 17,04 \\
-        \texttt{orig\_meta} (Giao thức gốc) & 1080p & 59,65 & 31,35 & 53,50 & 52,57 & 20,20 \\
+        Meta ViT-L/256 & Gốc Meta (rò rỉ) & 9\,248 & 59,65 & 31,35 (32,63) & 53,50 & 52,57 & 20,20 & $[29{,}08;\ 33{,}58]$ \\
+        Meta ViT-L/256 & Sửa neo khung CSV & 9\,249 & 34,12 & 14,60 (15,50) & 28,60 & 36,78 & 8,05$^*$ & $[13{,}08;\ 16{,}23]$ \\
+        Meta ViT-L/256 & Sạch theo mốc thời gian & 9\,281 & 30,16 & 12,75 (13,45) & 25,31 & 34,50 & 7,08 & $[11{,}24;\ 14{,}21]$ \\
         \hline
-        \texttt{frame\_fixed\_clean} & 292p & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        \texttt{frame\_fixed\_clean} & 1080p & 34,12 & 14,60 & 28,60 & 36,78 & -- \\
-        \hline
-        \texttt{strict\_pts\_clean} (0\% rò rỉ) & 292p & 29,94 & 11,78 & 24,12 & 32,47 & 6,03 \\
-        \texttt{strict\_pts\_clean} (0\% rò rỉ) & 1080p & 30,16 & 12,75 & 25,31 & 34,50 & 7,08 \\
+        Meta ViT-G/384 & Gốc Meta (rò rỉ) & 9\,248 & 64,09 & 37,88 (39,84) & 59,63 & 56,49 & 27,00 & $[35{,}35;\ 40{,}45]$ \\
+        Meta ViT-G/384 & Sửa neo khung CSV & 9\,249 & 28,57 & 13,50 (14,67) & 29,47 & 37,22 & 7,58 & $[12{,}04;\ 15{,}11]$ \\
+        Meta ViT-G/384 & Sạch theo mốc thời gian & 9\,281 & 24,45 & 11,83 (12,68) & 26,60 & 35,09 & 6,77 & $[10{,}45;\ 13{,}34]$ \\
         \hline
     \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} $^*$Tính trực tiếp từ tệp dự đoán đã lưu của chế độ sửa neo khung CSV theo cùng quy tắc tích lũy $20\%$ lớp đuôi (chênh lệch do hòa hạng ở lớp tần suất $23$ không quá $0{,}05$ điểm phần trăm).
 \end{table}
 
-\begin{itemize}[label={--}, itemsep=2pt]
-    \item \textbf{Rò rỉ tương lai là yếu tố chi phối ($\approx -18{,}6$\,pp):} Trên cùng $9\,236$ sự kiện hợp lệ ở $1080$p, chuyển từ \texttt{orig\_meta} sang \texttt{strict\_pts\_clean} làm Action R@5 giảm từ $31{,}38\%$ xuống $12{,}77\%$ ($-18{,}61$\,pp) và Action Acc@5 giảm từ $59{,}63\%$ xuống $30{,}22\%$ ($-29{,}41$\,pp), xuất phát từ $90{,}09\%$ clip chồng lấn trên video $59{,}94$\,fps.
-    \item \textbf{Độ phân giải không phải nút thắt chính:} Nâng từ $292$p lên $1080$p chỉ cộng $+0{,}97$\,pp Action R@5 dưới giao thức sạch ($11{,}78\% \rightarrow 12{,}75\%$), dù giúp lớp đuôi ($+1{,}05$\,pp) và singleton ($5{,}0\% \rightarrow 5{,}83\%$) nhiều hơn lớp đầu ($+0{,}81$\,pp).
-    \item \textbf{Sharding 64-GPU chỉ gây nhiễu nhỏ:} Rơi $\approx 33\%$ và lặp $\approx 32\%$ mẫu làm lệch $+1{,}44$\,pp ở \texttt{orig\_meta} và chỉ $+0{,}25$\,pp ở \texttt{strict\_pts\_clean} (Bootstrap 95\% CI: $13{,}93\ [13{,}18;\ 14{,}65]$).
-\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/ek100_audit_3mode_1080p.png}
+    \vspace{0.15cm}
+    \caption[Biểu đồ kiểm toán ba chế độ trên nguồn gốc $1080$p (trực quan hóa Bảng~\ref{tab:ek100-audit-3mode}).]{Trực quan hóa kết quả kiểm toán ba chế độ trên nguồn gốc $1080$p của EPIC-KITCHENS-100: (a) diễn biến Action Recall@5 kèm khoảng tin cậy $95\%$ phân tầng hai giai đoạn không chệch của hai bộ thăm dò Meta ViT-L/256 và ViT-G/384; (b) mức sụt giảm đồng loạt trên cả năm chỉ số khi chuyển từ chế độ gốc Meta (rò rỉ) sang chế độ sạch theo mốc thời gian.}
+    \label{fig:ek100-table8-audit}
+\end{figure}
 
-\subsubsection{1.2. Kết quả huấn luyện lại probe AA sạch trên toàn bộ EK100}
-\indent\indent Probe cấu hình \texttt{compact} $6$ đầu huấn luyện trên $67\,217$ đoạn ($320$p $\le 30$\,fps, $20$ epoch, effective batch $128$, tổng thời gian $107{,}46$ giờ trên $1\times$ RTX 4090; kiểm định lấy mẫu chỉ $0{,}031\%$ chồng lấn, $99{,}85\%$ \texttt{strict\_pts\_ok}) hội tụ như Bảng~\ref{tab:ek100-retrain}.
+\indent\indent Bảng~\ref{tab:ek100-audit-3mode} và Hình~\ref{fig:ek100-table8-audit} cho thấy cả hai mốc công bố của Meta đều tái lập khớp trên nguồn gốc $1080$p ở chế độ gốc Meta ($31{,}35\%$ không che và $32{,}63\%$ có che mặt nạ so với mốc $32{,}7\%$ của ViT-L/256; $37{,}88\%$ không che và $39{,}84\%$ có che mặt nạ so với mốc $39{,}7\%$ của ViT-G/384). Tuy nhiên, khi loại bỏ rò rỉ tương lai bằng chế độ sạch theo mốc thời gian, Action R@5 giảm sâu xuống $12{,}75\%$ trên ViT-L/256 ($-18{,}61$ điểm phần trăm, $p = 0{,}0010$) và $11{,}83\%$ trên ViT-G/384 ($-26{,}01$ điểm phần trăm, $p = 0{,}0010$). Ngay cả ở chế độ sửa neo khung CSV, chỉ số vẫn cao hơn chế độ sạch từ $+1{,}67$ đến $+1{,}85$ điểm phần trăm do phần rò rỉ còn sót lại từ độ trượt tốc độ khung hình $59{,}94$\,fps.
+
+\indent\indent Đối chiếu kiểm định Bootstrap ghép cặp (tổng hợp chung cho Mục~1.1 và Mục~1.2 tại Bảng~\ref{tab:ek100-paired-bootstrap}) làm rõ hai phát hiện chính. Thứ nhất, rò rỉ tương lai là nguyên nhân áp đảo: trong phép kiểm tra phụ về độ phân giải dưới chế độ sạch, nâng từ nguồn $320$p lên $1080$p chỉ cộng thêm $+0{,}80$ điểm phần trăm trên ViT-L/256 ($11{,}95\% \rightarrow 12{,}75\%$) và $+0{,}97$ điểm phần trăm trên ViT-G/384 ($10{,}86\% \rightarrow 11{,}83\%$), tương đương mức $+0{,}97$ điểm phần trăm từ $292$p lên $1080$p trên ViT-L/256; còn cơ chế chia tải $64$ GPU chỉ gây chênh lệch $+0{,}25$ điểm phần trăm trên ViT-L/256, đều nhỏ hơn nhiều lần so với biên độ rò rỉ thời gian. Thứ hai, lợi thế mở rộng quy mô của ViT-G/384 so với ViT-L/256 ($+6{,}53$ điểm phần trăm dưới giao thức rò rỉ) không còn được duy trì khi đánh giá sạch theo mốc thời gian ($-0{,}92$ điểm phần trăm; cấp cụm video cho $p = 0{,}0010$ song cấp lớp phân tầng cho $p = 0{,}1099$, đồng thời chênh lệch động từ và danh từ đều chưa đạt ý nghĩa thống kê). Kết quả này gợi ý rằng phần lớn mức tăng của bộ khung quy mô lớn dưới giao thức cũ đến từ khả năng nhận diện khung hình mục tiêu bị lọt vào cửa sổ quan sát, thay vì nâng cao năng lực dự đoán trước khi hành động khởi phát.
+
+\subsubsection{1.2. Kết quả huấn luyện lại bộ thăm dò sạch trên toàn bộ EK100 và kiểm toán nguồn 1080p}
+\indent\indent Lưới sáu đầu thăm dò chú ý theo kiến trúc gốc của Meta gắn trên V-JEPA~2 ViT-L/16 đóng băng ở độ phân giải $256$ điểm ảnh được huấn luyện lại từ đầu trên toàn bộ $67\,217$ đoạn nguồn $320$p trong $20$ epoch, tiêu tốn $107{,}46$ giờ trên một GPU RTX~4090, với $99{,}85\%$ đoạn thỏa mãn nghiêm ngặt điều kiện không rò rỉ và chỉ $0{,}031\%$ chồng lấn. Trong sáu cấu hình tốc độ học và suy giảm trọng số, chỉ hai đầu dùng tốc độ học khởi tạo $3 \times 10^{-4}$ hội tụ tốt tại epoch thứ $19$, gồm đầu h2 đạt $14{,}95\%$ với hệ số suy giảm $10^{-3}$ và đầu h5 đạt $14{,}48\%$ với hệ số suy giảm $10^{-2}$, trong khi bốn đầu có tốc độ học thấp hơn dừng dưới $6{,}31\%$. Hình~\ref{fig:ek100-audit-retrain} trực quan hóa tiến trình hội tụ $20$ epoch cùng phân rã theo tần suất lớp, còn Bảng~\ref{tab:ek100-retrain} tổng hợp kết quả kiểm toán ba chế độ của trọng số tốt nhất trên nguồn gốc $1080$p.
 
 \begin{table}[H]
     \centering
-    \caption{Tiến trình huấn luyện probe sạch trên toàn bộ EK100 (\texttt{strict\_pts\_clean}, $320$p) và đối chiếu Meta $1080$p.}
+    \caption{Kết quả kiểm toán ba chế độ trên nguồn gốc $1080$p của trọng số tự huấn luyện sạch tốt nhất tại epoch thứ $19$ (đầu h2, gắn trên V-JEPA~2 ViT-L/16); giá trị trong ngoặc ở cột Action R@5 là kết quả có che mặt nạ lớp hợp lệ.}
     \label{tab:ek100-retrain}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{6pt}
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{ccccccc}
+    \setlength{\tabcolsep}{4.6pt}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{lccccccc}
         \hline
-        \textbf{Epoch / Mô hình}\rule{0pt}{14pt} & \textbf{Best Head} & \textbf{Train Loss} & \textbf{Train R@5} & \textbf{Val Exact-1x R@5} & \textbf{Val Masked R@5} & \textbf{Val Acc@5 (V / N)} \\
+        \textbf{Chế độ lấy mẫu (1080p)}\rule{0pt}{14pt} & \textbf{Số mẫu} & \textbf{Acc@5} & \textbf{Action R@5 (Masked)} & \textbf{Verb R@5} & \textbf{Noun R@5} & \textbf{Tail R@5} & \textbf{95\% CI (R@5)} \\
         \hline
-        Meta Official (1080p strict) & -- & -- & -- & 12,75 & 13,45 & 30,16 (73,5 / 54,0) \\
-        \hline
-        Ep 1 (320p) & h2 (3e-4 / 1e-3) & 4,907 & 0,23 & 0,35 & 0,48 & 2,89 (54,0 / 8,6) \\
-        Ep 5 (320p) & h5 (3e-4 / 1e-2) & 1,520 & 0,96 & 4,15 & 4,20 & 22,92 (76,9 / 38,5) \\
-        Ep 10 (320p) & h5 (3e-4 / 1e-2) & 1,364 & 3,56 & 7,58 & 7,84 & 30,29 (77,6 / 49,3) \\
-        Ep 15 (320p) & h2 (3e-4 / 1e-3) & 1,209 & 12,24 & 13,28 & 13,86 & 37,82 (80,0 / 55,4) \\
-        \textbf{Ep 19 (320p, Best)} & \textbf{h2 (3e-4 / 1e-3)} & \textbf{1,131} & \textbf{23,97} & \textbf{14,95} & \textbf{15,34} & \textbf{38,87 (80,9 / 56,8)} \\
-        Ep 20 (320p) & h2 (3e-4 / 1e-3) & 1,122 & 24,76 & 14,83 & 15,34 & 38,81 (81,0 / 56,7) \\
-        \hline
-        Audit cuối trên 1080p (\texttt{best\_head}) & h2 & -- & -- & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        Gốc Meta (rò rỉ) & 9\,248 & 37,72 & 14,24 (14,59) & 28,03 & 34,22 & 5,82 & $[12{,}72;\ 15{,}97]$ \\
+        Sửa neo khung CSV & 9\,249 & 40,22 & 15,23 (15,65) & 28,46 & 31,48 & 6,73 & $[13{,}56;\ 16{,}91]$ \\
+        \textbf{Sạch theo mốc thời gian} & \textbf{9\,281} & \textbf{39,21} & \textbf{14,88 (15,43)} & \textbf{28,00} & \textbf{30,13} & \textbf{7,00} & \textbf{$[13{,}07;\ 16{,}58]$} \\
         \hline
     \end{tabular}}
 \end{table}
 
-\indent\indent Probe sạch vượt Meta $1080$p $+2{,}20$\,pp Action R@5 ($14{,}95\%$ so với $12{,}75\%$) và $+8{,}71$\,pp Action Acc@5 ($38{,}87\%$ so với $30{,}16\%$). Khoảng cách Train--Val lớn ở các epoch cuối ($24{,}76\%$ so với $14{,}83\%$) cùng Noun R@5 còn thấp hơn bản $1080$p của Meta ($30{,}32\%$ so với $34{,}50\%$) củng cố động lực chuyển sang probe gọn nhẹ và loss đuôi dài ở họ V4--V5.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/ek100_audit_and_retrain.png}
+    \vspace{0.15cm}
+    \caption[Tiến trình hội tụ $20$ epoch và phân rã tần suất lớp trên nguồn gốc $1080$p của bộ thăm dò tự huấn luyện sạch.]{Kết quả huấn luyện lại bộ thăm dò sạch gắn trên V-JEPA~2 ViT-L/16 trên toàn bộ EK100: (a) đường cong hội tụ $20$ epoch trên nguồn $320$p đối chiếu với điểm kiểm toán sạch $1080$p tại epoch $19$ và hai mốc sạch của Meta; (b) phân rã Action Recall@5 trên nguồn gốc $1080$p ở chế độ sạch theo bốn nhóm tần suất lớp.}
+    \label{fig:ek100-audit-retrain}
+\end{figure}
 
-\subsubsection{1.3. Kiểm chứng tổng quát hóa kiến trúc V4--V5 trên \texttt{ek100\_dev\_80v} (\texttt{strict\_pts\_clean})}
-\indent\indent Vì một lượt huấn luyện đầy đủ trên toàn tập EK100 tốn $107{,}46$ giờ trên $1\times$ RTX 4090, đối chứng chéo chuỗi kiến trúc AA (\texttt{Linear/MeanPool}, \texttt{B0\_Meta}, \texttt{V4\_Core}, \texttt{V5A}, \texttt{V5B}, \texttt{V5+}) được thực hiện trên tập phân tầng \texttt{ek100\_dev\_80v} ($80$ video / $24{,}4$ giờ, phủ $97/97$ động từ và $287/289$ danh từ, $0$ trùng lặp tập val chính thức) bằng Colab Pro (Bảng~\ref{tab:ek100-v5b}).
+\indent\indent Theo diễn tiến hội tụ trên Hình~\ref{fig:ek100-audit-retrain}(a), đầu h5 có hệ số suy giảm trọng số lớn hơn là $10^{-2}$ duy trì lợi thế trong phần lớn giai đoạn đầu từ epoch thứ $2$ đến thứ $3$, thứ $5$ đến thứ $7$ và thứ $9$ đến thứ $14$, đạt $12{,}25\%$ tại epoch thứ $14$. Từ epoch thứ $15$ trở đi, khi tốc độ học suy giảm theo lịch trình cosin xuống thấp hơn $4{,}4 \times 10^{-5}$, đầu h2 với hệ số suy giảm trọng số $10^{-3}$ vượt lên và đạt đỉnh $14{,}95\%$ tại epoch thứ $19$. Trên cùng $9\,281$ đoạn hợp lệ của nguồn gốc $1080$p ở chế độ sạch theo mốc thời gian tại Bảng~\ref{tab:ek100-retrain}, chênh lệch giữa kết quả kiểm định trên nguồn $320$p là $14{,}95\%$ và kiểm toán trên nguồn gốc $1080$p là $14{,}88\%$ chỉ là $0{,}07$ điểm phần trăm, phản ánh mức bảo toàn hiệu năng tương đối sát khi chuyển từ dữ liệu huấn luyện hạ phân giải sang nguồn gốc. Dù khoảng tin cậy biên $[13{,}07;\ 16{,}58]$ giao nhau một phần với $[11{,}24;\ 14{,}21]$ của Meta ViT-L/256, kiểm định Bootstrap ghép cặp trên Bảng~\ref{tab:ek100-paired-bootstrap} ghi nhận mức tăng $+2{,}13$ điểm phần trăm có ý nghĩa thống kê với $p = 0{,}0020$ ở cấp lớp và $p = 0{,}0010$ ở cấp cụm video, đồng thời cao hơn Meta ViT-G/384 là $+3{,}05$ điểm phần trăm với $p = 0{,}0010$ ở cả hai phép kiểm định.
+
+\indent\indent Phép kiểm tra độ nhạy với rò rỉ tương lai tại Bảng~\ref{tab:ek100-retrain} cho thấy bộ thăm dò tự huấn luyện sạch đạt $14{,}24\%$ trên $9\,248$ đoạn hợp lệ của chế độ gốc Meta, thấp hơn mức $14{,}88\%$ trên $9\,281$ đoạn hợp lệ của chế độ sạch theo mốc thời gian. Khi tính toán ghép cặp trên đúng $9\,237$ đoạn hợp lệ chung giữa hai chế độ tại Bảng~\ref{tab:ek100-paired-bootstrap}, hai giá trị tương ứng là $14{,}26\%$ và $14{,}95\%$, tạo ra mức chênh $+0{,}69$ điểm phần trăm chưa có ý nghĩa thống kê với $p = 0{,}2709$ ở cấp lớp và $p = 0{,}1579$ ở cấp video. Mặc dù Recall@5 danh từ tăng từ $30{,}13\%$ lên $34{,}22\%$ do các khung hình mục tiêu lọt vào cửa sổ quan sát, chỉ số dự đoán hành động của bộ thăm dò tự huấn luyện không tăng vọt như biên độ $18{,}61$ đến $26{,}01$ điểm phần trăm quan sát được ở hai mô hình chính chủ Meta. Kết quả này nhất quán với giả thuyết rằng mô hình được huấn luyện trực tiếp trên đầu vào sạch ít phụ thuộc vào đường tắt khung hình tương lai hơn so với trọng số công khai vốn được tối ưu dưới giao thức có rò rỉ.
+
+\indent\indent Phân rã hiệu năng theo tần suất tại Hình~\ref{fig:ek100-audit-retrain}(b) cho thấy phần lớn mức cải thiện trên nguồn gốc $1080$p tập trung ở nhóm lớp phổ biến khi tăng từ $23{,}05\%$ lên $29{,}16\%$ và tăng nhẹ ở nhóm $360$ lớp đơn lẻ từ $5{,}83\%$ lên $6{,}39\%$, trong khi nhóm lớp đuôi giữ ở mức $7{,}00\%$, gần ngang mức $7{,}08\%$ của Meta ViT-L/256 và nhỉnh hơn mức $6{,}77\%$ của Meta ViT-G/384. Đồng thời, thực nghiệm bộc lộ ba nút thắt của việc giữ nguyên kiến trúc thăm dò nặng của Meta khi huấn luyện trực tiếp trên video giải mã từng lượt: hiện tượng quá khớp muộn khi Recall@5 tập huấn luyện đạt $24{,}76\%$ so với $14{,}83\%$ trên tập kiểm định tại epoch cuối, độ chính xác danh từ $30{,}13\%$ thấp hơn mức $34{,}50\%$ của Meta do chi tiết vật thể nhỏ bị suy giảm trên nguồn $320$p, và chi phí $107{,}46$ giờ tính toán cho một cấu hình duy nhất. Ba nút thắt này trực tiếp dẫn sang thiết kế bộ đệm đặc trưng đơn lượt cùng chuỗi mô hình thăm dò gọn nhẹ gắn trên V-JEPA~2.1 được đánh giá tại Mục~1.3.
 
 \begin{table}[H]
     \centering
-    \caption{Kết quả đối chứng xuyên miền chuỗi V4--V5 trên EK100 \texttt{dev80} (\texttt{strict\_pts\_clean}) [Điền số liệu sau khi chạy Colab].}
-    \label{tab:ek100-v5b}
+    \caption{Kiểm định Bootstrap ghép cặp trên nguồn gốc $1080$p giữa các chế độ lấy mẫu, quy mô bộ khung và bộ thăm dò tự huấn luyện sạch với $2\,000$ lượt lặp.}
+    \label{tab:ek100-paired-bootstrap}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{6pt}
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{llccccc}
+    \setlength{\tabcolsep}{4.8pt}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{lcccc}
         \hline
-        \textbf{Tập dữ liệu}\rule{0pt}{14pt} & \textbf{Mô hình AA} & \textbf{Params (M)} & \textbf{GFLOPs} & \textbf{Action R@5} & \textbf{Action Acc@5} & \textbf{Tail-class R@5} \\
+        \textbf{Phép so sánh ($B - A$, Action R@5)}\rule{0pt}{14pt} & \textbf{Số mẫu chung} & \textbf{$\Delta$ (pp)} & \textbf{95\% CI lớp ($p$)} & \textbf{95\% CI video ($p$)} \\
         \hline
-        EK100 \texttt{dev80} & \texttt{Linear/MeanPool} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        EK100 \texttt{dev80} & \texttt{B0\_Meta} & 49,35 & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        EK100 \texttt{dev80} & \texttt{V4\_Core} & 7,29 & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        EK100 \texttt{dev80} & \texttt{V5A} (4L+B-AGA) & 9,46 & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        EK100 \texttt{dev80} & \texttt{V5B\_MultiFuture\_CILA} & 9,46 & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        EK100 \texttt{dev80} & \texttt{V5+} (Cải tiến sau XAI) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        Meta ViT-L: Sạch theo mốc thời gian $-$ Gốc Meta (rò rỉ) & 9\,237 & $-18{,}61$ & $[-20{,}44;\ -16{,}84]$ (0,0010) & $[-21{,}49;\ -18{,}27]$ (0,0010) \\
+        Meta ViT-G: Sạch theo mốc thời gian $-$ Gốc Meta (rò rỉ) & 9\,237 & $-26{,}01$ & $[-28{,}09;\ -23{,}86]$ (0,0010) & $[-29{,}86;\ -25{,}68]$ (0,0010) \\
+        Tự huấn luyện ViT-L: Sạch theo mốc thời gian $-$ Gốc Meta & 9\,237 & $+0{,}69$ & $[-0{,}55;\ +2{,}00]$ (0,2709) & $[-0{,}28;\ +1{,}53]$ (0,1579) \\
+        \hline
+        ViT-G $-$ ViT-L (Gốc Meta, rò rỉ) & 9\,248 & $+6{,}53$ & $[+4{,}85;\ +8{,}12]$ (0,0010) & $[+5{,}28;\ +7{,}78]$ (0,0010) \\
+        ViT-G $-$ ViT-L (Sửa neo khung CSV) & 9\,249 & $-1{,}11$ & $[-2{,}31;\ +0{,}09]$ (0,0740) & $[-2{,}38;\ -0{,}60]$ (0,0010) \\
+        ViT-G $-$ ViT-L (Sạch theo mốc thời gian) & 9\,281 & $-0{,}92$ & $[-2{,}03;\ +0{,}20]$ (0,1099) & $[-2{,}06;\ -0{,}55]$ (0,0010) \\
+        \hline
+        Tự huấn luyện $-$ Meta ViT-L (Sạch theo mốc thời gian) & 9\,281 & $+2{,}13$ & $[+0{,}78;\ +3{,}52]$ (0,0020) & $[+1{,}55;\ +3{,}56]$ (0,0010) \\
+        Tự huấn luyện $-$ Meta ViT-G (Sạch theo mốc thời gian) & 9\,281 & $+3{,}05$ & $[+1{,}64;\ +4{,}61]$ (0,0010) & $[+2{,}65;\ +4{,}96]$ (0,0010) \\
+        Tự huấn luyện $-$ Meta ViT-L (Sửa neo khung CSV) & 9\,249 & $+0{,}62$ & $[-0{,}77;\ +1{,}97]$ (0,3748) & $[-0{,}36;\ +2{,}52]$ (0,1739) \\
+        Tự huấn luyện $-$ Meta ViT-G (Sửa neo khung CSV) & 9\,249 & $+1{,}73$ & $[+0{,}20;\ +3{,}24]$ (0,0280) & $[+0{,}99;\ +4{,}23]$ (0,0020) \\
         \hline
     \end{tabular}}
 \end{table}
+
+\subsubsection{1.3. Đối chứng chuỗi mô hình thăm dò gọn nhẹ trên V-JEPA~2.1 toàn bộ EK100}
+\indent\indent Thí nghiệm đối chứng sáu cấu hình gồm hai mô hình cơ sở chính chủ Meta là B0 dùng Sigmoid Focal Loss và B1 dùng Logit-Adjusted Cross-Entropy cùng bốn biến thể gọn nhẹ V4, V5B-2L, V6A và V6A-1Q gắn trên bộ khung đóng băng V-JEPA~2.1 ViT-L/16 ở độ phân giải $384$ điểm ảnh đã hoàn tất trên toàn bộ $67\,217$ đoạn huấn luyện và $9\,296$ đoạn kiểm định EK100 trong $20$ epoch với tổng thời gian $1\,590{,}4$ phút trên GPU RTX~4090. Toàn bộ đặc trưng cửa sổ ngữ cảnh $4{,}0$ giây tại $8$ khung hình mỗi giây (trích xuất đồng nhất từ nguồn video $320$p cho cả sáu mô hình; tác động độ phân giải tuyệt đối lên đầu vào $384$ điểm ảnh so với nguồn $1080$p ước lượng khoảng $+0{,}97$ điểm phần trăm theo kiểm chứng ViT-G/384 ở Mục~1.1) được lưu sẵn vào bộ đệm đơn lượt dưới ràng buộc của chế độ sạch theo mốc thời gian không rò rỉ để đảm bảo sáu mô hình được huấn luyện và đánh giá trên cùng một tập đặc trưng. Bảng~\ref{tab:ek100-full-vjepa21} trình bày đầy đủ chỉ số hiệu năng và chi phí đo cô lập của sáu mô hình, còn Hình~\ref{fig:ek100-full-vjepa21} trực quan hóa đường cong hội tụ $20$ epoch cùng biến thiên khi gây nhiễu đặc trưng ở Mục~4.3.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả đối chứng sáu mô hình thăm dò trên V-JEPA~2.1 toàn bộ EK100 với $9\,296$ đoạn kiểm định ở chế độ sạch theo mốc thời gian; mọi phép đo độ trễ và đỉnh VRAM được đo cô lập tại batch size bằng $1$.}
+    \label{tab:ek100-full-vjepa21}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{3.5pt}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{lccccc|ccccc}
+        \hline
+        \textbf{Mô hình (EK100 đầy đủ)}\rule{0pt}{14pt} & \textbf{Ep} & \textbf{TS (M)} & \textbf{s/ep} & \textbf{ms/clip} & \textbf{VRAM} & \textbf{Action R@5} & \textbf{Head / Tail} & \textbf{Verb / Noun} & \textbf{Top-5} & \textbf{Top-1} \\
+        \hline
+        B0 (Chính chủ Meta, Focal) & 10 & 53,39 & 949,3 & 3,80 & 404,2 & 14,33 & 27,07 / 7,34 & 29,78 / 29,59 & 35,97 & 16,00 \\
+        B1 (Chính chủ Meta, LA) & 10 & 53,39 & 942,5 & 3,99 & 404,2 & 17,64 & 27,67 / 12,13 & 38,92 / 34,82 & 31,98 & 13,62 \\
+        \hline
+        V4 (Lõi gọn nhẹ, $K=1$) & 14 & 8,64 & 80,7 & 1,81 & 84,4 & \textbf{20,37} & 31,36 / 14,34 & 36,93 / 36,53 & 35,67 & 15,66 \\
+        V5B-2L (ALF $[5,11]$, $K=4$) & 10 & 10,59 & 141,0 & 3,22 & 101,4 & 20,36 & 30,77 / 14,65 & 36,77 / 36,67 & 36,19 & 15,00 \\
+        V6A (ALiBi, $K=4$) & 10 & 10,59 & 139,1 & 3,25 & 101,4 & 19,55 & 31,24 / 13,13 & 37,75 / 37,18 & 35,68 & 14,85 \\
+        V6A-1Q (ALiBi, $K=1$) & 14 & 10,59 & 135,0 & 2,83 & 101,4 & 20,08 & 31,88 / 13,59 & 38,13 / 37,95 & 36,14 & 16,05 \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/ek100_full_vjepa21_v6.png}
+    \vspace{0.15cm}
+    \caption[Tiến trình hội tụ $20$ epoch và biến thiên khi gây nhiễu XAI của sáu mô hình trên V-JEPA~2.1 toàn bộ EK100.]{Kết quả sáu mô hình trên toàn bộ EK100 gắn bộ khung đóng băng V-JEPA~2.1 ViT-L/16 ở $384$ điểm ảnh: (a) đường cong Validation Action Mean-R@5 qua $20$ epoch, cho thấy hai mô hình Meta đạt đỉnh sớm ở epoch $10$ rồi suy giảm nhẹ do quá khớp; (b) mức thay đổi Action Mean-R@5 so với sạch dưới bốn phép gây nhiễu đặc trưng đơn lượt trên $9\,296$ đoạn kiểm định.}
+    \label{fig:ek100-full-vjepa21}
+\end{figure}
+
+\indent\indent Kết quả kiểm định Bootstrap ghép cặp phân tầng hai giai đoạn không chệch với $2\,000$ lượt lặp từ bộ đánh giá đơn lượt ghi nhận ba phát hiện chính. Thứ nhất, riêng việc thay hàm mất mát Sigmoid Focal trên B0 sang Logit-Adjusted Cross-Entropy trên B1 nâng Action Mean-R@5 thêm $+3{,}31$ điểm phần trăm với khoảng tin cậy $[+1{,}89;\ +4{,}75]$ và $p = 0{,}0010$, trong đó lớp đuôi tăng $+4{,}79$ điểm phần trăm. Tuy vậy, ngay cả khi dùng cùng hàm mất mát Logit-Adjusted, kiến trúc lõi tối giản V4 vẫn đạt $20{,}37\%$, cao hơn B1 thêm $+2{,}74$ điểm phần trăm với khoảng tin cậy $[+1{,}37;\ +4{,}15]$, $p = 0{,}0020$, lớp đuôi tăng $+2{,}21$ điểm phần trăm với $p = 0{,}0260$, đồng thời cao hơn B0 thêm $+6{,}04$ điểm phần trăm với khoảng tin cậy $[+4{,}44;\ +7{,}69]$ và $p = 0{,}0010$. Xét về tài nguyên, V4 giảm $6{,}2$ lần số tham số, $3{,}05$ lần số token hiệu dụng từ $2\,448$ xuống $802$, $4{,}8$ lần đỉnh VRAM suy luận, nhanh hơn $2{,}1$ lần khi suy luận đơn đoạn và nhanh hơn $11{,}8$ lần mỗi epoch huấn luyện so với B0. Tiến trình học trên Hình~\ref{fig:ek100-full-vjepa21}(a) lý giải một phần cách biệt này: hai bộ thăm dò $53{,}39$ triệu tham số quá khớp mạnh khi mất mát huấn luyện ở epoch $20$ rơi xuống $0{,}066$ trên B0 và $0{,}015$ trên B1 kéo theo Validation Top-5 của B0 giảm từ $35{,}97\%$ ở epoch $10$ xuống $29{,}02\%$ ở epoch $20$, trong khi mất mát của V4 giữ ở $3{,}653$ và Action R@5 ổn định tại $19{,}65\%$.
+
+\indent\indent Thứ hai, phép cắt bỏ giữa các biến thể gọn nhẹ không xác nhận lợi thế của các thành phần mở rộng. Bản hai tầng V5B-2L đạt $20{,}36\%$, gần như trùng khớp V4 với mức chênh $-0{,}01$ điểm phần trăm, khoảng tin cậy $[-1{,}41;\ +1{,}45]$ và $p = 0{,}9845$. Việc bổ sung độ dốc thời gian ALiBi trên V6A cho Action R@5 $19{,}55\%$, giảm $-0{,}81$ điểm phần trăm so với V5B-2L với $p = 0{,}2139$; riêng ở nhóm lớp đuôi, mức giảm $-1{,}52$ điểm phần trăm có khoảng tin cậy phân tầng không chệch $[-3{,}04;\ +0{,}17]$ và $p = 0{,}0710$, dừng ở mức xu hướng âm biên. Tương tự, V6A-1Q đạt $20{,}08\%$, không khác biệt có ý nghĩa thống kê so với V4 với mức chênh $-0{,}30$ điểm phần trăm và $p = 0{,}6367$. Các độ dốc ALiBi sau huấn luyện nằm ở [$0{,}072$; $0{,}166$; $0{,}284$; $0{,}368$; $0{,}516$; $0{,}598$] trên V6A và [$0{,}071$; $0{,}163$; $0{,}270$; $0{,}411$; $0{,}515$; $0{,}633$] trên V6A-1Q, lệch khỏi khởi tạo tuyến tính [$0{,}080$; $0{,}550$] tối đa $0{,}060$ đến $0{,}083$, nhiều hơn so với dữ liệu phòng máy nhưng chưa tạo ra cải thiện về độ chính xác. Thứ ba, trọng số cổng hợp nhất hai tầng trung gian $[5, 11]$ tính trung bình trên toàn bộ $9\,296$ đoạn kiểm định cho thấy hành vi đảo ngược so với phòng máy: V5B-2L dồn $72{,}7\%$ về tầng $11$ và $27{,}3\%$ về tầng $5$, V6A dồn $62{,}9\%$ về tầng $11$ và V6A-1Q dồn $62{,}5\%$ về tầng $11$, trái ngược với tỷ trọng xấp xỉ $100\%$ về tầng $5$ trên dữ liệu phòng máy tĩnh.

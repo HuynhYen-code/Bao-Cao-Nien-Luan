@@ -1,63 +1,92 @@
 % [Phân công chính: Phi Yên]
-\subsection{3. Kết quả Dự đoán sớm hành động (AA) trên bộ dữ liệu phòng máy}
+\subsection{3. Kết quả nhánh Dự đoán sớm hành động trên bộ dữ liệu phòng máy}
 
-\subsubsection{3.1. Kết quả tiền đề AA (V3 trên V-JEPA~2 @256px) so với Prior Markov}
-\indent\indent Thử nghiệm sớm V3 ($6$ video, $8$ nhãn, $n=459$ clip AA) cho thấy các probe lớn trên V-JEPA~2 @256px hầu như chỉ tiệm cận mô hình chuyển tiếp phi thị giác \texttt{Markov\_Prior} (Top-1 $0{,}673$, Macro-F1 $0{,}306$): \texttt{M0 Baseline} ($49{,}3$\,M) đạt Macro-F1 $0{,}406$ / Top-1 $0{,}647$, \texttt{M1 +L1} ($50{,}4$\,M) đạt $0{,}411$ / $0{,}675$, còn \texttt{M2 Full} ($50{,}4$\,M) tụt xuống $0{,}287$ do quá tham số. F1 các lớp đuôi hầu như bằng $0$.
-
-\subsubsection{3.2. Đối chứng toàn diện chuỗi \texttt{B0 $\rightarrow$ V5} và biên Pareto Hiệu năng $\times$ Chi phí}
-\indent\indent Bảng~\ref{tab:phongmay-v5-pareto} trình bày kết quả hoàn chỉnh trên mốc $18$ video (\texttt{448p\_8fps}, V-JEPA~2.1 @384px, NVIDIA L4, $3\,030$ clip train / $924$ clip val thuộc \texttt{N02, N07}, $0\%$ rò rỉ) kèm các dòng cập nhật cho tập chốt $20+$ giờ và \texttt{V5+}.
+\subsubsection{3.1. Kết quả tiền đề V3 và mốc đối chứng V5 trên $18$ phiên ghi hình}
+\indent\indent Trong vòng thử nghiệm tiền đề V3 trên $6$ phiên ghi hình với $8$ nhãn hành vi và $459$ đoạn dự đoán sớm, các bộ thăm dò dung lượng lớn gần $49{,}3$ đến $50{,}4$ triệu tham số gắn trên V-JEPA~2 ở độ phân giải $256$ điểm ảnh chỉ tiệm cận mô hình chuyển tiếp phi thị giác Markov có độ chính xác Top-1 là $0{,}673$ và Macro-F1 là $0{,}306$: mô hình cơ sở M0 đạt Macro-F1 $0{,}406$, biến thể M1 đạt $0{,}411$, còn M2 suy giảm xuống $0{,}287$ với điểm F1 ở các lớp hiếm gần bằng không. Khi nâng cấp lên bộ khung V-JEPA~2.1 ở độ phân giải $384$ điểm ảnh trên mốc sơ bộ $18$ video thuộc $8$ chủ thể với $3\,030$ đoạn huấn luyện và $924$ đoạn kiểm định thuộc hai chủ thể N02 và N07 không rò rỉ thời gian, nhóm mô hình gọn nhẹ V4 và V5 cho thấy hiệu quả rõ rệt về chi phí tính toán như trình bày tại Bảng~\ref{tab:phongmay-v5-pareto}.
 
 \begin{table}[H]
     \centering
-    \caption{Đối chứng Hiệu năng $\times$ Chi phí tính toán của chuỗi V5-AA trên phòng máy (NVIDIA L4; Primary $n=616$, Benchmark 1\,s $n=308$).}
+    \caption{Kết quả mốc sơ bộ chuỗi V5-AA trên $18$ video thuộc $8$ chủ thể với độ phân giải $448$p tại $8$ khung hình mỗi giây trên GPU NVIDIA L4; nhóm chính gồm $616$ đoạn ở $\tau_a \in \{0{,}25;\ 0{,}50\}$ giây và nhóm đối chiếu $1{,}00$ giây gồm $308$ đoạn.}
     \label{tab:phongmay-v5-pareto}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{4pt}
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{lcccccc|cccccc}
+    \setlength{\tabcolsep}{3.8pt}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{lccccc|cccccc}
         \hline
-        \textbf{Mô hình AA}\rule{0pt}{14pt} & \textbf{Params} & \textbf{Tokens} & \textbf{GFLOPs} & \textbf{s/ep} & \textbf{ms/clip} & \textbf{VRAM} & \textbf{Macro-F1} & \textbf{Tail-6} & \textbf{Core-3} & \textbf{BalAcc} & \textbf{Cross-F1} & \textbf{F1@1s} \\
+        \textbf{Mô hình (18 video)}\rule{0pt}{14pt} & \textbf{TS (M)} & \textbf{Token} & \textbf{GFLOPs} & \textbf{s/ep} & \textbf{VRAM} & \textbf{Macro-F1} & \textbf{Tail-6} & \textbf{Core-3} & \textbf{BalAcc} & \textbf{Cross-F1} & \textbf{F1@1s} \\
         \hline
-        \texttt{Markov\_Prior} & 0,00 & -- & -- & -- & -- & -- & 0,277 & 0,167 & 0,497 & 0,290 & 0,305 & 0,277 \\
-        \texttt{B0\_Meta} (Focal) & 49,35 & 9\,792 & 1958,6 & 483,5 & 46,5 & 11\,321 & 0,477 & 0,431 & 0,569 & 0,518 & 0,537 & 0,365 \\
-        \texttt{B1\_Meta} (+LA) & 49,35 & 9\,792 & 1958,6 & 484,6 & 46,8 & 11\,321 & 0,486 & 0,444 & 0,569 & 0,547 & 0,507 & 0,297 \\
-        \texttt{V4\_Core} & 7,29 & 3\,190 & 12,9 & 28,8 & 6,7 & 1\,653 & 0,484 & 0,453 & 0,544 & 0,503 & 0,506 & 0,360 \\
-        \texttt{V5A} (4L+B-AGA) & 9,46 & 3\,190 & 17,9 & 44,6 & 9,4 & 2\,340 & 0,513 & 0,460 & \textbf{0,619} & 0,566 & \textbf{0,584} & 0,330 \\
-        \texttt{V5B} (MF+CILA) & 9,46 & 3\,190 & 17,9 & 45,1 & 9,8 & 2\,340 & \textbf{0,531} & \textbf{0,518} & 0,559 & 0,574 & 0,559 & 0,352 \\
-        \texttt{V5C} (Dual-AGA) & 11,10 & 3\,190 & 19,6 & 48,2 & 11,2 & 2\,363 & 0,483 & 0,439 & 0,572 & 0,508 & 0,502 & 0,309 \\
-        \texttt{V5Full} (3-Seed) & 33,30 & 3\,190 & 19,6 & 149,3 & 33,5 & 2\,363 & \textbf{0,536} & \textbf{0,524} & 0,560 & \textbf{0,614} & 0,560 & \textbf{0,412} \\
-        \hline
-        \texttt{Linear/MeanPool} (20+h) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        \texttt{V5B / V5+} (20+h Chốt) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        Markov (phi thị giác) & 0,00 & -- & -- & -- & -- & 0,277 & 0,167 & 0,497 & 0,290 & 0,305 & 0,277 \\
+        B0 (Chính chủ Meta) & 49,35 & 9\,792 & 1\,958,6 & 483,5 & 11\,321 & 0,477 & 0,431 & 0,569 & 0,518 & 0,537 & 0,365 \\
+        B1 (Meta, Logit-Adj) & 49,35 & 9\,792 & 1\,958,6 & 484,6 & 11\,321 & 0,486 & 0,444 & 0,569 & 0,547 & 0,507 & 0,297 \\
+        V4 (Lõi gọn nhẹ) & 7,29 & 3\,190 & 12,9 & 28,8 & 1\,653 & 0,484 & 0,453 & 0,544 & 0,503 & 0,506 & 0,360 \\
+        V5A (4L và B-AGA) & 9,46 & 3\,190 & 17,9 & 44,6 & 2\,340 & 0,513 & 0,460 & 0,619 & 0,566 & 0,584 & 0,330 \\
+        V5B (MF và CILA) & 9,46 & 3\,190 & 17,9 & 45,1 & 2\,340 & 0,531 & 0,518 & 0,559 & 0,574 & 0,559 & 0,352 \\
+        V5C (Dual-AGA) & 11,10 & 3\,190 & 19,6 & 48,2 & 2\,363 & 0,483 & 0,439 & 0,572 & 0,508 & 0,502 & 0,309 \\
+        V5Full (tổ hợp 3 seed) & 33,30 & 3\,190 & 19,6 & 149,3 & 2\,363 & 0,536 & 0,524 & 0,560 & 0,614 & 0,560 & 0,412 \\
         \hline
     \end{tabular}}
 \end{table}
 
-\indent\indent Biến thể đơn hạt giống \textbf{\texttt{V5B\_MultiFuture\_CILA}} ($9{,}46$\,M tham số) đạt biên Pareto nổi bật: vượt \texttt{B0\_Meta} tới $+5{,}44$\,pp Macro-F1 ($0{,}531$ so với $0{,}477$) và $+8{,}65$\,pp Tail-6 F1 ($0{,}518$ so với $0{,}431$), giảm \textbf{109$\times$ GFLOPs} ($17{,}9$ so với $1\,958{,}6$), tăng tốc huấn luyện \textbf{10,7$\times$} và giảm \textbf{4,8$\times$ VRAM}. Khi gộp $3$ hạt giống, \texttt{V5Full} đạt đỉnh Macro-F1 $0{,}536$, Top-1 $0{,}791$ và F1@1.0s $0{,}412$.
+\indent\indent Dù V5B đạt Macro-F1 $0{,}531$ và Tail-6 F1 $0{,}518$ đồng thời giảm $109$ lần GFLOPs so với B0 ở mốc sơ bộ, khoảng tin cậy Bootstrap $95\%$ của tập kiểm định chỉ gồm $2$ chủ thể rất rộng: tổ hợp $3$ hạt giống V5Full có Macro-F1 $0{,}536$ với khoảng tin cậy $[0{,}396;\ 0{,}607]$ và Tail-6 F1 $0{,}524$ với khoảng tin cậy $[0{,}313;\ 0{,}633]$. Ở mốc này, một số kỹ thuật thử nghiệm bổ sung cũng không mang lại cải thiện gồm cơ chế chú ý kép V5C tụt về $0{,}483$, tinh chỉnh tách biệt biểu diễn làm giảm V5B từ $0{,}531$ xuống $0{,}504$, và hậu xử lý tiên nghiệm Markov làm giảm V5Full từ $0{,}536$ xuống $0{,}515$. Giới hạn cỡ mẫu hai chủ thể kiểm định chính là lý do đề tài mở rộng sang bộ dữ liệu sạch $20{,}82$ giờ và kiểm định chéo $5$ phần trên $13$ chủ thể độc lập.
 
-\subsubsection{3.3. Phân tích theo tầm dự đoán, chủ thể (\texttt{N02} vs. \texttt{N07}) và \texttt{LOSO-CV}}
+\subsubsection{3.2. Sàng lọc Pha~1 và đối chứng kiểm định chéo $5$ phần trên $13$ chủ thể độc lập}
+\indent\indent Ở Pha~1 trên tập kiểm định cố định $4$ chủ thể gồm N02, N07, N08 và N11 với cửa sổ $2{,}0$ giây tại $8$ khung hình mỗi giây và hai tầng trung gian $[5, 11]$, bảy cấu hình được sàng lọc trong cùng điều kiện tối ưu. Hai biến thể chứa nhánh phụ nhận dạng hành động hiện tại tách rời V6B và điều chuẩn loại bỏ $12\%$ token không gian V6C lần lượt đạt Macro-F1 $0{,}5642$ và $0{,}5707$, thấp hơn mô hình cơ sở B0 đạt $0{,}5740$, bản tham chiếu V5B-2L đạt $0{,}5743$ và bản lõi gọn V4 đạt $0{,}5770$, nên được loại bỏ sau Pha~1; hai cấu hình đứng đầu Pha~1 là V6A đạt $0{,}6199$ và biến thể truy vấn đơn kèm đầu phụ V6D đạt $0{,}6129$. Đáng lưu ý, khi toàn bộ kho đặc trưng được nạp vào bộ nhớ RAM, thời gian huấn luyện mỗi epoch của nhóm gọn nhẹ chỉ từ $26{,}1$ đến $44{,}0$ giây so với $293{,}2$ giây của B0.
+
+\indent\indent Sau khi loại V6B và V6C, năm mô hình cốt lõi được đưa nguyên vẹn sang đánh giá chính thức Pha~2 theo giao thức kiểm định chéo $5$ phần độc lập trên $13$ chủ thể sạch gồm $2\,097$ sự kiện tương ứng $4\,194$ đoạn ở hai tầm dự đoán chính $\tau_a \in \{0{,}25;\ 0{,}50\}$ giây và $2\,097$ đoạn ở tầm đối chiếu $\tau_a = 1{,}00$ giây. Toàn bộ chỉ số hiệu năng gộp ngoài mẫu và chi phí cô lập trên GPU L4 được trình bày tại Bảng~\ref{tab:phongmay-v6-5fold}.
+
 \begin{table}[H]
     \centering
-    \caption{Macro-F1 / Tail-6 F1 theo tầm dự đoán $\tau_a$ và phân rã theo chủ thể Val (\texttt{N02} so với \texttt{N07}).}
-    \label{tab:phongmay-horizon-subj}
+    \caption{Kết quả kiểm định chéo $5$ phần của năm mô hình nhánh AA trên bộ dữ liệu phòng máy $13$ chủ thể sạch gồm $2\,097$ sự kiện; số đo độ trễ và đỉnh VRAM được đo cô lập ở batch size bằng $1$.}
+    \label{tab:phongmay-v6-5fold}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{6pt}
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{lccccc}
+    \setlength{\tabcolsep}{3.1pt}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{lcccc|cccccccc}
         \hline
-        \textbf{Mô hình AA}\rule{0pt}{14pt} & \textbf{$\tau_a=0{,}25$\,s (F1 / T6)} & \textbf{$\tau_a=0{,}50$\,s (F1 / T6)} & \textbf{$\tau_a=1{,}00$\,s (F1 / T6)} & \textbf{N02 F1 (506)} & \textbf{N07 F1 (110)} \\
+        \textbf{Mô hình AA}\rule{0pt}{14pt} & \textbf{TS (M)} & \textbf{Token} & \textbf{ms} & \textbf{VRAM} & \textbf{Macro-F1} & \textbf{TB $\pm$ ĐLC} & \textbf{Tail-6} & \textbf{Core-3} & \textbf{BalAcc} & \textbf{Top-1} & \textbf{Cross-F1} & \textbf{PC / Lap} \\
         \hline
-        \texttt{B0\_Meta} & 0,522 / 0,480 & 0,417 / 0,361 & 0,365 / 0,306 & 0,510 & 0,301 \\
-        \texttt{B1\_Meta+LA} & 0,525 / 0,492 & 0,442 / 0,389 & 0,297 / 0,204 & 0,523 & 0,325 \\
-        \texttt{V4\_Core} & 0,505 / 0,468 & 0,454 / 0,427 & 0,360 / 0,304 & 0,457 & 0,383 \\
-        \texttt{V5A} & 0,545 / 0,484 & 0,473 / 0,426 & 0,330 / 0,264 & 0,535 & 0,330 \\
-        \texttt{V5B} & \textbf{0,558} / \textbf{0,547} & 0,505 / 0,489 & 0,352 / 0,288 & 0,563 & 0,321 \\
-        \texttt{V5C} & 0,465 / 0,398 & 0,494 / 0,469 & 0,309 / 0,221 & 0,508 & \textbf{0,384} \\
-        \texttt{V5Full} (3-Seed) & 0,542 / 0,529 & \textbf{0,530} / \textbf{0,519} & \textbf{0,412} / \textbf{0,381} & \textbf{0,582} & 0,360 \\
-        \hline
-        \texttt{LOSO-CV} / \texttt{V5+} (20+h) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        B0 (Chính chủ Meta) & 49,35 & 5\,184 & 16,18 & 464,5 & 0,5323 & 0,4823 $\pm$ 0,1024 & 0,4817 & 0,6336 & 0,5089 & 0,7170 & 0,5513 & 0,527 / 0,474 \\
+        V4 (Lõi gọn nhẹ) & 7,29 & 2\,030 & 6,70 & 101,3 & 0,5563 & 0,5020 $\pm$ 0,0889 & 0,5104 & 0,6482 & 0,5537 & 0,7325 & 0,5708 & 0,556 / 0,508 \\
+        V5B-2L (ALF, $K=4$) & 9,25 & 2\,030 & 9,41 & 123,6 & 0,5101 & 0,4713 $\pm$ 0,0791 & 0,4561 & 0,6181 & 0,5017 & 0,7127 & 0,5203 & 0,507 / 0,429 \\
+        V6A (ALiBi, $K=4$) & 9,25 & 2\,030 & 10,25 & 123,6 & 0,5610 & 0,5098 $\pm$ 0,0857 & 0,5095 & 0,6640 & 0,5451 & 0,7358 & 0,5739 & 0,560 / 0,508 \\
+        V6A-1Q (ALiBi, $K=1$) & 9,24 & 2\,030 & 9,61 & 123,6 & 0,5725 & 0,5119 $\pm$ 0,0819 & 0,5464 & 0,6249 & 0,5641 & 0,7296 & 0,5842 & 0,538 / 0,561 \\
         \hline
     \end{tabular}}
 \end{table}
 
-\indent\indent Khoảng tin cậy Bootstrap 95\% ở mốc $18$ video cho \texttt{V5Full} là $\text{Macro-F1} = 0{,}536\ [0{,}396;\ 0{,}607]$ và $\text{Tail-6 F1} = 0{,}524\ [0{,}313;\ 0{,}633]$. Việc chốt dữ liệu $20+$ giờ kèm chạy đa hạt giống / \texttt{LOSO-CV} (paired bootstrap $p$-value) sẽ thu hẹp khoảng tin cậy này và kiểm chứng mức khắc phục \texttt{use\_phone} (hiện F1 $0{,}00$--$0{,}21$) cũng như domain shift trên \texttt{N07}.
+\indent\indent Khác với thứ hạng của Pha~1, khi mở rộng ra toàn bộ $13$ chủ thể độc lập, biến thể truy vấn đơn V6A-1Q đạt Macro-F1 gộp cao nhất ở mức $0{,}5725$ và Tail-6 F1 đạt $0{,}5464$, theo sau là V6A bốn truy vấn đạt $0{,}5610$, bản lõi gọn V4 đạt $0{,}5563$, mô hình cơ sở B0 đạt $0{,}5323$ và V5B-2L đạt $0{,}5101$. Ở chi phí suy luận cô lập, cả bốn biến thể gọn đều nhanh hơn B0 từ $1{,}6$ đến $2{,}4$ lần, giảm số tham số từ $5{,}3$ đến $6{,}8$ lần và giảm đỉnh VRAM từ $3{,}8$ đến $4{,}6$ lần. Thời gian huấn luyện trung bình một epoch của V5B-2L, V6A và V6A-1Q lần lượt là $39{,}4$, $43{,}8$ và $42{,}6$ giây so với $114{,}9$ giây của B0; riêng con số $258{,}7$ giây ghi nhận trên V4 bị nhiễu do phần lớn phần kiểm định của mô hình này chạy trên phiên Colab bị đọc trực tiếp từ bộ đệm ổ đĩa thay vì RAM.
+
+\indent\indent Tuy nhiên, phép kiểm định Bootstrap ghép cặp theo cụm $2\,097$ sự kiện với $2\,000$ lượt lặp đặt ra giới hạn chặt chẽ cho việc quy kết cải tiến phương pháp. Trước hết, V6A vượt bản tham chiếu trực tiếp V5B-2L tới $+0{,}0509$ Macro-F1 với khoảng tin cậy $[+0{,}0177;\ +0{,}0858]$ và $p = 0{,}004$, còn V6A-1Q vượt B0 về Tail-6 F1 thêm $+0{,}0647$ với khoảng tin cậy $[+0{,}0066;\ +0{,}1240]$ và $p = 0{,}031$, song chênh lệch Macro-F1 so với B0 là $+0{,}0402$ có $p = 0{,}054$ chưa vượt ngưỡng $0{,}05$. Quan trọng hơn, khi đặt hai biến thể ALiBi đối chiếu trực tiếp với kiến trúc lõi tối giản V4 chỉ có $7{,}29$ triệu tham số, chênh lệch Macro-F1 của V6A chỉ là $+0{,}0047$ với khoảng tin cậy $[-0{,}0270;\ +0{,}0386]$ và $p = 0{,}740$, còn của V6A-1Q là $+0{,}0162$ với khoảng tin cậy $[-0{,}0175;\ +0{,}0495]$ và $p = 0{,}349$. Thậm chí V4 còn vượt V5B-2L thêm $+0{,}0462$ Macro-F1 với $p = 0{,}003$. Do đó, trên dữ liệu phòng máy $13$ chủ thể hiện có, thành phần thiên kiến thời gian ALiBi và thiết kế bốn truy vấn chưa tạo được cách biệt có ý nghĩa thống kê so với kiến trúc lõi gọn V4.
+
+\subsubsection{3.3. Phân tích theo tầm dự báo, biến thiên giữa các phần kiểm định và chẩn đoán tham số cổng}
+\indent\indent Bảng~\ref{tab:phongmay-v6-horizon} và Hình~\ref{fig:phongmay-v6-aa} phân rã hiệu năng dự đoán sớm theo ba tầm thời gian $\tau_a \in \{0{,}25;\ 0{,}50;\ 1{,}00\}$ giây cùng từng phần kiểm định riêng lẻ trên $13$ chủ thể. Mức suy giảm khi kéo dài tầm dự báo diễn ra nhất quán ở mọi mô hình: Macro-F1 của V6A-1Q giảm từ $0{,}6175$ ở $0{,}25$ giây xuống $0{,}5244$ ở $0{,}50$ giây và $0{,}4176$ ở $1{,}00$ giây, còn của V4 giảm từ $0{,}5807$ xuống $0{,}5320$ và $0{,}4200$. Riêng ở tầm xa nhất $1{,}00$ giây, V6A giữ mức cao nhất là $0{,}4528$, song toàn bộ các mô hình đều bị giảm sút mạnh trên các lớp đòi hỏi dự báo trước khi chạm vật thể nhỏ như tra cứu tài liệu với F1 từ $0{,}022$ đến $0{,}250$, uống nước từ $0{,}114$ đến $0{,}307$ và sử dụng điện thoại từ $0{,}336$ đến $0{,}444$.
+
+\begin{table}[H]
+    \centering
+    \caption{Phân rã Macro-F1 theo từng phần kiểm định và theo ba tầm dự đoán sớm trên bộ dữ liệu phòng máy $13$ chủ thể sạch với $2\,097$ sự kiện.}
+    \label{tab:phongmay-v6-horizon}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{4.0pt}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{lccccc|ccc}
+        \hline
+        \textbf{Mô hình AA}\rule{0pt}{14pt} & \textbf{Phần 1} & \textbf{Phần 2} & \textbf{Phần 3} & \textbf{Phần 4} & \textbf{Phần 5} & \textbf{0,25\,s (F1/T6)} & \textbf{0,50\,s (F1/T6)} & \textbf{1,00\,s (F1/T6)} \\
+        \hline
+        B0 (Chính chủ Meta) & 0,4805 & 0,4381 & 0,6172 & 0,3189 & 0,5568 & 0,5725 / 0,5328 & 0,4903 / 0,4279 & 0,4129 / 0,3387 \\
+        V4 (Lõi gọn nhẹ) & 0,5078 & 0,4862 & 0,5548 & 0,3473 & 0,6138 & 0,5807 / 0,5387 & 0,5320 / 0,4818 & 0,4200 / 0,3586 \\
+        V5B-2L (ALF, $K=4$) & 0,4331 & 0,4873 & 0,5457 & 0,3387 & 0,5515 & 0,5429 / 0,4948 & 0,4766 / 0,4162 & 0,4306 / 0,3779 \\
+        V6A (ALiBi, $K=4$) & 0,5415 & 0,4609 & 0,6118 & 0,3690 & 0,5658 & 0,5860 / 0,5432 & 0,5367 / 0,4769 & 0,4528 / 0,3994 \\
+        V6A-1Q (ALiBi, $K=1$) & 0,5553 & 0,4447 & 0,5630 & 0,3883 & 0,6080 & 0,6175 / 0,6125 & 0,5244 / 0,4758 & 0,4176 / 0,3634 \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/phongmay_v6_aa_13subj.png}
+    \vspace{0.15cm}
+    \caption[Biến thiên Macro-F1 qua $5$ phần kiểm định và theo tầm dự đoán của nhánh V6-AA trên $13$ chủ thể.]{Kết quả nhánh AA trên bộ dữ liệu phòng máy $13$ chủ thể sạch: (a) đối chiếu Macro-F1 qua từng phần kiểm định và giá trị gộp ngoài mẫu, nổi bật sự sụt giảm ở Phần~4 vốn chỉ phủ $6$ trên $9$ lớp; (b) đường cong suy giảm Macro-F1 gộp theo ba tầm dự đoán sớm $0{,}25$, $0{,}50$ và $1{,}00$ giây.}
+    \label{fig:phongmay-v6-aa}
+\end{figure}
+
+\indent\indent Ba chẩn đoán sau phản biện được ghi nhận trực tiếp từ số liệu nội tại của Pha~2. Thứ nhất, độ lệch chuẩn Macro-F1 giữa năm phần kiểm định lên tới $0{,}079$ đến $0{,}102$, lớn hơn rõ so với khoảng cách trung bình giữa các mô hình từ $0{,}005$ đến $0{,}051$; đặc biệt Phần~4 chỉ chứa hai chủ thể N01 và N06 thiếu ba lớp hành vi gồm viết ghi chú, tra cứu tài liệu và gục đầu nghỉ nên điểm rơi xuống $0{,}319$ đến $0{,}388$, trong khi Phần~3 và Phần~5 đạt $0{,}546$ đến $0{,}617$. Thứ hai, sáu độ dốc suy giảm thời gian ALiBi sau huấn luyện chỉ dừng ở [$0{,}0825$; $0{,}1828$; $0{,}2829$; $0{,}3856$; $0{,}4763$; $0{,}5822$] ở V6A và [$0{,}0834$; $0{,}1856$; $0{,}2894$; $0{,}3874$; $0{,}4749$; $0{,}5722$] ở V6A-1Q, xê dịch không quá $0{,}033$ so với khởi tạo tuyến tính [$0{,}080$; $0{,}550$]. Điều này bác bỏ cách diễn giải rằng mô hình đã tự khám phá ra một quy luật độ dốc xuyên miền; thực chất thành phần này hoạt động gần như một thiên kiến cố định. Thứ ba, tương tự nhánh AC, cổng hợp nhất hai tầng trung gian của V5B-2L, V6A và V6A-1Q đều bão hòa về tầng nông thứ năm với tỷ trọng $[1{,}0000;\ 0{,}0001]$ cùng $\gamma_{\text{ml}}$ từ $0{,}1136$ đến $0{,}1488$, trong khi hệ số dịch chuyển tiềm ẩn $\gamma_{\text{disp}}$ giữ rất gần không trong khoảng $[-0{,}0006;\ +0{,}0001]$. Một lần nữa, do các mô hình đều được huấn luyện trên cấu trúc $[5, 11]$ cộng $23$, giả thuyết rút gọn hẳn xuống chỉ gồm tầng $5$ và tầng $23$ cần được kiểm chứng bằng phép cắt bỏ huấn luyện riêng ở nghiên cứu tiếp theo.

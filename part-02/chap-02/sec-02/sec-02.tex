@@ -115,7 +115,7 @@ trong đó $M = 2$ là số tầng trung gian và $\gamma_{\text{ml}}$ là hệ 
     H_{\text{enc}} \leftarrow H_{\text{enc}} + \gamma_{\text{mata}}\, W_{\text{pw}}\!\left(\operatorname{GELU}\!\left(\operatorname{LN}\!\left(\operatorname{DWConv1d}_{k=3}(H_{\text{enc}} + E_{\text{pos}})\right)\right)\right).
     \label{eq:mata}
 \end{equation}
-Việc khởi tạo $\gamma_{\text{mata}} = 0$ giúp khối bắt đầu như một ánh xạ đồng nhất ở giai đoạn đầu huấn luyện, bảo toàn biểu diễn gốc từ nền V-JEPA~2.1 rồi mới mở dần đóng góp thích nghi thời gian. Cấu trúc nhánh cộng thặng dư của Khối 3 được minh họa tại Hình~\ref{fig:mata-block}.
+Việc khởi tạo $\gamma_{\text{mata}} = 0$ giúp khối bắt đầu như một ánh xạ đồng nhất ở giai đoạn đầu huấn luyện, bảo toàn biểu diễn gốc từ nền V-JEPA~2.1 rồi mới mở dần đóng góp thích nghi thời gian. Trên miền EK100 đầy đủ, khối thích nghi thời gian được cài đặt ở dạng rút gọn gồm tích chập sâu một chiều $k=3$, chuẩn hóa lớp và cổng thặng dư khởi tạo bằng $0$ (lược bỏ $E_{\text{pos}}$, GELU và $W_{\text{pw}}$). Cấu trúc nhánh cộng thặng dư của Khối 3 được minh họa tại Hình~\ref{fig:mata-block}.
 
 \begin{figure}[H]
     \centering

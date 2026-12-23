@@ -1,5 +1,5 @@
 % [Phân công chính: Phi Yên]
-\subsection{3. Áp dụng kiến trúc lõi cho nhận dạng và dự đoán sớm hành động}
+\subsection{3. Thiết kế hai nhánh nhận dạng và dự đoán sớm}
 
 \indent\indent Trên nền năm khối xử lý lõi ở Mục~2, mục này trình bày các điều chỉnh đặc thù khi triển khai cho từng bài toán và đối chiếu tổng hợp với mô hình cơ sở.
 
@@ -16,18 +16,18 @@
 trong đó $\tilde{p}_c(t)$ là xác suất sau làm mượt của lớp $c$ tại thời điểm $t$, $\hat{p}_c(t)$ là xác suất thô và $\Delta t = 2{,}0$ giây là bước trượt. Các thước đo trực tuyến gồm mAP trên $9$ lớp trước và sau lọc mượt, Macro-F1 trên $10$ lớp và tỉ lệ báo động giả từ nền sang sử dụng điện thoại.
 
 \subsubsection{3.2. Nhánh dự đoán sớm hành động}
-\indent\indent Đối với bài toán dự đoán sớm hành động AA tại các tầm dự báo $0{,}25$, $0{,}50$ và $1{,}00$ giây~\cite{furnari2020rolling,girdhar2021anticipative}, ngoài nhánh trái dùng chung ở Mục~2, hệ thống kích hoạt thêm nhánh phải của Hình~\ref{fig:ch2-arch} dựa trên trọn vẹn $1\,664$ chiều đầu ra của bộ dự đoán tương lai V-JEPA~2.1 thay vì cắt về $1\,024$ chiều như mô hình cơ sở. Trên bộ dữ liệu phòng máy, nhánh mở rộng này giảm tổng số token xử lý từ $5\,184$ xuống $2\,030$ token với kích thước từ $7{,}29$ đến $9{,}25$ triệu tham số cho $9$ lớp hành vi. Trên toàn bộ EPIC-KITCHENS-100 với cửa sổ $4{,}0$ giây và hạ mẫu không gian hệ số $2$, tổng số token giảm từ $2\,448$ xuống $802$ token với kích thước từ $8{,}64$ đến $10{,}59$ triệu tham số, dự đoán đồng thời $97$ động từ, $300$ danh từ và $3\,806$ hành động tổ hợp tại tầm $\tau_a = 1{,}00$ giây. Nhánh phải bổ sung đúng ba thành phần đặc thù:
+\indent\indent Đối với bài toán dự đoán sớm hành động AA tại các tầm dự báo $0{,}25$, $0{,}50$ và $1{,}00$ giây~\cite{furnari2020rolling,girdhar2021anticipative}, ngoài nhánh trái dùng chung ở Mục~2, hệ thống kích hoạt thêm nhánh phải của Hình~\ref{fig:ch2-arch} dựa trên trọn vẹn $1\,664$ chiều đầu ra của bộ dự đoán tương lai V-JEPA~2.1 thay vì cắt về $1\,024$ chiều như mô hình cơ sở. Trên bộ dữ liệu phòng máy, nhánh mở rộng này giảm tổng số token xử lý từ $5\,184$ xuống $2\,030$ token với kích thước từ $7{,}29$ đến $9{,}25$ triệu tham số cho $9$ lớp hành vi. Trên toàn bộ EK100 với cửa sổ $4{,}0$ giây và hạ mẫu không gian hệ số $2$, tổng số token giảm từ $2\,448$ xuống $802$ token với kích thước từ $8{,}64$ đến $10{,}59$ triệu tham số, dự đoán đồng thời $97$ động từ, $300$ danh từ và $3\,806$ hành động tổ hợp tại tầm $\tau_a = 1{,}00$ giây. Nhánh phải bổ sung đúng ba thành phần đặc thù:
 \begin{itemize}[label={--}, itemsep=2pt]
     \item Đồng bộ mặt nạ nén không gian: Áp dụng cùng tập chỉ số vị trí không gian giữ lại từ khối nén của bộ mã hóa sang luồng dự đoán tương lai để duy trì sự căn hàng theo tọa độ giữa quá khứ và tương lai.
     \item Tăng cường độ dịch chuyển tiềm ẩn: Cộng thặng dư độ lệch giữa đặc trưng dự đoán tương lai với lát cắt không gian cuối cùng ngay trước khoảng dự báo $\tau_a$ nhằm nhấn mạnh thay đổi động học sắp khởi phát.
     \item Chú ý soi ngược từ tương lai về quá khứ: Dùng trực tiếp token dự đoán tương lai làm truy vấn chú ý chéo ngược về chuỗi token quá khứ của bộ mã hóa để liên kết trạng thái dự báo với các vùng bàn tay và vật thể tương tác trước đó.
 \end{itemize}
 
-\indent\indent Bảng~\ref{tab:aa-probe-ladder} tổng hợp toàn bộ thang biến thể đối chứng nhánh AA được triển khai và báo cáo tại Chương~3, phân biệt rõ số tham số thực tế giữa bộ dữ liệu phòng máy (PM) và toàn bộ EPIC-KITCHENS-100 (EK100).
+\indent\indent Bảng~\ref{tab:aa-probe-ladder} tổng hợp toàn bộ thang biến thể đối chứng nhánh AA được triển khai và báo cáo tại Chương~3, phân biệt rõ số tham số thực tế giữa bộ dữ liệu phòng máy (PM) và toàn bộ EK100.
 
 \begin{table}[H]
     \centering
-    \caption{Thang biến thể đối chứng nhánh Dự đoán sớm hành động AA trên bộ dữ liệu phòng máy và EPIC-KITCHENS-100 đầy đủ.}
+    \caption{Thang biến thể đối chứng nhánh Dự đoán sớm hành động AA trên bộ dữ liệu phòng máy và EK100 đầy đủ.}
     \label{tab:aa-probe-ladder}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{4.5pt}

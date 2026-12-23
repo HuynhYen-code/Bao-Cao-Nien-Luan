@@ -110,7 +110,57 @@ trong đó $M = 2$ là số tầng trung gian và $\gamma_{\text{ml}}$ là hệ 
     \label{fig:halotok-demo}
 \end{figure}
 
-\indent\indent Khối 3 -- Thích nghi thời gian theo trục chuỗi: Sau bước nén, biểu diễn được cộng mã hóa vị trí thời gian học được rồi đưa qua một tầng tích chập sâu một chiều kích thước $3$ dọc trục thời gian theo dạng cộng thặng dư khởi tạo bằng $0$ nhằm tăng cường liên kết động học giữa các bước thời gian kế tiếp.
+\indent\indent Khối 3 -- Thích nghi thời gian theo trục chuỗi: Sau bước nén không-thời gian, các lát cắt quá khứ xa và gần có khoảng cách thời gian không đồng đều nên mô hình cần tăng cường liên kết động học cục bộ giữa các bước kế tiếp trước khi giải mã chú ý chéo. Biểu diễn đầu vào $H_{\text{enc}}$ trước hết được cộng với mã hóa vị trí thời gian học được $E_{\text{pos}}$ nhằm xác định rõ thứ tự trước sau theo trục thời gian. Tiếp đó, một tầng tích chập sâu một chiều kích thước cửa sổ $k = 3$ chạy độc lập trên từng vị trí không gian dọc trục thời gian, cho phép mỗi bước tổng hợp thông tin từ hai bước lân cận liền kề mà vẫn giữ nguyên cấu trúc không gian. Đầu ra đi qua chuẩn hóa lớp, hàm kích hoạt phi tuyến GELU và tầng chiếu điểm tuyến tính $W_{\text{pw}}$ để trộn thông tin giữa các kênh đặc trưng $384$ chiều, rồi cộng thặng dư với hệ số vô hướng học được $\gamma_{\text{mata}}$ khởi tạo bằng $0$:
+\begin{equation}
+    H_{\text{enc}} \leftarrow H_{\text{enc}} + \gamma_{\text{mata}}\, W_{\text{pw}}\!\left(\operatorname{GELU}\!\left(\operatorname{LN}\!\left(\operatorname{DWConv1d}_{k=3}(H_{\text{enc}} + E_{\text{pos}})\right)\right)\right).
+    \label{eq:mata}
+\end{equation}
+Việc khởi tạo $\gamma_{\text{mata}} = 0$ giúp khối bắt đầu như một ánh xạ đồng nhất ở giai đoạn đầu huấn luyện, bảo toàn biểu diễn gốc từ nền V-JEPA~2.1 rồi mới mở dần đóng góp thích nghi thời gian. Cấu trúc nhánh cộng thặng dư của Khối 3 được minh họa tại Hình~\ref{fig:mata-block}.
+
+\begin{figure}[H]
+    \centering
+    \adjustbox{max width=\textwidth}{
+    \begin{tikzpicture}[x=1cm, y=1cm, >=stealth,
+        box/.style={draw, rounded corners=3pt, line width=0.85pt, align=center, font=\footnotesize, inner sep=4pt, minimum height=0.95cm}
+    ]
+        \definecolor{colin}{RGB}{235,239,245}
+        \definecolor{colinbd}{RGB}{90,108,130}
+        \definecolor{colenc}{RGB}{217,232,248}
+        \definecolor{colencbd}{RGB}{44,107,170}
+        \definecolor{colpred}{RGB}{252,232,213}
+        \definecolor{colpredbd}{RGB}{214,120,30}
+        \definecolor{colac}{RGB}{220,240,228}
+        \definecolor{colacbd}{RGB}{46,139,87}
+
+        % Dau vao
+        \node[box, fill=colin, draw=colinbd, minimum width=1.65cm] (hin) at (0, 0) {Đầu vào\\$H_{\text{enc}}$};
+
+        % Nhanh phu thich nghi thoi gian
+        \node[box, fill=colenc, draw=colencbd, minimum width=2.05cm] (pos) at (2.4, 0) {Cộng vị trí\\thời gian $E_{\text{pos}}$};
+        \node[box, fill=colenc, draw=colencbd, minimum width=2.25cm] (dwc) at (5.0, 0) {Tích chập sâu 1D\\cửa sổ $k = 3$};
+        \node[box, fill=colenc, draw=colencbd, minimum width=2.1cm] (lng) at (7.6, 0) {Chuẩn hóa lớp\\và GELU};
+        \node[box, fill=colpred, draw=colpredbd, minimum width=2.15cm] (pw) at (10.15, 0) {Chiếu điểm $W_{\text{pw}}$\\và nhân $\gamma_{\text{mata}}$};
+
+        % Nut cong thang du va dau ra
+        \node[draw, circle, fill=colac, draw=colacbd, line width=0.9pt, inner sep=2pt, font=\small] (add) at (12.0, 0) {$+$};
+        \node[box, fill=colac, draw=colacbd, minimum width=1.7cm] (hout) at (13.6, 0) {Đầu ra\\$H_{\text{enc}}$ mới};
+
+        % Mui ten nhanh chinh
+        \draw[->, line width=0.85pt, color=colencbd] (hin.east) -- (pos.west);
+        \draw[->, line width=0.85pt, color=colencbd] (pos.east) -- (dwc.west);
+        \draw[->, line width=0.85pt, color=colencbd] (dwc.east) -- (lng.west);
+        \draw[->, line width=0.85pt, color=colpredbd] (lng.east) -- (pw.west);
+        \draw[->, line width=0.85pt, color=colacbd] (pw.east) -- (add.west);
+        \draw[->, line width=0.85pt, color=colacbd] (add.east) -- (hout.west);
+
+        % Duong ket noi tat (skip connection)
+        \draw[->, line width=0.85pt, color=colinbd] (hin.north) -- ++(0, 0.55) -| (add.north);
+        \node[font=\scriptsize, text=colinbd!90!black, fill=white, inner sep=2pt] at (6.0, 1.02) {Nhánh tắt bảo toàn biểu diễn gốc từ nền đóng băng};
+    \end{tikzpicture}}
+    \vspace{0.12cm}
+    \caption{Sơ đồ khối thích nghi thời gian theo trục chuỗi với nhánh tắt cộng thặng dư khởi tạo bằng $0$.}
+    \label{fig:mata-block}
+\end{figure}
 
 \indent\indent Khối 4 -- Giải mã chú ý chéo có thiên kiến thời gian và tổng hợp truy vấn: Khối giải mã dùng cơ chế chú ý chéo đa đầu~\cite{vaswani2017attention} kèm thiên kiến độ tin cậy thời gian cộng vào điểm chú ý tại mỗi bước thời gian $t$. Bên cạnh dạng đối xứng chặn dưới tại $-4{,}0$, kiến trúc hỗ trợ dạng suy giảm đơn điệu theo khoảng cách đến khung hình gần nhất lấy cảm hứng từ ALiBi~\cite{press2022train} trên từng đầu chú ý $h$:
 \begin{equation}

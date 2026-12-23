@@ -4,7 +4,7 @@
 \indent\indent Trên nền năm khối xử lý lõi ở Mục~2, mục này trình bày các điều chỉnh đặc thù khi triển khai cho từng bài toán và đối chiếu tổng hợp với mô hình cơ sở.
 
 \subsubsection{3.1. Nhánh nhận dạng hành động}
-\indent\indent Do bài toán nhận dạng hành động AC quan sát trực tiếp hành vi đang diễn ra, nhánh AC chỉ sử dụng nhánh trái bộ mã hóa của Hình~\ref{fig:ch2-arch} mà không kích hoạt bộ dự đoán tương lai. Bước nén bảo toàn chuyển động cắt giảm từ $4\,608$ xuống $1\,734$ token ở chế độ đoạn và từ $1\,152$ xuống $438$ token ở chế độ liên tục, đưa kích thước mô hình về $6{,}33$ đến $6{,}80$ triệu tham số, nhỏ hơn khoảng $7{,}6$ đến $8{,}1$ lần so với mô hình cơ sở. Chương~3 đánh giá bốn biến thể đối chứng gồm B0 chính chủ Meta ($51{,}45$ triệu tham số), V4-AC lõi gọn chỉ dùng tầng cuối ($6{,}33$ triệu tham số), V6-AC đối xứng hợp nhất hai tầng $[5, 11]$ ($6{,}80$ triệu tham số) và V6-AC ALiBi bổ sung thiên kiến suy giảm thời gian ($6{,}80$ triệu tham số). Nhánh AC được đánh giá qua hai chế độ:
+\indent\indent Do bài toán nhận dạng hành động AC quan sát trực tiếp hành vi đang diễn ra, nhánh AC chỉ sử dụng nhánh trái bộ mã hóa của Hình~\ref{fig:ch2-arch} mà không kích hoạt bộ dự đoán tương lai. Bước nén bảo toàn chuyển động cắt giảm từ $4\,608$ xuống $1\,734$ token ở chế độ đoạn và từ $1\,152$ xuống $438$ token ở chế độ liên tục, đưa kích thước mô hình về $6{,}33$ đến $6{,}80$ triệu tham số, nhỏ hơn khoảng $7{,}6$ đến $8{,}1$ lần so với mô hình cơ sở. Chương~3 đánh giá bốn biến thể đối chứng gồm Meta-Focal chính chủ Meta ($51{,}45$ triệu tham số), CTP-AC lõi gọn chỉ dùng tầng cuối ($6{,}33$ triệu tham số), CTP-AC+ALF hợp nhất hai tầng $[5, 11]$ với TRS đối xứng ($6{,}80$ triệu tham số) và CTP-AC+ALF+ALiBi bổ sung thiên kiến suy giảm thời gian ($6{,}80$ triệu tham số). Nhánh AC được đánh giá qua hai chế độ:
 \begin{itemize}[label={--}, itemsep=2pt]
     \item Phân loại đoạn hành động: Đánh giá trên $2\,096$ sự kiện hợp lệ theo $5$ phần kiểm định độc lập chủ thể tại Bảng~\ref{tab:phongmay-5fold}, giữ nguyên lưới $24 \times 24$ token mỗi lát cắt, ánh xạ sang một nhãn đơn trong $9$ hành vi mục tiêu và đo bằng Macro-F1 gộp ngoài mẫu, điểm F1 nhóm hành vi hiếm, độ chính xác cân bằng và độ chính xác Top-1.
     \item Nhận dạng liên tục theo cửa sổ trượt: Quét cửa sổ $2{,}0$ giây dọc toàn bộ video của $4$ chủ thể kiểm định trong tập chia cố định với bước trượt $6{,}0$ giây khi huấn luyện và $2{,}0$ giây khi đánh giá, hạ mẫu không gian hệ số $2$ về lưới $12 \times 12$ token. Cửa sổ nhận nhãn hành vi khi tỉ lệ chồng lấn đạt tối thiểu $50\%$ và nhận lớp nền thứ $10$ là IDLE trong trường hợp còn lại. Mô hình gọn nhẹ huấn luyện bằng softmax trên $10$ lớp đơn nhãn, còn chỉ số mAP khi đánh giá đối chiếu với nhãn đa nhãn của từng cửa sổ; xác suất đầu ra được làm mượt nhân quả bằng trung bình trượt mũ:
@@ -34,23 +34,23 @@ trong đó $\tilde{p}_c(t)$ là xác suất sau làm mượt của lớp $c$ t�
     \renewcommand{\arraystretch}{1.22}
     \begin{tabular}{llccc}
         \hline
-        \textbf{Phiên bản AA}\rule{0pt}{14pt} & \textbf{Thành phần cốt lõi} & \textbf{Tham số (PM / EK)} & \textbf{Hàm mất mát} & \textbf{Phạm vi đánh giá} \\
+        \textbf{Mô hình AA}\rule{0pt}{14pt} & \textbf{Thành phần cốt lõi} & \textbf{Tham số (PM / EK)} & \textbf{Hàm mất mát} & \textbf{Phạm vi đánh giá} \\
         \hline
         Markov & Ma trận $P(a_{\text{next}} \mid a_{\text{prev}})$ & Phi thị giác & Laplace Prior & PM 18v \\
-        B0 & Pooler chính chủ Meta ($1\,024$-D, 4 khối) & 49,35M / 53,39M & Sigmoid Focal & PM 18v, PM 13ct, EK100 \\
-        B1 & Pooler chính chủ Meta ($1\,024$-D, 4 khối) & 49,35M / 53,39M & Logit-Adj CE & PM 18v, EK100 \\
-        V4 & $384$-D, Halo, MATA, TRS, Disp ($K=1$) & 7,29M / 8,64M & Logit-Adj CE & PM 18v, PM 13ct, EK100 \\
-        V5A & V4 + hợp nhất 4 tầng + B-AGA ($K=1$) & 9,46M / -- & Logit-Adj CE & PM 18v \\
-        V5B & V4 + hợp nhất 4 tầng + B-AGA ($K=4$) & 9,46M / -- & CILA Loss & PM 18v \\
-        V5C & V5B + Dual-AGA + đầu phụ Stay/Trans & 11,10M / -- & CILA + Aux CE & PM 18v \\
-        V5B-2L & V4 + ALF $[5,11]$ + B-AGA ($K=4$) & 9,25M / 10,59M & CILA Loss & PM 13ct, EK100 \\
-        V6A & V5B-2L + ALiBi-TRS ($K=4$) & 9,25M / 10,59M & CILA Loss & PM 13ct, EK100 \\
-        V6A-1Q & V6A với $K=1$ & 9,24M / 10,59M & CILA Loss & PM 13ct, EK100 \\
-        V6B & V6A + nhánh hiện tại rời ($\lambda_{\text{curr}}=0{,}20$) & -- / -- & CILA + $0{,}20$\,CE & PM Pha~1 \\
-        V6C & V6B + loại $12\%$ token + nhiễu $0{,}02$ & -- / -- & CILA ($\tau_{\text{la}}{=}0{,}40$) + $0{,}20$\,CE & PM Pha~1 \\
-        V6D & V6B với $K=1$ & -- / -- & CILA + $0{,}20$\,CE & PM Pha~1 \\
+        Meta-Focal & Pooler chính chủ Meta ($1\,024$-D, 4 khối) & 49,35M / 53,39M & Sigmoid Focal & PM 18v, PM 13ct, EK100 \\
+        Meta-LA & Pooler chính chủ Meta ($1\,024$-D, 4 khối) & 49,35M / 53,39M & Logit-Adj CE & PM 18v, EK100 \\
+        CTP-Core & $384$-D, Halo, MATA, TRS, Disp ($K=1$) & 7,29M / 8,64M & Logit-Adj CE & PM 18v, PM 13ct, EK100 \\
+        CTP+4L-1Q & CTP-Core + hợp nhất 4 tầng + B-AGA ($K=1$) & 9,46M / -- & Logit-Adj CE & PM 18v \\
+        CTP+4L-4Q & CTP-Core + hợp nhất 4 tầng + B-AGA ($K=4$) & 9,46M / -- & CILA Loss & PM 18v \\
+        CTP+DualAGA & CTP+4L-4Q + Dual-AGA + đầu phụ Stay/Trans & 11,10M / -- & CILA + Aux CE & PM 18v \\
+        CTP+ALF-4Q & CTP-Core + ALF $[5,11]$ + B-AGA ($K=4$) & 9,25M / 10,59M & CILA Loss & PM 13ct, EK100 \\
+        CTP+ALiBi-4Q & CTP+ALF-4Q + ALiBi-TRS ($K=4$) & 9,25M / 10,59M & CILA Loss & PM 13ct, EK100 \\
+        CTP+ALiBi-1Q & CTP+ALiBi-4Q với $K=1$ & 9,24M / 10,59M & CILA Loss & PM 13ct, EK100 \\
+        CTP+AuxCurr & CTP+ALiBi-4Q + nhánh hiện tại rời ($\lambda_{\text{curr}}=0{,}20$) & -- / -- & CILA + $0{,}20$\,CE & PM Pha~1 \\
+        CTP+TokenDrop & CTP+AuxCurr + loại $12\%$ token + nhiễu $0{,}02$ & -- / -- & CILA ($\tau_{\text{la}}{=}0{,}40$) + $0{,}20$\,CE & PM Pha~1 \\
+        CTP+AuxCurr-1Q & CTP+AuxCurr với $K=1$ & -- / -- & CILA + $0{,}20$\,CE & PM Pha~1 \\
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} Số tham số cột EK được đo trên toàn bộ EK100 ($3\,806$ lớp hành động); các biến thể V6B, V6C và V6D chỉ được sàng lọc ở Pha~1 ($4$ chủ thể kiểm định) trước kiểm định chéo $5$ phần.
+    \raggedright\footnotesize\textit{Ghi chú:} Số tham số cột EK được đo trên toàn bộ EK100 ($3\,806$ lớp hành động); các biến thể CTP+AuxCurr, CTP+TokenDrop và CTP+AuxCurr-1Q chỉ được sàng lọc ở Pha~1 ($4$ chủ thể kiểm định) trước kiểm định chéo $5$ phần.
 \end{table}

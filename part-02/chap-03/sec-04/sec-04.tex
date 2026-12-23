@@ -1,33 +1,68 @@
 % [Phân công chính: Kiệt chủ trì khung & AC-XAI | Phối hợp: Phi Yên phần AA-XAI]
 \subsection{4. Kết quả phân tích giải thích hộp trắng XAI nhân quả}
 
-\indent\indent Nhằm đảm bảo tính nhất quán tuyệt đối giữa dữ liệu huấn luyện, cấu trúc hai tầng trung gian $[5, 11]$ và các mô hình chốt sau phản biện, mục này chỉ trình bày kết quả của vòng phân tích giải thích hộp trắng thế hệ V6 mới theo cấu trúc đối chiếu ba tầng từ bộ khung V-JEPA~2.1 đóng băng~\cite{murlabadia2026vjepa2_1}, mô hình cơ sở chính chủ Meta đến mô hình gọn nhẹ chốt. Đường ống kiểm định nhân quả đơn lượt trên kho đệm đặc trưng toàn bộ EK100 đã hoàn tất trên RTX~4090, trong khi sổ tay phân tích ba tầng trên bộ dữ liệu phòng máy $13$ chủ thể vẫn đang chờ thực thi trên Google Colab L4 và được để trống sẵn khung trình bày.
+\indent\indent Nhằm kiểm tra xem các mô hình có thực sự khai thác tín hiệu động học theo thời gian và vùng tương tác bàn tay cùng vật thể hay chỉ dựa vào bối cảnh tĩnh, mục này trình bày kết quả kiểm định giải thích hộp trắng XAI nhân quả đối chiếu ba tầng từ bộ khung V-JEPA~2.1 đóng băng~\cite{murlabadia2026vjepa2_1}, hai mô hình cơ sở chính chủ Meta đến bốn biến thể gọn nhẹ CTP. Toàn bộ hai đường ống đều đã hoàn tất: kiểm định đối chiếu trên tập kiểm định cố định $4$ chủ thể Pha~1 của bộ dữ liệu phòng máy gồm $1\,827$ đoạn thuộc $609$ sự kiện kèm phép đo nhạy cảm che khuất cấp điểm ảnh trên $45$ đoạn, và kiểm định nhân quả mức đặc trưng đơn lượt trên kho đệm $9\,296$ đoạn của toàn bộ EK100.
 
 \subsubsection{4.1. Chẩn đoán biểu diễn nền V-JEPA~2.1 và hình học đặc trưng trên $13$ chủ thể}
-\indent\indent Phân tích tầng nền trên tập kiểm định độc lập chủ thể của bộ dữ liệu phòng máy $20{,}82$ giờ tập trung vào hai chỉ số: bản đồ thành phần chính dày đặc Dense PCA qua bốn tầng độ sâu $[5, 11, 17, 23]$ để quan sát mức độ tách biệt giữa tay, vật thể nhỏ và nền bàn tĩnh, cùng hệ số Silhouette~\cite{rousseeuw1987silhouettes} và độ thuần khiết $1$-NN theo nhãn hành động đối chiếu với danh tính chủ thể và nhóm thiết bị máy tính để bàn với máy tính xách tay. Số liệu thực tế sẽ được điền sau khi thực thi sổ tay chẩn đoán V6 trên Google Colab L4.
+\indent\indent Hình~\ref{fig:phongmay-xai-pca} trực quan hóa bản đồ thành phần chính dày đặc Dense PCA qua bốn tầng độ sâu $[5, 11, 17, 23]$ trên bốn hành vi khác nhau của bộ dữ liệu phòng máy. Tỷ lệ phương sai giải thích giảm dần theo độ sâu từ $41{,}55\%$ ở tầng nông thứ năm xuống $28{,}21\%$ ở tầng $11$, $27{,}79\%$ ở tầng $17$ và $24{,}40\%$ ở tầng cuối $23$. Ở tầng nông thứ năm, biên dạng cơ thể, bàn tay và đồ vật trên bàn tách biệt rõ thành các mảng màu mạch lạc so với phông nền tường và màn hình tĩnh; càng đi sâu lên tầng $17$ và $23$, biểu diễn trở nên phân tán hơn khi tổng hợp ngữ cảnh toàn cục qua nhiều lớp tự chú ý.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/phongmay_xai_dense_pca.png}
+    \vspace{0.15cm}
+    \caption[Bản đồ Dense PCA đa tầng trên V-JEPA~2.1 đóng băng cho bốn hành vi phòng máy.]{Trực quan hóa Dense PCA ba thành phần chính đầu tiên tại bốn tầng độ sâu $[5, 11, 17, 23]$ của bộ khung V-JEPA~2.1 ViT-L/16 đóng băng kèm khung hình RGB gốc và tỷ lệ phương sai giải thích.}
+    \label{fig:phongmay-xai-pca}
+\end{figure}
+
+\indent\indent Định lượng hình học không gian biểu diễn trước bộ thăm dò trên $1\,827$ đoạn thuộc $4$ chủ thể kiểm định Pha~1 cho thấy đặc trưng thô của V-JEPA~2.1 phân cụm rất mạnh theo danh tính chủ thể và loại thiết bị thay vì hành động: đầu ra bộ mã hóa có hệ số Silhouette~\cite{rousseeuw1987silhouettes} đạt $+0{,}4277$ theo chủ thể và $+0{,}2363$ theo thiết bị nhưng âm ở mức $-0{,}2302$ theo hành động, đi kèm độ thuần khiết $1$-NN đạt $100\%$ theo chủ thể, $100\%$ theo thiết bị và $98{,}14\%$ theo hành động; đầu ra bộ dự đoán tương lai thể hiện xu hướng tương tự với Silhouette $+0{,}3745$ theo chủ thể, $+0{,}2402$ theo thiết bị và $-0{,}2659$ theo hành động. Sau khi đi qua bộ thăm dò như thể hiện tại Hình~\ref{fig:phongmay-xai-quant}(a), thứ tự phân cụm đảo chiều rõ rệt: CTP-Core đẩy Silhouette hành động lên $+0{,}2141$, kéo Silhouette chủ thể về $-0{,}0044$ và hạ $1$-NN chủ thể xuống $68{,}86\%$; Meta-LA đạt mức khử danh tính tương đương với $+0{,}2365$, $-0{,}0362$ và $68{,}64\%$; trong khi Meta-Focal vẫn duy trì $1$-NN chủ thể rất cao ở mức $92{,}61\%$ và Silhouette chủ thể $+0{,}0438$. Điều này gợi ý phần lớn hiệu ứng giảm phụ thuộc danh tính chủ thể đến từ hàm mất mát Logit-Adjusted cân bằng lớp kết hợp với bộ thăm dò hơn là riêng kiến trúc CTP.
 
 \subsubsection{4.2. Kết quả kiểm định nhân quả đối chiếu ba tầng trên bộ dữ liệu phòng máy}
-\indent\indent Bảng~\ref{tab:xai-v6-phongmay} là khung tổng hợp bốn phép kiểm định nhân quả~\cite{adebayo2018sanity,petsiuk2018rise} chạy song song trên cùng tập đoạn kiểm định của bộ dữ liệu phòng máy $13$ chủ thể sạch cho mô hình cơ sở B0 và B1, kiến trúc lõi gọn V4 và bản tham chiếu hai tầng V5B-2L. Khi thực thi phép đo xóa và chèn không gian cấp điểm ảnh, bộ mã hóa và bộ dự đoán đóng băng chỉ chạy một lượt cho mỗi mức che phủ và dùng chung đặc trưng đầu ra cho toàn bộ mô hình đối chiếu.
+\indent\indent Bảng~\ref{tab:xai-v6-phongmay} tổng hợp kết quả bốn phép kiểm định nhân quả~\cite{adebayo2018sanity,petsiuk2018rise} cho đủ sáu mô hình trên cùng tập $1\,827$ đoạn kiểm định Pha~1 gồm $609$ sự kiện, đi kèm biểu đồ tổng hợp định lượng bốn phần tại Hình~\ref{fig:phongmay-xai-quant} và bản đồ nhạy cảm che khuất cấp điểm ảnh tại Hình~\ref{fig:phongmay-xai-occ}.
 
 \begin{table}[H]
     \centering
-    \caption{Khung tổng hợp kết quả kiểm định hộp trắng XAI đối chiếu trên bộ dữ liệu phòng máy $13$ chủ thể sạch; số liệu chờ điền sau khi chạy thực nghiệm trên Google Colab L4.}
+    \caption{Kết quả kiểm định hộp trắng XAI đối chiếu sáu mô hình trên tập kiểm định cố định $4$ chủ thể Pha~1 của bộ dữ liệu phòng máy ($1\,827$ đoạn, $609$ sự kiện); cột Del / Ins Gap đo trên $45$ đoạn cấp điểm ảnh và cột Adebayo đo trên $64$ đoạn.}
     \label{tab:xai-v6-phongmay}
     \adjustbox{max width=\textwidth}{
-    \setlength{\tabcolsep}{4.2pt}
+    \setlength{\tabcolsep}{3.3pt}
     \renewcommand{\arraystretch}{1.24}
-    \begin{tabular}{llcccc}
+    \begin{tabular}{lcccccccc}
         \hline
-        \textbf{Phép kiểm định XAI}\rule{0pt}{14pt} & \textbf{Chỉ số chính} & \textbf{B0 (Meta)} & \textbf{B1 (Meta, LA)} & \textbf{V4 (Lõi gọn)} & \textbf{V5B-2L} \\
+        \textbf{Mô hình (Phòng máy)}\rule{0pt}{14pt} & \textbf{F1 sạch} & \textbf{$\Delta$ Đảo / Xáo} & \textbf{$\Delta$ Tĩnh} & \textbf{$\Delta$ Tắt DĐ} & \textbf{TT cuối} & \textbf{Del / Ins Gap} & \textbf{Act / Subj 1-NN} & \textbf{Adebayo (F1 / $\rho$)} \\
         \hline
-        Test 1: Nhiễu thời gian & $\Delta$F1 (đảo / xáo / tĩnh) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        Test 2: Nhánh tương lai & $\Delta$F1 (tắt dự đoán / dịch chuyển) & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        Test 3: Trung thực không gian & Chênh lệch AUC xóa / chèn & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        Test 4: Hình học và phản chứng & Action/Subject 1-NN, Spearman $\rho$ & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
-        Nội tại cổng và chú ý & Tỷ trọng dự đoán, HaloTok, ALF & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} & \texttt{[TBD]} \\
+        Meta-Focal & 0,5601 & $0{,}000$ / $0{,}000$ & $-0{,}107$ & $-0{,}010$ & 0,125 & $+0{,}092$ / $+0{,}032$ & 0,836 / 0,926 & 0,053 / $-0{,}063$ \\
+        Meta-LA & 0,5536 & $0{,}000$ / $0{,}000$ & $-0{,}082$ & $-0{,}023$ & 0,124 & $+0{,}161$ / $+0{,}061$ & 0,740 / 0,686 & 0,054 / $-0{,}061$ \\
+        CTP-Core & 0,5631 & $-0{,}141$ / $-0{,}195$ & $-0{,}038$ & $+0{,}004$ & 0,415 & $+0{,}109$ / $+0{,}058$ & 0,746 / 0,689 & 0,052 / $+0{,}330$ \\
+        CTP+ALF-4Q & 0,5331 & $-0{,}054$ / $-0{,}141$ & $-0{,}042$ & $-0{,}015$ & 0,429 & $+0{,}153$ / $+0{,}029$ & 0,744 / 0,699 & 0,024 / $+0{,}553$ \\
+        CTP+ALiBi-4Q & 0,5805 & $-0{,}116$ / $-0{,}138$ & $-0{,}050$ & $-0{,}061$ & 0,479 & $+0{,}172$ / $+0{,}020$ & 0,774 / 0,713 & 0,004 / $+0{,}525$ \\
+        CTP+ALiBi-1Q & 0,5441 & $-0{,}158$ / $-0{,}164$ & $+0{,}008$ & $-0{,}064$ & 0,564 & $+0{,}124$ / $+0{,}014$ & 0,738 / 0,724 & 0,041 / $+0{,}557$ \\
         \hline
     \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} Các cột $\Delta$ biểu thị chênh lệch Macro-F1 so với đánh giá sạch; DĐ ký hiệu nhánh dự đoán tương lai; TT cuối là tỷ trọng chú ý tại lát cắt thời gian gần mốc dự báo nhất; Del và Ins Gap là chênh lệch diện tích AUC xóa và chèn so với che phủ ngẫu nhiên.
 \end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/phongmay_xai_quant_ctp.png}
+    \vspace{0.15cm}
+    \caption[Tổng hợp định lượng kiểm định XAI nhân quả sáu mô hình trên tập kiểm định phòng máy Pha~1.]{Tổng hợp định lượng kiểm định XAI trên $4$ chủ thể kiểm định Pha~1 của bộ dữ liệu phòng máy: (a) đảo chiều hình học Silhouette giữa hành động và danh tính chủ thể trước và sau bộ thăm dò; (b) biến thiên Macro-F1 dưới bốn phép nhiễu nhân quả trên $1\,827$ đoạn; (c) hồ sơ chú ý dọc trục thời gian chuẩn hóa của hai họ mô hình; (d) độ trung thực không gian Deletion và Insertion AUC Gap trên $45$ đoạn cấp điểm ảnh.}
+    \label{fig:phongmay-xai-quant}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/phongmay_xai_occlusion_causal.png}
+    \vspace{0.15cm}
+    \caption[Bản đồ nhạy cảm che khuất nhân quả đối chiếu Meta-Focal, CTP-Core và CTP+ALiBi-4Q.]{Bản đồ nhạy cảm che khuất nhân quả bằng ô trượt $96 \times 96$ điểm ảnh với bước trượt $48$ điểm ảnh trên bốn tình huống đối chiếu đại diện của cặp Meta-Focal và CTP-Core; cường độ màu biểu thị mức sụt giảm logit lớp đúng lớn nhất khi che vùng tương ứng, tránh hiệu ứng bão hòa Softmax hay nén Sigmoid.}
+    \label{fig:phongmay-xai-occ}
+\end{figure}
+
+\indent\indent Số liệu tại Bảng~\ref{tab:xai-v6-phongmay} và Hình~\ref{fig:phongmay-xai-quant}(b)--(c) xác lập lại quy luật cơ chế thời gian đã thấy trên EK100: cả Meta-Focal và Meta-LA đều bất biến tuyệt đối với phép đảo ngược và xáo trộn thứ tự thời gian với $\Delta$F1 bằng $0{,}000$, $p = 1{,}000$ và phân bố chú ý trải phẳng quanh mức $12{,}4\%$ đến $12{,}5\%$, tức đúng $1/8$ trên cả tám lát cắt. Ngược lại, cả bốn biến thể CTP đều suy giảm có ý nghĩa thống kê khi đảo chiều từ $-0{,}0541$ với $p = 0{,}016$ đến $-0{,}1581$ với $p = 0{,}002$ và khi xáo trộn từ $-0{,}1376$ đến $-0{,}1949$ với $p = 0{,}002$, đồng thời tập trung $41{,}5\%$ đến $56{,}4\%$ trọng số chú ý vào lát cắt cuối cùng. Riêng khi thay toàn bộ chuỗi bằng lát cắt tĩnh cuối cùng, biến thể CTP+ALiBi-1Q không suy giảm với $+0{,}0075$, $p = 0{,}845$, phản ánh sự phụ thuộc quá mức vào khung hình sát mốc dự báo khi kết hợp đồng thời ALiBi và một truy vấn duy nhất.
+
+\indent\indent Ở phép kiểm định trung thực không gian cấp điểm ảnh trên $45$ đoạn tại Hình~\ref{fig:phongmay-xai-quant}(d), toàn bộ sáu mô hình đều đạt chênh lệch dương ở cả Deletion Gap từ $+0{,}0915$ đến $+0{,}1724$ lẫn Insertion Gap từ $+0{,}0141$ đến $+0{,}0614$, xác nhận vùng được chú ý cao có đóng góp nhân quả vượt mức ngẫu nhiên. Bản đồ nhạy cảm che khuất tại Hình~\ref{fig:phongmay-xai-occ} làm rõ thêm chất lượng định vị mà trọng số chú ý thô dễ che mờ do hiệu ứng token tập trung cực đại của ViT. Ở ca viết ghi chú của N08, cả ba mô hình cùng khóa vào vùng bàn tay cầm bút và tờ giấy, song che vùng này làm logit của CTP-Core và CTP+ALiBi-4Q sụt $12{,}25$ và $12{,}63$ so với $1{,}27$ của Meta-Focal. Ở ca rời vị trí của N02, Meta-Focal đoán nhầm sang dùng chuột với vùng nhạy cảm lệch lên mép trên và ghế, còn CTP-Core và CTP+ALiBi-4Q tập trung vào cánh tay nhấc ba lô và vùng chân chuẩn bị đứng dậy để dự đoán đúng. Đáng chú ý, ở ca tra tài liệu của N02, hai biến thể CTP vẫn nhìn đúng cuốn tài liệu và bàn tay đặt trên mặt bàn với mức sụt logit $4{,}69$ và $3{,}46$ nhưng vẫn đoán nhầm sang gõ bàn phím hoặc dùng chuột do chưa có tín hiệu lật trang trước khởi phát $0{,}25$ giây; riêng ở ca uống nước, chỉ CTP+ALiBi-4Q khóa đúng thân chai nước và dự đoán đúng với mức sụt logit $5{,}72$, trong khi Meta-Focal lệch về lưng áo đen và CTP-Core chạy dọc cánh tay về phía chuột. Đồng thời, các nhãn dự đoán cho thấy hàm Softmax Logit-Adjusted và CILA của nhóm CTP thường sinh xác suất tự tin cao ngay cả khi sai từ $78\%$ đến $96\%$, khác với xác suất bị nén thấp từ $21\%$ đến $52\%$ của Sigmoid Focal Loss ở Meta-Focal.
+
+\indent\indent Bốn chẩn đoán phản biện bổ sung từ phòng máy cần được ghi nhận trung thực. Thứ nhất, khác với EK100, việc tắt nhánh dự đoán tương lai trên phòng máy tĩnh chỉ làm giảm có ý nghĩa ở hai biến thể có ALiBi là CTP+ALiBi-4Q với $-0{,}0612$ và CTP+ALiBi-1Q với $-0{,}0637$, cùng $p = 0{,}002$; trong khi CTP-Core không giảm với $+0{,}0040$, $p = 0{,}062$ và CTP+ALF-4Q giảm nhẹ không đạt ngưỡng với $-0{,}0148$, $p = 0{,}068$, tương ứng tỷ trọng chú ý nhánh dự đoán rất thấp từ $0{,}14\%$ đến $0{,}98\%$ ở ba mô hình đầu. Thứ hai, phép tắt độ dịch chuyển tiềm ẩn cho $\Delta$F1 xấp xỉ không ở mọi mô hình, hệ số $\gamma_{\text{mata}}$ hội tụ sát không trong khoảng $[-0{,}0136;\ 0{,}0000]$, cổng hợp nhất tầng trung gian tiếp tục bão hòa về tầng năm với tỷ trọng $95{,}7\%$ đến $100{,}0\%$, và độ làm giàu chuyển động của HaloTok chỉ ở mức khiêm tốn từ $1{,}051$ đến $1{,}074$. Thứ ba, trong kiểm tra phản chứng Adebayo trên $64$ đoạn, tất cả mô hình đều sụp đổ Macro-F1 khi khởi tạo ngẫu nhiên xuống mức $0{,}004$ đến $0{,}054$; tuy nhiên tương quan hạng Spearman $\rho$ giữa bản đồ chú ý đã huấn luyện và ngẫu nhiên của nhóm CTP mang giá trị dương từ $+0{,}330$ đến $+0{,}557$, cao hơn mức $-0{,}06$ ở Meta. Hiện tượng này bắt nguồn từ các thiên kiến cấu trúc cố định gồm lọc năng lượng chuyển động HaloTok và ưu tiên trục thời gian TRS hoặc ALiBi vẫn định hình sẵn phân bố chú ý ngay cả khi các trọng số tuyến tính được khởi tạo ngẫu nhiên.
 
 \subsubsection{4.3. Kết quả kiểm định nhân quả mức đặc trưng trên kho đệm toàn bộ EK100}
 \indent\indent Kịch bản kiểm định đơn lượt đã đọc đúng một lượt toàn bộ $9\,296$ đoạn kiểm định từ kho đệm đặc trưng V-JEPA~2.1 toàn bộ EK100 để đánh giá song song cả sáu mô hình trong $754{,}2$ giây trên RTX~4090, kiểm tra nhất quán tuyệt đối khi Action Mean-R@5 sạch của cả sáu mô hình khớp chính xác với Bảng~\ref{tab:ek100-full-vjepa21}. Bảng~\ref{tab:xai-v6-ek100} tổng hợp biến thiên Action Mean-R@5 tính bằng kiểm định Bootstrap phân tầng hai giai đoạn không chệch với $2\,000$ lượt lặp, tỷ trọng chú ý của nhánh dự đoán tương lai và lát cắt thời gian cuối cùng, cùng phép kiểm tra phản chứng khởi tạo ngẫu nhiên Adebayo trên $512$ đoạn.
@@ -43,14 +78,14 @@
         \hline
         \textbf{Mô hình (EK100)}\rule{0pt}{14pt} & \textbf{R@5 sạch} & \textbf{$\Delta$ Đảo / Xáo} & \textbf{$\Delta$ Tĩnh cuối} & \textbf{$\Delta$ Tắt dự đoán} & \textbf{TT dự đoán} & \textbf{TT lát cuối} & \textbf{Adebayo (R@5 / $\rho$)} \\
         \hline
-        B0 (Chính chủ Meta, Focal) & 14,33 & $+0{,}10$ / $+0{,}09$ & $-2{,}97$ & $-1{,}32$ & 0,028 & 0,057 & 0,112 / $+0{,}160$ \\
-        B1 (Chính chủ Meta, LA) & 17,64 & $-0{,}00$ / $-0{,}01$ & $-4{,}00$ & $-2{,}44$ & 0,062 & 0,059 & 0,112 / $+0{,}102$ \\
-        V4 (Lõi gọn nhẹ, $K=1$) & 20,37 & $-1{,}23$ / $-0{,}04$ & $-3{,}26$ & $-3{,}40$ & 0,109 & 0,402 & 0,041 / $-0{,}024$ \\
-        V5B-2L (ALF $[5,11]$, $K=4$) & 20,36 & $-1{,}98$ / $-1{,}77$ & $-3{,}67$ & $-2{,}49$ & 0,188 & 0,416 & 0,165 / $+0{,}057$ \\
-        V6A (ALiBi, $K=4$) & 19,55 & $-2{,}83$ / $-2{,}29$ & $-2{,}04$ & $-2{,}17$ & 0,105 & 0,511 & 0,216 / $+0{,}051$ \\
-        V6A-1Q (ALiBi, $K=1$) & 20,08 & $-3{,}51$ / $-2{,}08$ & $-3{,}31$ & $-4{,}88$ & 0,090 & 0,459 & 0,141 / $+0{,}058$ \\
+        Meta-Focal & 14,33 & $+0{,}10$ / $+0{,}09$ & $-2{,}97$ & $-1{,}32$ & 0,028 & 0,057 & 0,112 / $+0{,}160$ \\
+        Meta-LA & 17,64 & $-0{,}00$ / $-0{,}01$ & $-4{,}00$ & $-2{,}44$ & 0,062 & 0,059 & 0,112 / $+0{,}102$ \\
+        CTP-Core ($K=1$) & 20,37 & $-1{,}23$ / $-0{,}04$ & $-3{,}26$ & $-3{,}40$ & 0,109 & 0,402 & 0,041 / $-0{,}024$ \\
+        CTP+ALF-4Q ($K=4$) & 20,36 & $-1{,}98$ / $-1{,}77$ & $-3{,}67$ & $-2{,}49$ & 0,188 & 0,416 & 0,165 / $+0{,}057$ \\
+        CTP+ALiBi-4Q ($K=4$) & 19,55 & $-2{,}83$ / $-2{,}29$ & $-2{,}04$ & $-2{,}17$ & 0,105 & 0,511 & 0,216 / $+0{,}051$ \\
+        CTP+ALiBi-1Q ($K=1$) & 20,08 & $-3{,}51$ / $-2{,}08$ & $-3{,}31$ & $-4{,}88$ & 0,090 & 0,459 & 0,141 / $+0{,}058$ \\
         \hline
     \end{tabular}}
 \end{table}
 
-\indent\indent Số liệu tại Bảng~\ref{tab:xai-v6-ek100} và Hình~\ref{fig:ek100-full-vjepa21}(b) bộc lộ ba khác biệt cơ chế rõ rệt giữa hai họ kiến trúc. Thứ nhất, hai bộ thăm dò chính chủ Meta gần như bất biến với thứ tự thời gian: đảo ngược hoặc xáo trộn $16$ lát cắt chỉ làm B0 thay đổi $+0{,}10$ và $+0{,}09$ điểm phần trăm với $p = 0{,}175$ và $0{,}403$, còn B1 thay đổi $0{,}00$ và $-0{,}01$ điểm phần trăm với $p = 0{,}990$ và $0{,}280$. Điều này tương thích với phân bố chú ý gần như đều tuyệt đối trên lát cắt cuối cùng ở mức $0{,}057$ và $0{,}059$, tức xấp xỉ $1/16 = 0{,}0625$. Ngược lại, nhóm gọn nhẹ dồn $40{,}2\%$ đến $51{,}1\%$ trọng số chú ý vào lát cắt gần thời điểm dự báo nhất, gấp $7$ đến $9$ lần Meta, và suy giảm có ý nghĩa thống kê khi đảo chiều thời gian từ $-1{,}23$ điểm phần trăm trên V4 với $p = 0{,}017$ đến $-3{,}51$ điểm phần trăm trên V6A-1Q với $p = 0{,}001$. Riêng phép xáo trộn trên V4 không gây giảm đáng kể với $-0{,}04$ điểm phần trăm, $p = 0{,}931$, cho thấy biến thể một truy vấn không dùng ALiBi dựa mạnh vào thông tin gần cuối hơn là toàn bộ chuỗi thứ tự xa. Thứ hai, cả sáu mô hình đều suy giảm có ý nghĩa thống kê khi thay toàn bộ chuỗi bằng lát cắt tĩnh cuối cùng từ $-2{,}04$ đến $-4{,}00$ điểm phần trăm và khi tắt đầu ra bộ dự đoán tương lai từ $-1{,}32$ đến $-4{,}88$ điểm phần trăm với $p \le 0{,}002$; trong đó nhóm gọn nhẹ khai thác nhánh dự đoán nhiều hơn với tỷ trọng chú ý $9{,}0\%$ đến $18{,}8\%$ so với $2{,}8\%$ đến $6{,}2\%$ ở Meta. Thứ ba, phép tắt thành phần dịch chuyển tiềm ẩn cho mức thay đổi xấp xỉ không ở cả bốn mô hình gọn từ $-0{,}19$ đến $0{,}00$ điểm phần trăm với $p \ge 0{,}073$, xác nhận thành phần này chưa đóng góp thực chất. Cuối cùng, tất cả sáu mô hình đều vượt qua kiểm tra phản chứng Adebayo khi khởi tạo ngẫu nhiên làm Action R@5 giảm về $0{,}04\%$ đến $0{,}22\%$ và tương quan hạng Spearman $\rho$ gần bằng không trong khoảng $[-0{,}024;\ +0{,}160]$.
+\indent\indent Số liệu tại Bảng~\ref{tab:xai-v6-ek100} và Hình~\ref{fig:ek100-full-vjepa21}(b) bộc lộ ba khác biệt cơ chế rõ rệt giữa hai họ kiến trúc. Thứ nhất, hai bộ thăm dò chính chủ Meta gần như bất biến với thứ tự thời gian: đảo ngược hoặc xáo trộn $16$ lát cắt chỉ làm Meta-Focal thay đổi $+0{,}10$ và $+0{,}09$ điểm phần trăm với $p = 0{,}175$ và $0{,}403$, còn Meta-LA thay đổi $0{,}00$ và $-0{,}01$ điểm phần trăm với $p = 0{,}990$ và $0{,}280$. Điều này tương thích với phân bố chú ý gần như đều tuyệt đối trên lát cắt cuối cùng ở mức $0{,}057$ và $0{,}059$, tức xấp xỉ $1/16 = 0{,}0625$. Ngược lại, nhóm gọn nhẹ dồn $40{,}2\%$ đến $51{,}1\%$ trọng số chú ý vào lát cắt gần thời điểm dự báo nhất, gấp $7$ đến $9$ lần Meta, và suy giảm có ý nghĩa thống kê khi đảo chiều thời gian từ $-1{,}23$ điểm phần trăm trên CTP-Core với $p = 0{,}017$ đến $-3{,}51$ điểm phần trăm trên CTP+ALiBi-1Q với $p = 0{,}001$. Riêng phép xáo trộn trên CTP-Core không gây giảm đáng kể với $-0{,}04$ điểm phần trăm, $p = 0{,}931$, cho thấy biến thể một truy vấn không dùng ALiBi dựa mạnh vào thông tin gần cuối hơn là toàn bộ chuỗi thứ tự xa. Thứ hai, cả sáu mô hình đều suy giảm có ý nghĩa thống kê khi thay toàn bộ chuỗi bằng lát cắt tĩnh cuối cùng từ $-2{,}04$ đến $-4{,}00$ điểm phần trăm và khi tắt đầu ra bộ dự đoán tương lai từ $-1{,}32$ đến $-4{,}88$ điểm phần trăm với $p \le 0{,}002$; trong đó nhóm gọn nhẹ khai thác nhánh dự đoán nhiều hơn với tỷ trọng chú ý $9{,}0\%$ đến $18{,}8\%$ so với $2{,}8\%$ đến $6{,}2\%$ ở Meta. Thứ ba, phép tắt thành phần dịch chuyển tiềm ẩn cho mức thay đổi xấp xỉ không ở cả bốn mô hình gọn từ $-0{,}19$ đến $0{,}00$ điểm phần trăm với $p \ge 0{,}073$, xác nhận thành phần này chưa đóng góp thực chất. Cuối cùng, tất cả sáu mô hình đều vượt qua kiểm tra phản chứng Adebayo khi khởi tạo ngẫu nhiên làm Action R@5 giảm về $0{,}04\%$ đến $0{,}22\%$ và tương quan hạng Spearman $\rho$ gần bằng không trong khoảng $[-0{,}024;\ +0{,}160]$.

@@ -9,7 +9,7 @@
     \item Dữ liệu đầu ra: Với bài toán nhận dạng hành động, đầu ra là xác suất của $9$ lớp hành vi trong chế độ phân loại đoạn và $10$ lớp gồm $9$ hành vi cùng $1$ lớp nền trong chế độ cửa sổ trượt liên tục. Với bài toán dự đoán sớm hành động, đầu ra là xác suất của $9$ lớp hành vi sắp xảy ra.
 \end{itemize}
 
-\indent\indent Chín hành vi chuẩn hóa thể hiện rõ phân bố đuôi dài giữa ba hành vi phổ biến nhất là thao tác chuột, gõ bàn phím, sử dụng điện thoại với sáu hành vi hiếm còn lại. Trong chế độ nhận dạng liên tục, các khoảng không thuộc chín hành vi mục tiêu tạo thành lớp nền IDLE chiếm $30{,}7\%$ tổng thời lượng, trong khi các khoảng hoạt động chiếm $69{,}3\%$ và tổng cộng dồn theo từng nhãn đạt $70{,}38\%$ do có một số hành vi diễn ra đồng thời. Bảng~\ref{tab:phongmay-stats} tổng hợp phân bố chín lớp hành vi của bộ dữ liệu chốt gồm $24$ phiên ghi hình trên $13$ chủ thể độc lập.
+\indent\indent Chín hành vi chuẩn hóa thể hiện rõ phân bố đuôi dài giữa nhóm cốt lõi Core-3 gồm ba hành vi có tổng thời lượng lớn nhất là thao tác chuột, gõ bàn phím và sử dụng điện thoại với nhóm đuôi Tail-6 gồm sáu hành vi còn lại. Trong chế độ nhận dạng liên tục, các khoảng không thuộc chín hành vi mục tiêu tạo thành lớp nền IDLE chiếm $30{,}7\%$ tổng thời lượng, trong khi các khoảng hoạt động chiếm $69{,}3\%$ và tổng cộng dồn theo từng nhãn đạt $70{,}38\%$ do có một số hành vi diễn ra đồng thời. Bảng~\ref{tab:phongmay-stats} tổng hợp phân bố chín lớp hành vi của bộ dữ liệu chốt gồm $24$ phiên ghi hình trên $13$ chủ thể độc lập.
 
 \begin{table}[H]
     \centering
@@ -35,6 +35,8 @@
         Tổng cộng & 2\,153 & 100,0 & 70,38 & -- & 13/13 \\
         \hline
     \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} Nhóm Core-3 gồm ba hành vi có tổng thời lượng cao nhất là thao tác chuột, gõ bàn phím và sử dụng điện thoại; nhóm Tail-6 gồm sáu hành vi còn lại. Tại các bảng và biểu đồ ở Chương~3, tên chín hành vi có thể được viết gọn tương ứng là dùng chuột, gõ phím, viết ghi chú, dùng điện thoại, uống nước, rời vị trí, gục đầu nghỉ, quay lại vị trí và tra tài liệu.
 \end{table}
 
 \indent\indent Theo Bảng~\ref{tab:phongmay-stats} và Hình~\ref{fig:phongmay-dist}, mỗi hành vi hiếm đều xuất hiện trên tối thiểu $7$ trên $13$ chủ thể và tỷ lệ mất cân bằng giữa lớp nhiều nhất với lớp ít nhất là $38{,}0$ lần, trong khi các hành vi chuyển trạng thái như rời khỏi bàn và quay lại bàn có thời lượng trung vị rất ngắn chỉ từ $2{,}0$ đến $3{,}4$ giây. Sau khi kiểm tra độ dài tối thiểu và điều kiện biên quan sát nhân quả, bộ dữ liệu gồm $2\,097$ sự kiện hợp lệ cho nhánh AA và $2\,096$ sự kiện hợp lệ cho chế độ phân loại đoạn của nhánh AC.

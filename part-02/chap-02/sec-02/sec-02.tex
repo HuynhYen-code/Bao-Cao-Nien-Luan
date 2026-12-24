@@ -167,14 +167,14 @@ Việc khởi tạo $\gamma_{\text{mata}} = 0$ giúp khối bắt đầu như m�
     b^{\text{ALiBi}}_{h,t} = \max\!\left(\log\sigma\!\left(g_{\text{trs}}(\bar{h}_t)\right),\, -8{,}0\right) - \operatorname{softplus}(r_h)\,(T - 1 - t),
     \label{eq:alibi-trs}
 \end{equation}
-với $\bar{h}_t$ là trung bình không gian tại bước thời gian $t$ và độ dốc sau biến đổi softplus khởi tạo trải đều trong đoạn $[0{,}08;\ 0{,}55]$ cho $6$ đầu chú ý. Trong nhánh AC phòng máy và miền EK100, thành phần độ tin cậy trước suy giảm ALiBi được cài đặt ở mức từng token theo dạng phạt tuyến tính $b_{\text{floor}}(1 - \sigma(g_{\text{trs}}(h)))$ với cùng sàn $b_{\text{floor}} = -8{,}0$ (hoặc $-4{,}0$ ở dạng đối xứng) và cùng khởi tạo độ dốc $[0{,}08;\ 0{,}55]$. Đầu ra của $K$ truy vấn học được được tổng hợp trên không gian logit bằng toán tử LogSumExp theo trọng số cổng ý định $w_k$:
+với $\bar{h}_t$ là trung bình không gian tại bước thời gian $t$ và độ dốc sau biến đổi softplus khởi tạo trải đều trong đoạn $[0{,}08;\ 0{,}55]$ cho $6$ đầu chú ý. Trong nhánh AC phòng máy và miền EK100, thành phần độ tin cậy trước suy giảm ALiBi được cài đặt ở mức từng token theo dạng phạt tuyến tính $b_{\text{floor}}(1 - \sigma(g_{\text{trs}}(h)))$ với cùng sàn $b_{\text{floor}} = -8{,}0$ (hoặc $-4{,}0$ ở dạng đối xứng) và cùng khởi tạo độ dốc $[0{,}08;\ 0{,}55]$. Đầu ra của $K$ truy vấn học được được tổng hợp trên không gian logit bằng toán tử LogSumExp theo trọng số cổng ý định $w_k = \operatorname{Softmax}_k(W_{\text{int}}\, z^{(k)})$:
 \begin{equation}
     \ell_{\text{next}} = \log \sum_{k=1}^{K} \exp\!\left(W_{\text{head}}\, z^{(k)} + \log w_k\right),
     \label{eq:v5b-lse}
 \end{equation}
 kèm ràng buộc trực giao chuẩn Frobenius trọng số $\lambda_{\text{ortho}} = 0{,}02$ khi $K > 1$ nhằm hạn chế các truy vấn hội tụ trùng nhau.
 
-\indent\indent Khối 5 -- Hàm mất mát điều chỉnh logit theo độ nhầm lẫn CILA: Mở rộng từ Phương trình~\eqref{eq:logit-adj} của Chương~1~\cite{menon2021longtail}, hàm mất mát kết hợp phân bố tiên nghiệm các lớp huấn luyện $\pi$, hệ số điều chỉnh $\tau_{\text{la}}$ và trọng số điều biến $m(z, y)$ tăng mức hiệu chỉnh trên những lớp ngoài nhãn đích dễ nhầm nhất mà không truyền đạo hàm qua $m$:
+\indent\indent Khối 5 -- Hàm mất mát điều chỉnh logit theo độ nhầm lẫn CILA: Mở rộng từ Phương trình~\eqref{eq:logit-adj} của Chương~1~\cite{menon2021longtail}, gọi $\pi$ là phân bố tiên nghiệm trên tập huấn luyện và $z$ là vector logit cho mẫu nhãn đúng $y$. Xác suất nhầm lẫn ngoài lớp đích $p^{\text{conf}}_c = \operatorname{Softmax}(z)_c \cdot \mathbb{I}[c \neq y]$ được chuẩn hóa theo cực đại $\tilde{p}^{\text{conf}}_c = p^{\text{conf}}_c / \max_j p^{\text{conf}}_j$ không truyền đạo hàm, tạo trọng số điều biến $m_c(z, y) = (1 - 0{,}5\,\alpha_{\text{cila}}) + \alpha_{\text{cila}}\,\tilde{p}^{\text{conf}}_c$ trong công thức:
 \begin{equation}
     \mathcal{L}_{\text{CILA}}(z, y) = \mathcal{L}_{\text{CE}}\!\left(z + \tau_{\text{la}}\, m(z, y) \odot \left(\log \pi - \log \pi_y \mathbf{1}\right),\; y\right),
     \label{eq:cila}

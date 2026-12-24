@@ -2,7 +2,7 @@
 \clearpage
 \subsection{4. Kết quả phân tích giải thích nhân quả}
 
-\indent\indent Mục này kiểm định xem các mô hình có thực sự dùng tín hiệu thời gian và vùng tương tác bàn tay cùng vật thể hay chỉ dựa vào bối cảnh tĩnh, trên bộ khung V-JEPA~2.1 đóng băng~\cite{murlabadia2026vjepa2_1}. Cả hai phần kiểm định đều hoàn tất: $1\,827$ đoạn thuộc $609$ sự kiện trên tập chia cố định $4$ chủ thể kiểm định của phòng máy kèm đo che khuất cấp điểm ảnh trên $45$ đoạn, và kho đệm $9\,296$ đoạn của toàn bộ EK100.
+\indent\indent Mục này kiểm định xem các mô hình có thực sự dùng tín hiệu thời gian và vùng tương tác bàn tay cùng vật thể hay chỉ dựa vào bối cảnh tĩnh, trên bộ khung V-JEPA~2.1 đóng băng~\cite{murlabadia2026vjepa2_1}. Cả hai phần kiểm định đều hoàn tất: $1\,827$ đoạn thuộc $609$ sự kiện trên tập chia cố định $4$ chủ thể kiểm định của phòng máy kèm đo che khuất ở mức điểm ảnh trên $45$ đoạn, và bộ đặc trưng trích xuất sẵn gồm $9\,296$ đoạn của toàn bộ EK100.
 
 \subsubsection{4.1. Biểu diễn đặc trưng nền và phân cụm}
 \indent\indent Hình~\ref{fig:phongmay-xai-pca} hiển thị Dense PCA qua bốn tầng $[5, 11, 17, 23]$ trên bốn tình huống đại diện. Trên toàn bộ bốn mẫu, phương sai giải thích giảm từ khoảng $36{,}3\%$ đến $41{,}7\%$ ở tầng $5$ xuống $23{,}9\%$ đến $28{,}2\%$ ở hai tầng giữa $11$ và $17$, rồi còn $22{,}4\%$ đến $24{,}5\%$ ở tầng $23$; riêng mẫu đầu về dùng điện thoại lần lượt đạt $41{,}5\%$, $28{,}2\%$, $27{,}8\%$ và $24{,}4\%$. Tầng $5$ tách rõ cơ thể, tay và đồ vật khỏi nền; tầng $17$ và $23$ phân tán hơn do tổng hợp ngữ cảnh toàn cục.
@@ -75,7 +75,7 @@
 
 \begin{table}[H]
     \centering
-    \caption{Độ trung thực không gian trên $45$ đoạn cấp điểm ảnh, tỷ lệ 1-NN sau bộ thăm dò trên $1\,827$ đoạn và kiểm tra Adebayo trên $64$ đoạn thuộc tập chia cố định $4$ chủ thể phòng máy.}
+    \caption{Độ trung thực không gian trên $45$ đoạn ở mức điểm ảnh, tỷ lệ 1-NN sau bộ thăm dò trên $1\,827$ đoạn và kiểm tra Adebayo trên $64$ đoạn thuộc tập chia cố định $4$ chủ thể phòng máy.}
     \label{tab:xai-v6-phongmay-spatial}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{5.2pt}
@@ -100,7 +100,7 @@
     \centering
     \includegraphics[width=0.86\linewidth]{images/part-02/chap-03/phongmay_xai_spatial_gap.png}
     \vspace{0.12cm}
-    \caption[Độ trung thực không gian Deletion Gap và Insertion Gap trên $45$ đoạn cấp điểm ảnh.]{Chênh lệch diện tích AUC xóa và chèn vùng ảnh nổi bật so với che phủ ngẫu nhiên trên $45$ đoạn cấp điểm ảnh của sáu mô hình trên tập chia cố định $4$ chủ thể phòng máy.}
+    \caption[Độ trung thực không gian Deletion Gap và Insertion Gap trên $45$ đoạn ở mức điểm ảnh.]{Chênh lệch diện tích AUC xóa và chèn vùng ảnh nổi bật so với che phủ ngẫu nhiên trên $45$ đoạn ở mức điểm ảnh của sáu mô hình trên tập chia cố định $4$ chủ thể phòng máy.}
     \label{fig:phongmay-xai-spatial}
 \end{figure}
 
@@ -117,11 +117,11 @@
 \indent\indent Do hiệu ứng token tập trung cực đại trên ViT dễ làm mờ vùng tương tác khi chỉ quan sát bản đồ chú ý thô, bản đồ độ nhạy che khuất tại Hình~\ref{fig:phongmay-xai-occ} kiểm chứng trực tiếp trên bốn tình huống đại diện. Ở mẫu viết ghi chú, cả ba mô hình đều nhìn đúng tay cầm bút cùng trang giấy, nhưng logit lớp đúng của CTP-Core và CTP+ALiBi-4Q sụt $12{,}25$ và $12{,}63$ so với $1{,}27$ ở Meta-Focal. Ở mẫu rời vị trí, Meta-Focal đoán sai sang dùng chuột với vùng nhạy cảm lệch lên mép trên, còn hai biến thể CTP bám tay nhấc ba lô cùng vùng chân chuẩn bị đứng dậy để đoán đúng. Ngược lại, ở mẫu tra tài liệu, Meta-Focal đoán đúng với xác suất thấp $21\%$, trong khi hai biến thể CTP vẫn khoanh đúng vùng tài liệu và tay với mức sụt logit $4{,}69$ và $3{,}46$ nhưng đoán nhầm sang gõ phím hoặc dùng chuột do chưa có động tác lật trang rõ trước $0{,}25$ giây; còn ở mẫu uống nước, chỉ CTP+ALiBi-4Q khóa đúng chai nước với mức sụt logit $5{,}72$, trong khi Meta-Focal lệch về thân áo và CTP-Core lệch về vùng chuột. Xét độ tự tin, nhóm CTP dùng Softmax Logit-Adjusted và CILA thường sinh xác suất rất cao từ $78\%$ đến $96\%$ ngay cả khi dự đoán sai và từ $89\%$ đến $100\%$ khi đúng, khác rõ với mức $21\%$ đến $47\%$ của Sigmoid Focal ở Meta-Focal trên cùng bốn mẫu này.
 
 \subsubsection{4.3. Kiểm định nhân quả trên dữ liệu EK100}
-\indent\indent Sau bối cảnh tĩnh góc nhìn thứ ba ở phòng máy, phép kiểm định nhân quả được mở rộng sang miền góc nhìn thứ nhất năng động của toàn bộ $9\,296$ đoạn EK100 để kiểm tra xem các quy luật trên có lặp lại xuyên miền hay không. Lượt chạy đơn lượt khớp chính xác Action R@5 sạch với Bảng~\ref{tab:ek100-full-vjepa21}; kết quả Bootstrap $2\,000$ lượt lặp và kiểm tra Adebayo trên $512$ đoạn được trình bày tại Bảng~\ref{tab:xai-v6-ek100}.
+\indent\indent Sau bối cảnh tĩnh góc nhìn thứ ba ở phòng máy, phép kiểm định nhân quả được mở rộng sang miền góc nhìn thứ nhất năng động của toàn bộ $9\,296$ đoạn EK100 để kiểm tra xem các quy luật trên có lặp lại xuyên miền hay không. Lần đánh giá một lượt khớp chính xác Action R@5 sạch với Bảng~\ref{tab:ek100-full-vjepa21}; kết quả Bootstrap $2\,000$ lượt lặp và kiểm tra Adebayo trên $512$ đoạn được trình bày tại Bảng~\ref{tab:xai-v6-ek100}.
 
 \begin{table}[H]
     \centering
-    \caption{Kiểm định nhân quả mức đặc trưng đơn lượt trên $9\,296$ đoạn kiểm định toàn bộ EK100 V-JEPA~2.1; các cột $\Delta$ tính theo điểm phần trăm.}
+    \caption{Kiểm định nhân quả mức đặc trưng một lượt trên $9\,296$ đoạn kiểm định toàn bộ EK100 V-JEPA~2.1; các cột $\Delta$ tính theo điểm phần trăm.}
     \label{tab:xai-v6-ek100}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{3.8pt}

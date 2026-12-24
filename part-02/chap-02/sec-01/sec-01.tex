@@ -4,7 +4,7 @@
 \indent\indent Bộ dữ liệu phòng máy được thu thập tại phòng thực hành máy tính bằng camera đặt cố định ở góc nhìn thứ ba, ghi lại các thao tác học tập và làm việc tự nhiên của $13$ người tham gia qua $24$ phiên quay với tổng thời lượng $20{,}82$ giờ, bao phủ cả nhóm dùng máy tính để bàn lẫn máy tính xách tay. Các phiên quay của cùng một người tham gia được gộp về chung một chủ thể độc lập để tránh rò rỉ danh tính giữa huấn luyện và kiểm định. Chín hành vi mục tiêu được gán nhãn mốc thời gian bắt đầu và kết thúc bằng phần mềm BORIS~\cite{friard2016boris}, thu được $2\,153$ sự kiện hành vi theo quy ước gán nhãn tại Phụ lục~A.
 
 \indent\indent Đặc tả dữ liệu đầu vào và đầu ra của hệ thống gồm:
-\begin{itemize}[label={--}, itemsep=2pt]
+\begin{itemize}[itemsep=2pt]
     \item Dữ liệu đầu vào: Luồng video chuẩn hóa ở độ phân giải $960 \times 540$ điểm ảnh, tốc độ cố định $16$ khung hình mỗi giây, đã cắt vùng quan tâm quanh bàn làm việc để loại bỏ phần nền thừa ngoài phạm vi theo dõi.
     \item Dữ liệu đầu ra: Với bài toán nhận dạng hành động, đầu ra là xác suất của $9$ lớp hành vi trong chế độ phân loại đoạn và $10$ lớp gồm $9$ hành vi cùng $1$ lớp nền trong chế độ cửa sổ trượt liên tục. Với bài toán dự đoán sớm hành động, đầu ra là xác suất của $9$ lớp hành vi sắp xảy ra.
 \end{itemize}
@@ -20,7 +20,7 @@
     \renewcommand{\arraystretch}{1.25}
     \begin{tabular}{lccccc}
         \hline
-        Hành vi\rule{0pt}{14pt} & Số sự kiện & Tỷ lệ (\%) & Thời lượng (\%) & Trung vị (s) & Chủ thể \\
+        \textbf{Hành vi}\rule{0pt}{14pt} & \textbf{Số sự kiện} & \textbf{Tỷ lệ (\%)} & \textbf{Thời lượng (\%)} & \textbf{Trung vị (s)} & \textbf{Chủ thể} \\
         \hline
         Thao tác chuột & 913 & 42,4 & 32,67 & 14,4 & 13/13 \\
         Gõ bàn phím & 771 & 35,8 & 19,89 & 11,1 & 13/13 \\
@@ -63,14 +63,14 @@
 
 \begin{table}[H]
     \centering
-    \caption{Cấu hình kiểm định chéo 5-fold độc lập trên $13$ chủ thể sạch của bộ dữ liệu phòng máy $20{,}82$ giờ, dùng chung cho nhánh AA và nhánh AC ở mức đoạn.}
+    \caption{Cấu hình kiểm định chéo 5-fold độc lập trên $13$ chủ thể sau làm sạch của bộ dữ liệu phòng máy $20{,}82$ giờ, dùng chung cho nhánh AA và nhánh AC ở mức đoạn.}
     \label{tab:phongmay-5fold}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{6.2pt}
     \renewcommand{\arraystretch}{1.25}
     \begin{tabular}{lccccc}
         \hline
-        Fold kiểm định\rule{0pt}{14pt} & Số chủ thể & Số video & Tổng sự kiện & Sự kiện AA hợp lệ & Độ phủ lớp \\
+        \textbf{Fold kiểm định}\rule{0pt}{14pt} & \textbf{Số chủ thể} & \textbf{Số video} & \textbf{Tổng sự kiện} & \textbf{Sự kiện AA hợp lệ} & \textbf{Độ phủ lớp} \\
         \hline
         Fold 1 & 3 & 8 & 649 & 624 & 9/9 lớp, tối thiểu 6 \\
         Fold 2 & 3 & 3 & 372 & 359 & 9/9 lớp, tối thiểu 2 \\
@@ -83,4 +83,4 @@
     \end{tabular}}
 \end{table}
 
-\indent\indent Trong cách chia tại Bảng~\ref{tab:phongmay-5fold}, Fold~4 chỉ phủ $6$ trên $9$ lớp hành vi và Fold~2 có lớp hiếm nhất gồm $2$ sự kiện. Vì vậy, chỉ số đánh giá chính được tính bằng cách gộp toàn bộ dự đoán ngoài mẫu trên cả $5$ fold kiểm định, kết hợp báo cáo thêm trung bình và độ lệch chuẩn theo từng fold. Mọi mẫu dự đoán sớm đều bảo đảm điều kiện nhân quả $t_{\text{end}} < t_s$ theo dấu thời gian hiển thị PTS. Phân bố chi tiết theo từng hành vi của 5-fold và thiết bị nằm tại Phụ lục~B.
+\indent\indent Trong cách chia tại Bảng~\ref{tab:phongmay-5fold}, Fold~4 chỉ phủ $6$ trên $9$ lớp hành vi và Fold~2 có lớp hiếm nhất gồm $2$ sự kiện. Vì vậy, chỉ số đánh giá chính được tính bằng cách gộp toàn bộ dự đoán trên tập kiểm định trên cả $5$ fold kiểm định, kết hợp báo cáo thêm trung bình và độ lệch chuẩn theo từng fold. Mọi mẫu dự đoán sớm đều bảo đảm điều kiện nhân quả $t_{\text{end}} < t_s$ theo dấu thời gian hiển thị PTS. Phân bố chi tiết theo từng hành vi của 5-fold và thiết bị nằm tại Phụ lục~B.

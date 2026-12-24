@@ -29,14 +29,14 @@
     \raggedright\footnotesize\textit{Ghi chú:} Số token hiệu dụng là $9\,792$ ở hai mô hình Meta và $3\,190$ ở năm biến thể CTP; BalAcc là độ chính xác cân bằng; Cross-F1 là Macro-F1 khi chuyển hành động; F1@1s là Macro-F1 ở $\tau_a = 1{,}00$ giây.
 \end{table}
 
-\indent\indent CTP+4L-4Q đạt Macro-F1 $0{,}531$, giảm $109$ lần GFLOPs so với Meta-Focal, nhưng khoảng tin cậy $95\%$ trên $2$ chủ thể rất rộng: CTP-Ens3 có Macro-F1 $0{,}536$ trong $[0{,}396;\ 0{,}607]$ và Tail-6 $0{,}524$ trong $[0{,}313;\ 0{,}633]$. Ở mốc này, cơ chế chú ý kép CTP+DualAGA cũng không giúp tăng điểm khi tụt về $0{,}483$. Do cỡ mẫu kiểm định quá nhỏ, đề tài mở rộng sang $20{,}82$ giờ và kiểm định chéo 5-fold trên $13$ chủ thể sạch.
+\indent\indent CTP+4L-4Q đạt Macro-F1 $0{,}531$, giảm $109$ lần GFLOPs so với Meta-Focal, nhưng khoảng tin cậy $95\%$ trên $2$ chủ thể rất rộng: CTP-Ens3 có Macro-F1 $0{,}536$ trong $[0{,}396;\ 0{,}607]$ và Tail-6 $0{,}524$ trong $[0{,}313;\ 0{,}633]$. Ở mốc này, cơ chế chú ý kép CTP+DualAGA cũng không giúp tăng điểm khi tụt về $0{,}483$. Do cỡ mẫu kiểm định quá nhỏ, đề tài mở rộng sang $20{,}82$ giờ và kiểm định chéo 5-fold trên $13$ chủ thể.
 
 \subsubsection{3.2. Kết quả kiểm định chéo 5-fold}
-\indent\indent Năm mô hình cốt lõi gồm Meta-Focal, CTP-Core, CTP+ALF-4Q, CTP+ALiBi-4Q và CTP+ALiBi-1Q được đánh giá theo kiểm định chéo 5-fold trên $13$ chủ thể sạch với cửa sổ $2{,}0$ giây tại $8$\,fps và hai tầng trung gian $[5, 11]$, gồm $2\,097$ sự kiện tương ứng $4\,194$ đoạn ở tầm chính và $2\,097$ đoạn ở $1{,}00$ giây. Hiệu năng nằm tại Bảng~\ref{tab:phongmay-v6-5fold} và chi phí cô lập nằm tại Bảng~\ref{tab:phongmay-aa-cost}.
+\indent\indent Năm mô hình cốt lõi gồm Meta-Focal, CTP-Core, CTP+ALF-4Q, CTP+ALiBi-4Q và CTP+ALiBi-1Q được đánh giá theo kiểm định chéo 5-fold trên $13$ chủ thể với cửa sổ $2{,}0$ giây tại $8$\,fps và hai tầng trung gian $[5, 11]$, gồm $2\,097$ sự kiện tương ứng $4\,194$ đoạn ở tầm chính và $2\,097$ đoạn ở $1{,}00$ giây. Hiệu năng nằm tại Bảng~\ref{tab:phongmay-v6-5fold} và chi phí cô lập nằm tại Bảng~\ref{tab:phongmay-aa-cost}.
 
 \begin{table}[H]
     \centering
-    \caption{Hiệu năng kiểm định chéo 5-fold của năm mô hình nhánh AA trên $13$ chủ thể sạch gồm $2\,097$ sự kiện.}
+    \caption{Hiệu năng kiểm định chéo 5-fold của năm mô hình nhánh AA trên $13$ chủ thể gồm $2\,097$ sự kiện.}
     \label{tab:phongmay-v6-5fold}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{4.0pt}
@@ -58,7 +58,7 @@
 
 \begin{table}[H]
     \centering
-    \caption{Chi phí tài nguyên và độ trễ cô lập tại batch size bằng $1$ của năm mô hình nhánh AA trên GPU L4.}
+    \caption{Chi phí tài nguyên và độ trễ suy luận đo riêng lẻ tại batch size bằng $1$ của năm mô hình nhánh AA trên GPU L4.}
     \label{tab:phongmay-aa-cost}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{7.2pt}
@@ -107,7 +107,7 @@
 
 \begin{table}[H]
     \centering
-    \caption{Điểm F1 từng hành vi của năm mô hình nhánh AA trên $4\,194$ đoạn ở các tầm chính thuộc $13$ chủ thể sạch.}
+    \caption{Điểm F1 từng hành vi của năm mô hình nhánh AA trên $4\,194$ đoạn ở các tầm chính thuộc $13$ chủ thể.}
     \label{tab:phongmay-aa-perclass}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{4.8pt}
@@ -130,7 +130,7 @@
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} Điểm F1 tính gộp ngoài mẫu trên hai tầm chính $\tau_a \in \{0{,}25;\ 0{,}50\}$ giây.
+    \raggedright\footnotesize\textit{Ghi chú:} Điểm F1 tính gộp trên tập kiểm định trên hai tầm chính $\tau_a \in \{0{,}25;\ 0{,}50\}$ giây.
 \end{table}
 
 \indent\indent Phân rã theo từng hành vi trong Bảng~\ref{tab:phongmay-aa-perclass} giải thích rõ nguồn gốc mức chênh giữa năm mô hình. Bốn lớp có tín hiệu chuyển động rộng gồm quay lại vị trí, dùng chuột, gõ phím và viết ghi chú đạt F1 cao tương đối ổn định từ $0{,}7106$ đến $0{,}9216$. Trái lại, ba lớp hiếm gắn với vật thể nhỏ biến động mạnh giữa các kiến trúc: CTP+ALiBi-1Q dẫn đầu nhờ kéo tra tài liệu lên $0{,}2500$ và uống nước lên $0{,}3065$, nhưng lại giảm ở dùng điện thoại về $0{,}3407$ so với $0{,}4435$ của CTP+ALiBi-4Q. Riêng CTP+ALiBi-4Q bị tụt sâu ở uống nước còn $0{,}1138$, còn CTP+ALF-4Q rơi về $0{,}0222$ ở tra tài liệu và $0{,}4522$ ở rời vị trí. Do mỗi lớp hiếm chỉ gồm $48$ đến $68$ đoạn kiểm định, chỉ vài chục dự đoán đúng hay sai cũng đủ xoay đáng kể điểm Macro-F1 chung.
@@ -140,7 +140,7 @@
 
 \begin{table}[H]
     \centering
-    \caption{Phân rã Macro-F1 theo từng fold kiểm định và ba tầm dự đoán sớm trên $13$ chủ thể sạch.}
+    \caption{Phân rã Macro-F1 theo từng fold kiểm định và ba tầm dự đoán sớm trên $13$ chủ thể.}
     \label{tab:phongmay-v6-horizon}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{4.2pt}
@@ -164,15 +164,15 @@
     \centering
     \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/phongmay_v6_aa_13subj.png}
     \vspace{0.15cm}
-    \caption[Biến thiên Macro-F1 qua $5$ fold và theo tầm dự đoán của nhánh AA.]{Nhánh AA trên $13$ chủ thể sạch: (a) Macro-F1 từng fold và gộp ngoài mẫu, nổi bật mức thấp ở Fold~4 chỉ phủ $6$ trên $9$ lớp; (b) suy giảm Macro-F1 theo ba tầm $0{,}25$, $0{,}50$ và $1{,}00$ giây.}
+    \caption[Biến thiên Macro-F1 qua $5$ fold và theo tầm dự đoán của nhánh AA.]{Nhánh AA trên $13$ chủ thể: (a) Macro-F1 từng fold và gộp trên tập kiểm định, nổi bật mức thấp ở Fold~4 chỉ phủ $6$ trên $9$ lớp; (b) suy giảm Macro-F1 theo ba tầm $0{,}25$, $0{,}50$ và $1{,}00$ giây.}
     \label{fig:phongmay-v6-aa}
 \end{figure}
 
 \indent\indent Ba điểm cần lưu ý rút ra trực tiếp từ kiểm định chéo 5-fold gồm:
-\begin{itemize}[label={--}, itemsep=2pt]
+\begin{itemize}[itemsep=2pt]
     \item Độ lệch chuẩn giữa năm fold lên tới $0{,}079$ đến $0{,}102$, lớn hơn khoảng cách trung bình giữa các mô hình từ $0{,}005$ đến $0{,}051$. Riêng Fold~4 chỉ chứa hai chủ thể kiểm định và thiếu ba lớp gồm viết ghi chú, tra tài liệu và gục đầu nên điểm rơi về $0{,}319$ đến $0{,}388$, thấp hơn rõ so với mức $0{,}546$ đến $0{,}617$ ở Fold~3 và Fold~5; chi tiết phân bố từng lớp xem Phụ lục~B.
     \item Sáu độ dốc ALiBi sau huấn luyện nằm từ $0{,}0825$ đến $0{,}5822$ trên CTP+ALiBi-4Q và từ $0{,}0834$ đến $0{,}5722$ trên CTP+ALiBi-1Q, xê dịch không quá $0{,}033$ so với khởi tạo tuyến tính từ $0{,}080$ đến $0{,}550$, tức gần như hoạt động như thiên kiến cố định hơn là học ra quy luật xuyên miền.
-    \item Cổng hợp nhất $[5, 11]$ bão hòa về tầng $5$ ở tỷ trọng $[1{,}0000;\ 0{,}0001]$ với $\gamma_{\text{ml}}$ từ $0{,}1136$ đến $0{,}1488$; hệ số dịch chuyển tiềm ẩn $\gamma_{\text{disp}}$ giữ sát không trong $[-0{,}0006;\ +0{,}0001]$. Do mọi mô hình vẫn huấn luyện trên cấu trúc $[5, 11]$ cộng $23$, giả thuyết bỏ hẳn tầng $11$ vẫn cần kiểm chứng bằng thử nghiệm lược bỏ huấn luyện riêng.
+    \item Cổng hợp nhất $[5, 11]$ dồn gần như toàn bộ trọng số về tầng $5$ ở tỷ trọng $[1{,}0000;\ 0{,}0001]$ với $\gamma_{\text{ml}}$ từ $0{,}1136$ đến $0{,}1488$; hệ số dịch chuyển tiềm ẩn $\gamma_{\text{disp}}$ giữ sát không trong $[-0{,}0006;\ +0{,}0001]$. Do mọi mô hình vẫn huấn luyện trên cấu trúc $[5, 11]$ cộng $23$, giả thuyết bỏ hẳn tầng $11$ vẫn cần kiểm chứng bằng thử nghiệm lược bỏ huấn luyện riêng.
 \end{itemize}
 
 \begin{figure}[H]
@@ -183,4 +183,4 @@
     \label{fig:phongmay-aa-cm}
 \end{figure}
 
-\indent\indent Hình~\ref{fig:phongmay-aa-cm} cho thấy cơ chế nhầm lẫn của bản lõi CTP-Core khi phải dự đoán trước khi hành vi khởi phát. Trước hết, mô hình thiên mạnh về hai lớp chiếm đa số là dùng chuột và gõ phím: $348$ đoạn gõ phím tương ứng $23{,}3\%$ bị dự đoán thành dùng chuột, ngược lại $184$ đoạn dùng chuột tương ứng $10{,}2\%$ bị đẩy sang gõ phím; $36$ đoạn viết ghi chú tương ứng $10{,}5\%$ cũng rơi về dùng chuột. Thứ hai, các hành vi tương tác vật thể nhỏ bị sụp đổ mạnh về lớp nền thao tác bàn: ở lớp uống nước, $36$ trên $68$ đoạn tương ứng $52{,}9\%$ bị đoán thành dùng chuột và $11$ đoạn tương ứng $16{,}2\%$ thành dùng điện thoại; ở lớp tra tài liệu, chỉ $4$ trên $48$ đoạn đúng tương ứng $8{,}3\%$, trong khi $19$ đoạn tương ứng $39{,}6\%$ nhầm sang viết ghi chú và $17$ đoạn tương ứng $35{,}4\%$ nhầm sang dùng chuột; ở lớp dùng điện thoại, các lỗi chính dồn về dùng chuột $63$ đoạn tương ứng $23{,}2\%$, gõ phím $42$ đoạn tương ứng $15{,}4\%$ và viết ghi chú $35$ đoạn tương ứng $12{,}9\%$. Ngoài ra, $44$ đoạn dùng chuột tương ứng $2{,}4\%$ cũng bị dự đoán sớm thành dùng điện thoại.
+\indent\indent Hình~\ref{fig:phongmay-aa-cm} cho thấy cơ chế nhầm lẫn của bản lõi CTP-Core khi phải dự đoán trước khi hành vi khởi phát. Trước hết, mô hình thiên mạnh về hai lớp chiếm đa số là dùng chuột và gõ phím: $348$ đoạn gõ phím tương ứng $23{,}3\%$ bị dự đoán thành dùng chuột, ngược lại $184$ đoạn dùng chuột tương ứng $10{,}2\%$ bị đẩy sang gõ phím; $36$ đoạn viết ghi chú tương ứng $10{,}5\%$ cũng rơi về dùng chuột. Thứ hai, các hành vi tương tác vật thể nhỏ bị suy giảm mạnh và bị phân loại nhầm về lớp nền thao tác bàn: ở lớp uống nước, $36$ trên $68$ đoạn tương ứng $52{,}9\%$ bị đoán thành dùng chuột và $11$ đoạn tương ứng $16{,}2\%$ thành dùng điện thoại; ở lớp tra tài liệu, chỉ $4$ trên $48$ đoạn đúng tương ứng $8{,}3\%$, trong khi $19$ đoạn tương ứng $39{,}6\%$ nhầm sang viết ghi chú và $17$ đoạn tương ứng $35{,}4\%$ nhầm sang dùng chuột; ở lớp dùng điện thoại, các lỗi chính dồn về dùng chuột $63$ đoạn tương ứng $23{,}2\%$, gõ phím $42$ đoạn tương ứng $15{,}4\%$ và viết ghi chú $35$ đoạn tương ứng $12{,}9\%$. Ngoài ra, $44$ đoạn dùng chuột tương ứng $2{,}4\%$ cũng bị dự đoán sớm thành dùng điện thoại.

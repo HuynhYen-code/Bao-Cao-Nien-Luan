@@ -24,14 +24,14 @@
     \raggedright\footnotesize\textit{Ghi chú:} TS (M) là triệu tham số; Ep là epoch đạt đỉnh; mAP Ep 20 là mAP tại epoch $20$; Core-3 tính theo mAP; Nền $\rightarrow$ ĐT là tỷ lệ nhầm nền sang điện thoại.
 \end{table}
 
-\indent\indent Biến thể hợp nhất bốn tầng AC-M2 đạt mAP nhân quả $0{,}855$, cao hơn AC-M0 thêm $+0{,}086$ nhờ dồn $95{,}4\%$ trọng số về tầng nông thứ năm và nâng AP hành vi viết ghi chú từ $0{,}282$ lên $0{,}795$. Tuy nhiên, cơ chế nén nền cứng trong AC-M1 và AC-M2 làm mất thông tin vật thể nhỏ, kéo AP hành vi sử dụng điện thoại giảm từ $0{,}934$ xuống $0{,}808$ trong khi kích thước mô hình vẫn xấp xỉ $49{,}4$ triệu tham số. Các quan sát này dẫn trực tiếp đến thiết kế bộ nén bảo toàn chuyển động HaloTok và chuỗi CTP-AC trên dữ liệu $13$ chủ thể sạch.
+\indent\indent Biến thể hợp nhất bốn tầng AC-M2 đạt mAP nhân quả $0{,}855$, cao hơn AC-M0 thêm $+0{,}086$ nhờ dồn $95{,}4\%$ trọng số về tầng nông thứ năm và nâng AP hành vi viết ghi chú từ $0{,}282$ lên $0{,}795$. Tuy nhiên, cơ chế nén nền cứng trong AC-M1 và AC-M2 làm mất thông tin vật thể nhỏ, kéo AP hành vi sử dụng điện thoại giảm từ $0{,}934$ xuống $0{,}808$ trong khi kích thước mô hình vẫn xấp xỉ $49{,}4$ triệu tham số. Các quan sát này dẫn trực tiếp đến thiết kế bộ nén bảo toàn chuyển động HaloTok và chuỗi CTP-AC trên dữ liệu $13$ chủ thể.
 
 \subsubsection{2.2. Kết quả phân loại đoạn và nhận dạng liên tục}
 \indent\indent Trên $24$ phiên ghi hình của $13$ chủ thể với $20{,}82$ giờ, bốn mô hình Meta-Focal, CTP-AC, CTP-AC+ALF và CTP-AC+ALF+ALiBi chạy ở hai chế độ: phân loại đoạn kiểm định chéo 5-fold trên $2\,096$ sự kiện ở bước gộp không gian $1$, và nhận dạng liên tục có lớp nền trên tập chia cố định $4$ chủ thể kiểm định ở bước gộp $2$. Kết quả nằm tại Bảng~\ref{tab:phongmay-ac-clip5f}, Bảng~\ref{tab:phongmay-ac-cost} và Bảng~\ref{tab:phongmay-ac-cont}.
 
 \begin{table}[H]
     \centering
-    \caption{Hiệu năng phân loại đoạn kiểm định chéo 5-fold của chuỗi CTP-AC trên $2\,096$ sự kiện thuộc $13$ chủ thể sạch.}
+    \caption{Hiệu năng phân loại đoạn kiểm định chéo 5-fold của chuỗi CTP-AC trên $2\,096$ sự kiện thuộc $13$ chủ thể.}
     \label{tab:phongmay-ac-clip5f}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{5.6pt}
@@ -47,12 +47,12 @@
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} Macro-F1 gộp ngoài mẫu; TB $\pm$ ĐLC là trung bình và độ lệch chuẩn qua $5$ fold; BalAcc là độ chính xác cân bằng.
+    \raggedright\footnotesize\textit{Ghi chú:} Macro-F1 gộp trên tập kiểm định; TB $\pm$ ĐLC là trung bình và độ lệch chuẩn qua $5$ fold; BalAcc là độ chính xác cân bằng.
 \end{table}
 
 \begin{table}[H]
     \centering
-    \caption{Chi phí tài nguyên và độ trễ cô lập của chuỗi CTP-AC ở chế độ phân loại đoạn.}
+    \caption{Chi phí tài nguyên và độ trễ suy luận đo riêng lẻ của chuỗi CTP-AC ở chế độ phân loại đoạn.}
     \label{tab:phongmay-ac-cost}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{7.2pt}
@@ -71,7 +71,7 @@
     \raggedright\footnotesize\textit{Ghi chú:} TS (M) là triệu tham số; ms/clip là độ trễ đơn đoạn; VRAM (MB) là đỉnh bộ nhớ đồ họa.
 \end{table}
 
-\indent\indent Ở chế độ phân loại đoạn, Macro-F1 gộp của cả bốn mô hình nằm sát nhau trong khoảng $0{,}8239$ đến $0{,}8326$. Kết quả kiểm định Bootstrap ghép cặp theo cụm sự kiện với $2\,000$ lượt lặp trong Bảng~\ref{tab:phongmay-ac-bootstrap} cho thấy không có cặp mô hình nào khác biệt có ý nghĩa thống kê: mức chênh lớn nhất là CTP-AC so với Meta-Focal ở $+0{,}0086$ với khoảng tin cậy $95\%$ là $[-0{,}0246;\ +0{,}0429]$ và $p = 0{,}599$; giữa CTP-AC+ALF và CTP-AC+ALF+ALiBi chỉ lệch $0{,}0023$ với $p = 0{,}840$. Điểm mạnh thực tế của nhóm CTP nằm ở việc cắt giảm $7{,}6$ đến $8{,}1$ lần số tham số, $2{,}7$ lần số token và $3{,}7$ đến $4{,}2$ lần đỉnh VRAM mà vẫn giữ nguyên độ chính xác. Tuy vậy, Meta-Focal lại nhanh hơn về suy luận đơn đoạn và tốc độ huấn luyện, đạt $5{,}91$ giây mỗi epoch so với $10{,}09$ đến $10{,}82$ giây ở nhóm CTP, do kiến trúc Meta chỉ dùng các khối FlashAttention chuẩn mà không phát sinh bước tách ghép token HaloTok hay tích chập một chiều. Riêng trên tập con $229$ sự kiện từ ba chủ thể dùng máy tính xách tay, mức Macro-F1 $0{,}6965$ của CTP-AC thấp hơn $0{,}8043$ của CTP-AC+ALF lẫn CTP-AC+ALF+ALiBi và $0{,}8149$ của Meta-Focal chủ yếu do mất cân bằng cỡ mẫu cực đoan: lớp uống nước không có mẫu nào, còn lớp quay lại vị trí chỉ có duy nhất $1$ mẫu. Việc dự đoán sai mẫu quay lại vị trí duy nhất này kéo F1 lớp đó về $0{,}000$ và làm Macro-F1 trên $9$ lớp giảm xấp xỉ $1/9$, tức khoảng $0{,}111$. Xét riêng trên các lớp có đủ mẫu hơn gồm gõ phím, dùng chuột, viết ghi chú, dùng điện thoại và tra tài liệu, CTP-AC lần lượt đạt F1 là $0{,}987$, $0{,}920$, $0{,}966$, $0{,}976$ và $0{,}615$, ngang bằng hoặc cao hơn CTP-AC+ALF ở $0{,}955$, $0{,}899$, $0{,}909$, $0{,}976$ và $0{,}500$; chỉ ở lớp gục đầu nghỉ gồm $9$ mẫu, CTP-AC đạt $0{,}947$ so với $1{,}000$ của CTP-AC+ALF. Do đó, dữ liệu hiện có chưa đủ căn cứ để kết luận phần bù đa tầng giúp mô hình ổn định hơn trên máy tính xách tay.
+\indent\indent Ở chế độ phân loại đoạn, Macro-F1 gộp của cả bốn mô hình nằm sát nhau trong khoảng $0{,}8239$ đến $0{,}8326$. Kết quả kiểm định Bootstrap ghép cặp theo cụm sự kiện với $2\,000$ lượt lặp trong Bảng~\ref{tab:phongmay-ac-bootstrap} cho thấy không có cặp mô hình nào khác biệt có ý nghĩa thống kê: mức chênh lớn nhất là CTP-AC so với Meta-Focal ở $+0{,}0086$ với khoảng tin cậy $95\%$ là $[-0{,}0246;\ +0{,}0429]$ và $p = 0{,}599$; giữa CTP-AC+ALF và CTP-AC+ALF+ALiBi chỉ lệch $0{,}0023$ với $p = 0{,}840$. Điểm mạnh thực tế của nhóm CTP nằm ở việc cắt giảm $7{,}6$ đến $8{,}1$ lần số tham số, $2{,}7$ lần số token và $3{,}7$ đến $4{,}2$ lần đỉnh VRAM mà vẫn giữ nguyên độ chính xác. Tuy vậy, Meta-Focal lại nhanh hơn về suy luận đơn đoạn và tốc độ huấn luyện, đạt $5{,}91$ giây mỗi epoch so với $10{,}09$ đến $10{,}82$ giây ở nhóm CTP, do kiến trúc Meta chỉ dùng các khối FlashAttention chuẩn mà không phát sinh bước tách ghép token HaloTok hay tích chập một chiều. Riêng trên tập con $229$ sự kiện từ ba chủ thể dùng máy tính xách tay, mức Macro-F1 $0{,}6965$ của CTP-AC thấp hơn $0{,}8043$ của CTP-AC+ALF lẫn CTP-AC+ALF+ALiBi và $0{,}8149$ của Meta-Focal chủ yếu do mất cân bằng cỡ mẫu cực đoan: lớp uống nước không có mẫu nào, còn lớp quay lại vị trí chỉ có duy nhất $1$ mẫu. Việc dự đoán sai mẫu quay lại vị trí duy nhất này kéo F1 lớp đó về $0{,}000$ và làm Macro-F1 trên $9$ lớp giảm xấp xỉ $1/9$, tức khoảng $0{,}111$. Xét riêng trên các lớp có đủ mẫu hơn gồm gõ phím, dùng chuột, viết ghi chú, dùng điện thoại và tra tài liệu, CTP-AC lần lượt đạt F1 là $0{,}987$, $0{,}920$, $0{,}966$, $0{,}976$ và $0{,}615$, ngang bằng hoặc cao hơn CTP-AC+ALF ở $0{,}955$, $0{,}899$, $0{,}909$, $0{,}976$ và $0{,}500$; chỉ ở lớp gục đầu nghỉ gồm $9$ mẫu, CTP-AC đạt $0{,}947$ so với $1{,}000$ của CTP-AC+ALF. Do đó, dữ liệu hiện có chưa đủ căn cứ để kết luận đặc trưng bổ sung đa tầng giúp mô hình ổn định hơn trên máy tính xách tay.
 
 \begin{table}[H]
     \centering
@@ -124,7 +124,7 @@
     \centering
     \includegraphics[width=0.98\linewidth]{images/part-02/chap-03/phongmay_v6_ac_13subj.png}
     \vspace{0.15cm}
-    \caption[Kết quả nhánh CTP-AC trên phòng máy $13$ chủ thể.]{Nhánh AC trên $13$ chủ thể sạch: (a) F1 từng hành vi ở chế độ đoạn kiểm định chéo 5-fold; (b) mAP9 thô, mAP9 EMA, F1-10 và báo động giả sang điện thoại ở chế độ liên tục.}
+    \caption[Kết quả nhánh CTP-AC trên phòng máy $13$ chủ thể.]{Nhánh AC trên $13$ chủ thể: (a) F1 từng hành vi ở chế độ đoạn kiểm định chéo 5-fold; (b) mAP9 thô, mAP9 EMA, F1-10 và báo động giả sang điện thoại ở chế độ liên tục.}
     \label{fig:phongmay-ac-res}
 \end{figure}
 
@@ -132,14 +132,14 @@
     \centering
     \includegraphics[width=0.78\linewidth]{images/part-02/chap-03/phongmay_ac_confusion_matrix.png}
     \vspace{0.15cm}
-    \caption[Ma trận nhầm lẫn của CTP-AC trên $2\,096$ sự kiện phòng máy.]{Ma trận nhầm lẫn chuẩn hóa theo hàng của CTP-AC ở chế độ phân loại đoạn trên $2\,096$ sự kiện thuộc $13$ chủ thể sạch; số trong ngoặc là số mẫu thực tế.}
+    \caption[Ma trận nhầm lẫn của CTP-AC trên $2\,096$ sự kiện phòng máy.]{Ma trận nhầm lẫn chuẩn hóa theo hàng của CTP-AC ở chế độ phân loại đoạn trên $2\,096$ sự kiện thuộc $13$ chủ thể; số trong ngoặc là số mẫu thực tế.}
     \label{fig:phongmay-ac-cm}
 \end{figure}
 
 \indent\indent Ma trận nhầm lẫn của CTP-AC trên Hình~\ref{fig:phongmay-ac-cm} làm rõ nguồn sai số chính ở chế độ phân loại đoạn. Các lớp có biên động học rõ đạt độ thu hồi từ $76{,}5\%$ đến $96{,}9\%$, gồm rời vị trí $96{,}9\%$, gục đầu nghỉ $93{,}1\%$, dùng chuột $92{,}4\%$, viết ghi chú $91{,}2\%$ và gõ phím $89{,}6\%$. Ngược lại, lớp dùng điện thoại chỉ đạt độ thu hồi $60{,}0\%$ với $81$ trên $135$ mẫu đúng, do bị phân loại nhầm sang dùng chuột $27$ mẫu tương ứng $20{,}0\%$, sang viết ghi chú $14$ mẫu tương ứng $10{,}4\%$ và sang gõ phím $10$ mẫu tương ứng $7{,}4\%$. Ở hai lớp chiếm tỷ trọng lớn nhất, cặp nhầm qua lại giữa gõ phím và dùng chuột gồm $67$ mẫu gõ phím sang dùng chuột tương ứng $9{,}0\%$ và $38$ mẫu chiều ngược lại tương ứng $4{,}2\%$; để đối chiếu, Meta-Focal ghi nhận $75$ mẫu dùng chuột sang gõ phím tương ứng $8{,}4\%$ và $63$ mẫu chiều ngược lại tương ứng $8{,}4\%$. Ngoài ra, $5$ trên $34$ mẫu uống nước tương ứng $14{,}7\%$ cũng bị đẩy về lớp dùng chuột khi vật thể bị bàn tay hoặc màn hình che khuất.
 
 \indent\indent So với CTP-AC+ALF, CTP-AC+ALF+ALiBi giảm AP rõ ở tra tài liệu từ $0{,}5486$ xuống $0{,}3406$ và thao tác chuột từ $0{,}8195$ xuống $0{,}7769$, xác nhận ưu tiên khung hình cuối không hợp với nhận dạng hành động trải đều trên $2{,}0$ giây. Tham số cuối quá trình huấn luyện cho hai dấu hiệu lặp lại:
-\begin{itemize}[label={--}, itemsep=2pt]
+\begin{itemize}[itemsep=2pt]
     \item Sáu độ dốc ALiBi nằm trong dải $0{,}076$ đến $0{,}543$ ở chế độ đoạn và $0{,}075$ đến $0{,}539$ ở chế độ liên tục, lệch khỏi khởi tạo từ $0{,}080$ đến $0{,}550$ chưa tới $0{,}021$, tức gần như cố định.
-    \item Cổng hợp nhất hai tầng bão hòa về tầng $5$ với tỷ trọng $[0{,}9805;\ 0{,}0197]$ ở chế độ đoạn và $[1{,}0000;\ 0{,}0001]$ ở chế độ liên tục, kèm $\gamma_{\text{ml}}$ từ $0{,}066$ đến $0{,}107$. Tuy vậy, kết quả này chưa thay thế phép thử nghiệm lược bỏ huấn luyện riêng chỉ gồm tầng $5$ và $23$.
+    \item Cổng hợp nhất hai tầng dồn gần như toàn bộ trọng số về tầng $5$ với tỷ trọng $[0{,}9805;\ 0{,}0197]$ ở chế độ đoạn và $[1{,}0000;\ 0{,}0001]$ ở chế độ liên tục, kèm $\gamma_{\text{ml}}$ từ $0{,}066$ đến $0{,}107$. Tuy vậy, kết quả này chưa thay thế phép thử nghiệm lược bỏ huấn luyện riêng chỉ gồm tầng $5$ và $23$.
 \end{itemize}

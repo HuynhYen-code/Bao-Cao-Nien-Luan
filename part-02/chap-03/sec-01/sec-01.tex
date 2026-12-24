@@ -2,7 +2,7 @@
 \subsection{1. Kết quả kiểm toán và thực nghiệm trên EK100}
 
 \subsubsection{1.1. Ảnh hưởng của giao thức và quy mô mô hình}
-\indent\indent Quy trình kiểm toán ba chế độ chạy trên hai trọng số chính chủ Meta cho dự đoán sớm trên EK100~\cite{damen2022rescaling}: V-JEPA~2 ViT-L/16 độ phân giải $256$ điểm ảnh với mốc $32{,}7\%$ và ViT-G/16 độ phân giải $384$ điểm ảnh với mốc $39{,}7\%$~\cite{assran2025vjepa2}. Do tập kiểm định có hơn $360$ lớp đơn lẻ, mọi khoảng tin cậy $95\%$ dùng Bootstrap phân tầng hai giai đoạn theo lớp với $2\,000$ lượt lặp, kết hợp Bootstrap ghép cặp~\cite{efron1994introduction} theo lớp và theo cụm $138$ video. Ba chế độ gồm: Gốc Meta theo mã công khai có rò rỉ, Sửa neo CSV neo về mốc bắt đầu nhưng vẫn dùng chỉ số $60$ khung hình mỗi giây, và Sạch PTS theo mốc hiển thị thực tế không rò rỉ. Kết quả trên nguồn gốc $1080$p nằm tại Bảng~\ref{tab:ek100-audit-3mode} và Hình~\ref{fig:ek100-table8-audit}.
+\indent\indent Quy trình kiểm toán ba chế độ chạy trên hai trọng số công bố của Meta cho dự đoán sớm trên EK100~\cite{damen2022rescaling}: V-JEPA~2 ViT-L/16 độ phân giải $256$ điểm ảnh với mốc $32{,}7\%$ và ViT-G/16 độ phân giải $384$ điểm ảnh với mốc $39{,}7\%$~\cite{assran2025vjepa2}. Do tập kiểm định có hơn $360$ lớp đơn lẻ, mọi khoảng tin cậy $95\%$ dùng Bootstrap phân tầng hai giai đoạn theo lớp với $2\,000$ lượt lặp, kết hợp Bootstrap ghép cặp~\cite{efron1994introduction} theo lớp và theo cụm $138$ video. Ba chế độ gồm: Gốc Meta theo mã công khai có rò rỉ, Sửa neo CSV neo về mốc bắt đầu nhưng vẫn dùng chỉ số $60$ khung hình mỗi giây, và Sạch PTS theo mốc hiển thị thực tế không rò rỉ. Kết quả trên nguồn gốc $1080$p nằm tại Bảng~\ref{tab:ek100-audit-3mode} và Hình~\ref{fig:ek100-table8-audit}.
 
 \begin{table}[H]
     \centering
@@ -28,7 +28,7 @@
     \raggedright\footnotesize\textit{Ghi chú:} Gốc Meta là mã công khai có rò rỉ; Sửa neo CSV vẫn đọc chỉ số $60$\,fps; Sạch PTS lấy theo mốc thời gian thực không rò rỉ; $^*$tính từ tệp dự đoán đã lưu theo quy tắc $20\%$ lớp đuôi.
 \end{table}
 
-\indent\indent Về số lượng mẫu kiểm định, từ $9\,668$ đoạn của tập kiểm định chuẩn, việc lọc các đoạn đủ cửa sổ ngữ cảnh hợp lệ cho ra $9\,248$, $9\,249$ và $9\,281$ đoạn tương ứng ở ba chế độ kiểm toán $1080$p, $9\,237$ đoạn giao chung khi tính Bootstrap ghép cặp, $9\,236$ đoạn trong rà soát CSV ban đầu ở Chương~1 và $9\,296$ đoạn hợp lệ trên kho đệm đặc trưng $320$p của V-JEPA~2.1 tại Mục~1.3.
+\indent\indent Về số lượng mẫu kiểm định, từ $9\,668$ đoạn của tập kiểm định chuẩn, việc lọc các đoạn đủ cửa sổ ngữ cảnh hợp lệ cho ra $9\,248$, $9\,249$ và $9\,281$ đoạn tương ứng ở ba chế độ kiểm toán $1080$p, $9\,237$ đoạn giao chung khi tính Bootstrap ghép cặp, $9\,236$ đoạn trong rà soát CSV ban đầu ở Chương~1 và $9\,296$ đoạn hợp lệ trên bộ đặc trưng trích xuất sẵn $320$p của V-JEPA~2.1 tại Mục~1.3.
 
 \begin{figure}[H]
     \centering
@@ -38,10 +38,10 @@
     \label{fig:ek100-table8-audit}
 \end{figure}
 
-\indent\indent Ở chế độ Gốc Meta, cả hai mốc công bố đều tái lập khớp: ViT-L/256 đạt $31{,}35\%$ không che và $32{,}63\%$ Masked so với $32{,}7\%$; ViT-G/384 đạt $37{,}88\%$ không che và $39{,}84\%$ Masked so với $39{,}7\%$. Khi chuyển sang Sạch PTS, Action R@5 giảm $-18{,}61$ điểm phần trăm xuống $12{,}75\%$ trên ViT-L/256 và $-26{,}01$ điểm phần trăm xuống $11{,}83\%$ trên ViT-G/384, cùng $p = 0{,}0010$. Ở Sửa neo CSV, điểm vẫn cao hơn Sạch PTS từ $+1{,}67$ đến $+1{,}85$ điểm phần trăm do trượt tốc độ khung hình $59{,}94$\,fps.
+\indent\indent Ở chế độ Gốc Meta, cả hai mốc công bố đều tái lập tương khớp: ViT-L/256 đạt $31{,}35\%$ không che và $32{,}63\%$ Masked so với $32{,}7\%$; ViT-G/384 đạt $37{,}88\%$ không che và $39{,}84\%$ Masked so với $39{,}7\%$. Khi chuyển sang Sạch PTS, Action R@5 giảm $-18{,}61$ điểm phần trăm xuống $12{,}75\%$ trên ViT-L/256 và $-26{,}01$ điểm phần trăm xuống $11{,}83\%$ trên ViT-G/384, cùng $p = 0{,}0010$. Ở Sửa neo CSV, điểm vẫn cao hơn Sạch PTS từ $+1{,}67$ đến $+1{,}85$ điểm phần trăm do trượt tốc độ khung hình $59{,}94$\,fps.
 
 \indent\indent Kiểm định Bootstrap ghép cặp tại Bảng~\ref{tab:ek100-paired-bootstrap} làm rõ hai phát hiện chính:
-\begin{itemize}[label={--}, itemsep=2pt]
+\begin{itemize}[itemsep=2pt]
     \item Rò rỉ tương lai là nguyên nhân áp đảo gây phóng đại kết quả. Dưới chế độ Sạch PTS, nâng độ phân giải từ $320$p lên $1080$p chỉ nâng Action R@5 thêm $+0{,}80$ điểm phần trăm trên ViT-L/256 từ $11{,}95\%$ lên $12{,}75\%$ và $+0{,}97$ điểm phần trăm trên ViT-G/384 từ $10{,}86\%$ lên $11{,}83\%$, tương đương mức $+0{,}97$ điểm phần trăm từ $292$p lên $1080$p trên ViT-L/256; cơ chế chia tải $64$ GPU chỉ gây chênh lệch $+0{,}25$ điểm phần trăm. Cả hai yếu tố này đều nhỏ hơn nhiều lần so với biên độ rò rỉ thời gian.
     \item Lợi thế mở rộng quy mô của ViT-G/384 so với ViT-L/256 biến mất khi bỏ rò rỉ. Mức hơn $+6{,}53$ điểm phần trăm ở Gốc Meta đảo thành $-0{,}92$ điểm phần trăm ở Sạch PTS; kiểm định cấp cụm video cho $p = 0{,}0010$, song cấp lớp phân tầng cho $p = 0{,}1099$ và chênh lệch động từ lẫn danh từ đều chưa đạt ý nghĩa thống kê. Điều này gợi ý phần lớn mức tăng của bộ khung lớn dưới giao thức cũ đến từ việc khung hình mục tiêu lọt vào cửa sổ quan sát, thay vì nâng cao năng lực dự đoán trước khi hành động khởi phát.
 \end{itemize}
@@ -81,7 +81,7 @@
 
 \indent\indent Đáng chú ý, trên $9\,237$ đoạn hợp lệ chung giữa Gốc Meta và Sạch PTS, bộ thăm dò sạch đạt $14{,}26\%$ và $14{,}95\%$, chỉ chênh $+0{,}69$ điểm phần trăm và chưa có ý nghĩa thống kê với $p = 0{,}2709$ ở cấp lớp và $p = 0{,}1579$ ở cấp video. Dù Noun R@5 tăng từ $30{,}13\%$ lên $34{,}22\%$ do các khung hình mục tiêu lọt vào cửa sổ quan sát, Action R@5 không nhảy vọt như hai mô hình Meta, phù hợp với nhận định rằng mô hình huấn luyện trên đầu vào sạch ít phụ thuộc vào tín hiệu rò rỉ tương lai.
 
-\indent\indent Phân rã hiệu năng theo tần suất lớp trên Hình~\ref{fig:ek100-audit-retrain}(b) cho thấy phần lớn mức cải thiện trên nguồn gốc $1080$p tập trung ở nhóm lớp phổ biến khi tăng từ $23{,}05\%$ lên $29{,}16\%$ và tăng nhẹ ở nhóm $360$ lớp đơn lẻ từ $5{,}83\%$ lên $6{,}39\%$, trong khi nhóm lớp đuôi giữ ở mức $7{,}00\%$, gần ngang mức $7{,}08\%$ của Meta ViT-L/256 và nhỉnh hơn mức $6{,}77\%$ của Meta ViT-G/384. Đồng thời, thực nghiệm bộc lộ ba hạn chế khi giữ nguyên kiến trúc thăm dò nặng của Meta và giải mã video từng lượt: quá khớp muộn khi Recall@5 tập huấn luyện đạt $24{,}76\%$ so với $14{,}83\%$ kiểm định tại epoch cuối, Noun R@5 ở mức $30{,}13\%$ thấp hơn Meta do nguồn $320$p làm mờ vật thể nhỏ, và chi phí $107{,}46$ giờ tính toán cho mỗi cấu hình. Ba hạn chế này dẫn trực tiếp sang thiết kế bộ đệm đặc trưng đơn lượt và chuỗi mô hình gọn nhẹ trên V-JEPA~2.1 ở Mục~1.3.
+\indent\indent Phân rã hiệu năng theo tần suất lớp trên Hình~\ref{fig:ek100-audit-retrain}(b) cho thấy phần lớn mức cải thiện trên nguồn gốc $1080$p tập trung ở nhóm lớp phổ biến khi tăng từ $23{,}05\%$ lên $29{,}16\%$ và tăng nhẹ ở nhóm $360$ lớp đơn lẻ từ $5{,}83\%$ lên $6{,}39\%$, trong khi nhóm lớp đuôi giữ ở mức $7{,}00\%$, gần ngang mức $7{,}08\%$ của Meta ViT-L/256 và nhỉnh hơn mức $6{,}77\%$ của Meta ViT-G/384. Đồng thời, thực nghiệm bộc lộ ba hạn chế khi giữ nguyên kiến trúc thăm dò nặng của Meta và giải mã video từng lượt: quá khớp muộn khi Recall@5 tập huấn luyện đạt $24{,}76\%$ so với $14{,}83\%$ kiểm định tại epoch cuối, Noun R@5 ở mức $30{,}13\%$ thấp hơn Meta do nguồn $320$p làm mờ vật thể nhỏ, và chi phí $107{,}46$ giờ tính toán cho mỗi cấu hình. Ba hạn chế này dẫn trực tiếp sang thiết kế bộ đệm đặc trưng một lượt và chuỗi mô hình gọn nhẹ trên V-JEPA~2.1 ở Mục~1.3.
 
 \begin{table}[H]
     \centering
@@ -110,7 +110,7 @@
 \end{table}
 
 \subsubsection{1.3. Kết quả đối chứng trên toàn bộ EK100}
-\indent\indent Sáu cấu hình trên V-JEPA~2.1 ViT-L/16 ở $384$ điểm ảnh gồm Meta-Focal, Meta-LA, CTP-Core, CTP+ALF-4Q, CTP+ALiBi-4Q và biến thể đơn truy vấn CTP+ALiBi-1Q, được huấn luyện trên $67\,217$ đoạn và kiểm định trên $9\,296$ đoạn trong $20$ epoch. Toàn bộ đặc trưng cửa sổ ngữ cảnh $4{,}0$ giây tại $8$\,fps được trích xuất đồng nhất từ nguồn $320$p ở chế độ Sạch PTS và lưu vào bộ đệm đơn lượt để đảm bảo cả sáu mô hình dùng chung một tập đầu vào; tác động độ phân giải từ $320$p lên $1080$p ở $384$ điểm ảnh ước lượng khoảng $+0{,}97$ điểm phần trăm theo Mục~1.1. Hiệu năng dự đoán nằm tại Bảng~\ref{tab:ek100-full-vjepa21}, chi phí tài nguyên nằm tại Bảng~\ref{tab:ek100-full-cost} và tiến trình hội tụ nằm tại Hình~\ref{fig:ek100-full-vjepa21}.
+\indent\indent Sáu cấu hình trên V-JEPA~2.1 ViT-L/16 ở $384$ điểm ảnh gồm Meta-Focal, Meta-LA, CTP-Core, CTP+ALF-4Q, CTP+ALiBi-4Q và biến thể đơn truy vấn CTP+ALiBi-1Q, được huấn luyện trên $67\,217$ đoạn và kiểm định trên $9\,296$ đoạn trong $20$ epoch. Toàn bộ đặc trưng cửa sổ ngữ cảnh $4{,}0$ giây tại $8$\,fps được trích xuất đồng nhất từ nguồn $320$p ở chế độ Sạch PTS và lưu vào bộ đệm một lượt để đảm bảo cả sáu mô hình dùng chung một tập đầu vào; tác động độ phân giải từ $320$p lên $1080$p ở $384$ điểm ảnh ước lượng khoảng $+0{,}97$ điểm phần trăm theo Mục~1.1. Hiệu năng dự đoán nằm tại Bảng~\ref{tab:ek100-full-vjepa21}, chi phí tài nguyên nằm tại Bảng~\ref{tab:ek100-full-cost} và tiến trình hội tụ nằm tại Hình~\ref{fig:ek100-full-vjepa21}.
 
 \begin{table}[H]
     \centering
@@ -124,16 +124,16 @@
         \textbf{Mô hình (EK100)}\rule{0pt}{14pt} & \textbf{Action R@5} & \textbf{Head} & \textbf{Tail} & \textbf{Verb} & \textbf{Noun} & \textbf{Top-5} & \textbf{Top-1} \\
         \hline
         Meta-Focal & 14,33 & 27,07 & 7,34 & 29,78 & 29,59 & 35,97 & 16,00 \\
-        Meta-LA & 17,64 & 27,67 & 12,13 & \textbf{38,92} & 34,82 & 31,98 & 13,62 \\
+        Meta-LA & 17,64 & 27,67 & 12,13 & 38,92 & 34,82 & 31,98 & 13,62 \\
         \hline
-        CTP-Core & \textbf{20,37} & 31,36 & 14,34 & 36,93 & 36,53 & 35,67 & 15,66 \\
-        CTP+ALF-4Q & 20,36 & 30,77 & \textbf{14,65} & 36,77 & 36,67 & \textbf{36,19} & 15,00 \\
+        CTP-Core & 20,37 & 31,36 & 14,34 & 36,93 & 36,53 & 35,67 & 15,66 \\
+        CTP+ALF-4Q & 20,36 & 30,77 & 14,65 & 36,77 & 36,67 & 36,19 & 15,00 \\
         CTP+ALiBi-4Q & 19,55 & 31,24 & 13,13 & 37,75 & 37,18 & 35,68 & 14,85 \\
-        CTP+ALiBi-1Q & 20,08 & \textbf{31,88} & 13,59 & 38,13 & \textbf{37,95} & 36,14 & \textbf{16,05} \\
+        CTP+ALiBi-1Q & 20,08 & 31,88 & 13,59 & 38,13 & 37,95 & 36,14 & 16,05 \\
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} Head, Tail, Verb và Noun là Recall@5 tương ứng theo nhóm tần suất, động từ và danh từ; đơn vị là phần trăm; số in đậm biểu thị giá trị cao nhất theo từng cột.
+    \raggedright\footnotesize\textit{Ghi chú:} Head, Tail, Verb và Noun là Recall@5 tương ứng theo nhóm tần suất, động từ và danh từ; đơn vị là phần trăm.
 \end{table}
 
 \begin{table}[H]
@@ -193,7 +193,7 @@
     \raggedright\footnotesize\textit{Ghi chú:} $\Delta$ Action, 95\% CI và $p$ lấy từ Bootstrap ghép cặp $2\,000$ lượt lặp, lệch tối đa $0{,}01$ so với hiệu làm tròn trên Bảng~\ref{tab:ek100-full-vjepa21}; $\Delta$ Head, $\Delta$ Tail, $\Delta$ Verb và $\Delta$ Noun tính trực tiếp từ Bảng~\ref{tab:ek100-full-vjepa21}; $^*p = 0{,}0260$; $^\dagger$95\% CI $[-3{,}04;\ +0{,}17]$, $p = 0{,}0710$.
 \end{table}
 
-\begin{itemize}[label={--}, itemsep=2pt]
+\begin{itemize}[itemsep=2pt]
     \item Tác động hàm mất mát và kiến trúc lõi: đổi từ Sigmoid Focal sang Logit-Adjusted trên Meta-LA nâng Action R@5 thêm $+3{,}31$ điểm phần trăm, riêng nhóm Tail tăng $+4{,}79$ và động từ tăng $+9{,}14$. Khi đặt trên cùng hàm mất mát Logit-Adjusted, CTP-Core vẫn vượt Meta-LA $+2{,}74$ điểm phần trăm với mức tăng ở Head là $+3{,}69$ và ở Tail là $+2{,}21$, dù động từ thấp hơn $-1{,}99$. So với Meta-Focal, CTP-Core cải thiện đồng đều trên cả năm chỉ số của Bảng~\ref{tab:ek100-full-bootstrap}, với Action R@5 cao hơn $+6{,}04$ điểm phần trăm.
     \item Hiệu quả tài nguyên và khả năng chống quá khớp: đối chiếu Bảng~\ref{tab:ek100-full-cost}, CTP-Core giảm $6{,}2$ lần số tham số, $3{,}05$ lần số token hiệu dụng từ $2\,448$ xuống $802$ và $4{,}8$ lần đỉnh VRAM suy luận, đồng thời nhanh hơn $2{,}1$ lần khi suy luận đơn đoạn và $11{,}8$ lần mỗi epoch huấn luyện so với Meta-Focal. Trên Hình~\ref{fig:ek100-full-vjepa21}(a), hai bộ thăm dò $53{,}39$ triệu tham số quá khớp rõ khi mất mát huấn luyện tại epoch $20$ rơi về $0{,}066$ và $0{,}015$, kéo Top-5 tập kiểm định của Meta-Focal giảm từ $35{,}97\%$ ở epoch $10$ xuống $29{,}02\%$ ở epoch $20$; trái lại, CTP-Core giữ mất mát ở $3{,}653$ và Action R@5 ổn định tại $19{,}65\%$.
     \item Kết quả đánh giá lược bỏ thành phần mở rộng: cả CTP+ALF-4Q, CTP+ALiBi-4Q lẫn CTP+ALiBi-1Q đều không tạo khác biệt có ý nghĩa thống kê so với CTP-Core. Các độ dốc ALiBi sau huấn luyện nằm trong dải $0{,}071$ đến $0{,}633$, lệch tối đa $0{,}060$ đến $0{,}083$ so với khởi tạo tuyến tính từ $0{,}080$ đến $0{,}550$, nhiều hơn trên dữ liệu phòng máy nhưng vẫn chưa giúp nâng độ chính xác.

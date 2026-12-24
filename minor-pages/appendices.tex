@@ -41,7 +41,7 @@
 
 \begin{table}[H]
     \centering
-    \caption[Phân bố chín hành vi theo 5-fold và thiết bị PC, Laptop.]{Phân bố số lượng sự kiện hợp lệ của chín hành vi theo 5-fold kiểm định và nhóm thiết bị PC, Laptop trên $13$ chủ thể sạch.}
+    \caption[Phân bố chín hành vi theo 5-fold và thiết bị PC, Laptop.]{Phân bố số lượng sự kiện hợp lệ của chín hành vi theo 5-fold kiểm định và nhóm thiết bị PC, Laptop trên $13$ chủ thể.}
     \label{tab:app-fold-dist}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{5.0pt}
@@ -77,7 +77,7 @@
 
 \begin{table}[H]
     \centering
-    \caption[Điểm F1 từng hành vi nhánh AC ở chế độ phân loại đoạn.]{Điểm F1 từng hành vi của bốn mô hình nhánh AC ở chế độ phân loại đoạn trên $2\,096$ sự kiện thuộc $13$ chủ thể sạch.}
+    \caption[Điểm F1 từng hành vi nhánh AC ở chế độ phân loại đoạn.]{Điểm F1 từng hành vi của bốn mô hình nhánh AC ở chế độ phân loại đoạn trên $2\,096$ sự kiện thuộc $13$ chủ thể.}
     \label{tab:app-ac-clip-perclass}
     \adjustbox{max width=\textwidth}{
     \setlength{\tabcolsep}{5.2pt}
@@ -100,7 +100,7 @@
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} Điểm F1 tính gộp ngoài mẫu trên cả 5-fold ở bước gộp không gian $1$.
+    \raggedright\footnotesize\textit{Ghi chú:} Điểm F1 tính gộp trên tập kiểm định trên cả 5-fold ở bước gộp không gian $1$.
 \end{table}
 
 \begin{table}[H]
@@ -190,7 +190,7 @@
         \hline
     \end{tabular}}
     \par\vspace{0.1cm}
-    \raggedright\footnotesize\textit{Ghi chú:} Tầng 5 và Tầng 11 là trọng số cổng hợp nhất trung bình, có thể lệch tổng $0{,}0001$ đến $0{,}0005$ do làm tròn từng phần tử trong tệp báo cáo gốc; $\gamma_{\text{ml}}$ là hệ số cộng phần bù đa tầng; $\alpha_m$ là hệ số cân bằng chuyển động; $\gamma_{\text{disp}}$ là hệ số dịch chuyển tiềm ẩn chỉ có trên nhánh AA; tỷ lệ giữ TRS là tỷ lệ token chọn giữ trung bình; dấu -- là thông số không có trong kiến trúc hoặc không được xuất trong báo cáo EK100 đầy đủ.
+    \raggedright\footnotesize\textit{Ghi chú:} Tầng 5 và Tầng 11 là trọng số cổng hợp nhất trung bình, có thể lệch tổng $0{,}0001$ đến $0{,}0005$ do làm tròn từng phần tử trong tệp báo cáo gốc; $\gamma_{\text{ml}}$ là hệ số cộng đặc trưng bổ sung đa tầng; $\alpha_m$ là hệ số cân bằng chuyển động; $\gamma_{\text{disp}}$ là hệ số dịch chuyển tiềm ẩn chỉ có trên nhánh AA; tỷ lệ giữ TRS là tỷ lệ token chọn giữ trung bình; dấu -- là thông số không có trong kiến trúc hoặc không được xuất trong báo cáo EK100 đầy đủ.
 \end{table}
 
-\indent\indent Hai bảng trên xác nhận hai xu hướng nhất quán xuyên suốt các thí nghiệm. Trên dữ liệu phòng máy tĩnh, sáu độ dốc ALiBi chỉ dịch chuyển tối đa $0{,}012$ đến $0{,}032$ so với khởi tạo tuyến tính và cổng hợp nhất hai tầng bão hòa gần như hoàn toàn về tầng $5$ từ $0{,}9805$ đến $1{,}0000$. Trên bộ EK100 góc nhìn thứ nhất có chuyển động camera liên tục, độ dốc ALiBi thay đổi mạnh hơn tới $0{,}060$ và $0{,}083$, đồng thời cổng hợp nhất đảo chiều nghiêng về tầng $11$ từ $0{,}625$ đến $0{,}727$; tuy nhiên, các biến thể thêm thành phần mở rộng vẫn chưa tạo chênh lệch có ý nghĩa thống kê so với bản lõi CTP-Core trên cả hai miền dữ liệu.
+\indent\indent Hai bảng trên xác nhận hai xu hướng nhất quán xuyên suốt các thí nghiệm. Trên dữ liệu phòng máy tĩnh, sáu độ dốc ALiBi chỉ dịch chuyển tối đa $0{,}012$ đến $0{,}032$ so với khởi tạo tuyến tính và cổng hợp nhất hai tầng dồn gần như toàn bộ trọng số về tầng $5$ từ $0{,}9805$ đến $1{,}0000$. Trên bộ EK100 góc nhìn thứ nhất có chuyển động camera liên tục, độ dốc ALiBi thay đổi mạnh hơn tới $0{,}060$ và $0{,}083$, đồng thời cổng hợp nhất đảo chiều nghiêng về tầng $11$ từ $0{,}625$ đến $0{,}727$; tuy nhiên, các biến thể thêm thành phần mở rộng vẫn chưa tạo chênh lệch có ý nghĩa thống kê so với bản lõi CTP-Core trên cả hai miền dữ liệu.

@@ -1,7 +1,7 @@
 % [Phân công chính: Kiệt]
 \subsection{1. Mô tả bài toán}
 
-\indent\indent Nhận dạng hành động và dự đoán sớm hành động là hai tác vụ bổ trợ chặt chẽ trong lĩnh vực hiểu biết video tự động. Mục này thiết lập định nghĩa toán học thống nhất dưới ràng buộc nhân quả cho cả hai bài toán, làm rõ đặc trưng phi thiên kiến bối cảnh của môi trường phòng máy và đối chiếu sự khác biệt giữa hai miền dữ liệu thực nghiệm của đề tài.
+\indent\indent Nhận dạng hành động và dự đoán sớm hành động là hai tác vụ bổ trợ chặt chẽ trong lĩnh vực hiểu biết video tự động. Mục này thiết lập định nghĩa toán học thống nhất dưới ràng buộc nhân quả cho cả hai bài toán, làm rõ đặc trưng ít phụ thuộc bối cảnh tĩnh của môi trường phòng máy và đối chiếu sự khác biệt giữa hai miền dữ liệu thực nghiệm của đề tài.
 
 \subsubsection{1.1. Phát biểu bài toán dưới ràng buộc nhân quả}
 \indent\indent Xét một chuỗi video $V$ gồm các khung hình $I(t)$ gắn liền với dấu thời gian hiển thị thực tế $t$, ký hiệu là PTS tính bằng giây, cùng tập nhãn hành vi mục tiêu $\mathcal{Y} = \{1, \dots, C\}$. Một sự kiện hành vi trong video được xác định bởi khoảng thời gian từ lúc bắt đầu $t_s$ đến lúc kết thúc $t_e$ kèm theo nhãn $y \in \mathcal{Y}$. Trên cùng một dòng thời gian đó, nghiên cứu giải quyết song song hai bài toán có mối liên hệ kế thừa trực tiếp về cửa sổ quan sát.
@@ -89,7 +89,7 @@ trong đó $T_{\text{obs}}$ là độ dài đoạn ngữ cảnh quá khứ và $
 \subsubsection{1.2. Đặc trưng camera tĩnh góc nhìn thứ ba}
 \indent\indent Một luận điểm phương pháp luận xuyên suốt của đề tài là tính tương đồng cấu trúc giữa bộ dữ liệu phòng máy và bộ chuẩn Diving48 dưới góc nhìn khử thiên kiến đại diện do Li và cộng sự~\cite{li2018resound} đề xuất. Trong nhiều bộ dữ liệu video phổ thông, phông nền cảnh vật, đạo cụ đặc thù hoặc góc quay thường tiết lộ trực tiếp nhãn hành động, khiến mô hình có thể đạt độ chính xác cao chỉ bằng cách ghi nhớ bối cảnh tĩnh thay vì hiểu chuyển động. Ngược lại, tại phòng thực hành máy tính với camera đặt cố định hướng về trạm làm việc, toàn bộ chín hành vi gồm thao tác chuột, gõ bàn phím, ghi chép, sử dụng điện thoại, uống nước, rời khỏi bàn, quay lại bàn, gục đầu nghỉ và tra cứu tài liệu đều diễn ra trên cùng một mặt bàn, màn hình và phông nền hầu như không thay đổi.
 
-\indent\indent Đặc trưng môi trường tĩnh này tạo nên hai hệ quả quan trọng đối với quá trình thiết kế và đánh giá hệ thống. Về phía bài toán nhận dạng hành động AC, việc thiếu vắng gợi ý đổi cảnh biến bộ dữ liệu phòng máy thành môi trường phù hợp để đánh giá khả năng phân biệt động học tinh vi của bàn tay, ngón tay, tư thế đầu và các vật thể kích thước nhỏ, tương tự cách Diving48 kiểm định độ nhạy chuyển động trên các động tác nhảy cầu phức tạp. Về phía bài toán dự đoán sớm hành động AA, độ khó tăng lên đáng kể bởi mô hình buộc phải nhận diện các tín hiệu chuyển tiếp rất nhỏ như hướng với tay hay sự thay đổi tư thế xảy ra trước khi chạm vật thể từ $0{,}25$ đến $1{,}00$ giây, đồng thời phải tránh bị chi phối bởi đặc điểm ngoại hình và danh tính của người làm việc. Hình~\ref{fig:diving48-vs-phongmay} đối chiếu trực quan tính tương đồng phi thiên kiến bối cảnh giữa hai lớp động tác trong bộ dữ liệu Diving48~\cite{li2018resound} và hai hành vi trên cùng bàn làm việc tĩnh của bộ dữ liệu phòng máy.
+\indent\indent Đặc trưng môi trường tĩnh này tạo nên hai hệ quả quan trọng đối với quá trình thiết kế và đánh giá hệ thống. Về phía bài toán nhận dạng hành động AC, việc thiếu vắng gợi ý đổi cảnh biến bộ dữ liệu phòng máy thành môi trường phù hợp để đánh giá khả năng phân biệt động học tinh vi của bàn tay, ngón tay, tư thế đầu và các vật thể kích thước nhỏ, tương tự cách Diving48 kiểm định độ nhạy chuyển động trên các động tác nhảy cầu phức tạp. Về phía bài toán dự đoán sớm hành động AA, độ khó tăng lên đáng kể bởi mô hình buộc phải nhận diện các tín hiệu chuyển tiếp rất nhỏ như hướng với tay hay sự thay đổi tư thế xảy ra trước khi chạm vật thể từ $0{,}25$ đến $1{,}00$ giây, đồng thời phải tránh bị chi phối bởi đặc điểm ngoại hình và danh tính của người làm việc. Hình~\ref{fig:diving48-vs-phongmay} đối chiếu trực quan tính tương đồng ít phụ thuộc bối cảnh tĩnh giữa hai lớp động tác trong bộ dữ liệu Diving48~\cite{li2018resound} và hai hành vi trên cùng bàn làm việc tĩnh của bộ dữ liệu phòng máy.
 
 \begin{figure}[htbp]
     \centering
@@ -101,7 +101,7 @@ trong đó $T_{\text{obs}}$ là độ dài đoạn ngữ cảnh quá khứ và $
     \par\vspace{0.08cm}
     {\small\textbf{(b)} Miền phòng máy (cùng góc máy tĩnh và chủ thể; khung nét đứt đánh dấu vùng thao tác).}
     \vspace{0.16cm}
-    \caption[Đối chiếu đặc trưng phi thiên kiến bối cảnh giữa Diving48 và bộ dữ liệu phòng máy.]{Đối chiếu trực quan đặc trưng phi thiên kiến bối cảnh trên chuỗi khung hình trích từ video gốc: (a) hai lớp nhảy cầu khác nhau trong cùng video giải đấu (\texttt{nOlRwoxsDJ0}) thuộc bộ dữ liệu Diving48~\cite{li2018resound}; (b) hai hành vi khác lớp trên cùng góc máy, cùng chủ thể và nền bàn tĩnh thuộc bộ dữ liệu phòng máy (đã cắt vùng quan tâm và ẩn danh hóa khuôn mặt).}
+    \caption[Đối chiếu đặc trưng ít phụ thuộc bối cảnh tĩnh giữa Diving48 và bộ dữ liệu phòng máy.]{Đối chiếu trực quan đặc trưng ít phụ thuộc bối cảnh tĩnh trên chuỗi khung hình trích từ video gốc: (a) hai lớp nhảy cầu khác nhau trong cùng video giải đấu mã nOlRwoxsDJ0 thuộc bộ dữ liệu Diving48~\cite{li2018resound}; (b) hai hành vi khác lớp trên cùng góc máy, cùng chủ thể và nền bàn tĩnh thuộc bộ dữ liệu phòng máy (đã cắt vùng quan tâm và ẩn danh hóa khuôn mặt).}
     \label{fig:diving48-vs-phongmay}
 \end{figure}
 
@@ -120,7 +120,7 @@ trong đó $T_{\text{obs}}$ là độ dài đoạn ngữ cảnh quá khứ và $
         \textbf{Tiêu chí đối sánh}\rule{0pt}{14pt} & \textbf{EK100} & \textbf{Bộ dữ liệu phòng máy} \\
         \hline
         Góc máy và nền & Góc nhìn thứ nhất gắn đầu, camera chuyển động mạnh & Góc nhìn thứ ba đặt cố định, mặt bàn và phông nền tĩnh \\
-        Đặc tính bối cảnh & Đạo cụ và cảnh vật gợi ý khá rõ hành động mục tiêu & Phi thiên kiến bối cảnh tương đồng \mbox{Diving48} \\
+        Đặc tính bối cảnh & Đạo cụ và cảnh vật gợi ý khá rõ hành động mục tiêu & Ít phụ thuộc bối cảnh tĩnh tương đồng \mbox{Diving48} \\
         Không gian nhãn & $3\,806$ hành động chính thức ($3\,568$ lớp ở tập huấn luyện) từ $97$ động từ, $300$ danh từ & $9$ hành vi văn phòng cùng các đoạn nền không gán nhãn cho AC trực tuyến \\
         Quy mô thực nghiệm & $633$ video toàn tập; tập con phân tầng $80$ video gồm $24{,}4$ giờ & $24$ phiên ghi hình, $13$ chủ thể, $20{,}82$ giờ và $2\,153$ sự kiện \\
         Cấu trúc đuôi dài & Hàng nghìn lớp hiếm và lớp chỉ xuất hiện đơn lẻ & Tỷ lệ đầu và đuôi $38{,}0$ lần; rời khỏi bàn có trung vị $2{,}0$ giây \\

@@ -4,9 +4,9 @@
 \indent\indent Cả hai bài toán nhận dạng hành động AC và dự đoán sớm hành động AA đều khai thác cùng bộ khung đóng băng V-JEPA~2.1 ViT-L/16~\cite{murlabadia2026vjepa2_1} ở độ phân giải $384 \times 384$ điểm ảnh. Cửa sổ quan sát dài $2{,}0$ giây gồm $16$ khung hình lấy mẫu ở $8$ khung hình mỗi giây trên bộ dữ liệu phòng máy và được mở rộng thành $4{,}0$ giây gồm $32$ khung hình ở $8$ khung hình mỗi giây theo thiết lập chuẩn khi đánh giá trên toàn bộ EK100. Thay vì xây dựng hai mạng rời rạc, đề tài thiết kế một kiến trúc thăm dò lõi gọn nhẹ dùng chung cho cả hai tác vụ.
 
 \subsubsection{2.1. Tổng quan kiến trúc và mô hình cơ sở}
-\indent\indent Mô hình cơ sở Meta-Focal được xây dựng theo bộ gộp chú ý chính thức của V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} gồm $4$ khối chú ý chiều $1\,024$ với $16$ đầu chú ý, chỉ nhận đặc trưng từ tầng cuối khối $23$ đối với nhánh AC hoặc nối thêm đầu ra bộ dự đoán tương lai đã cắt về $1\,024$ chiều đối với nhánh AA, huấn luyện bằng hàm mất mát Focal dạng sigmoid~\cite{lin2017focal}. Cấu trúc này xử lý toàn bộ token đầu ra không nén, dẫn đến kích thước lớn từ $49{,}35$ đến $51{,}45$ triệu tham số trên phòng máy và $53{,}39$ triệu tham số trên toàn bộ EK100. Để tách bạch tác động của hàm mất mát khỏi kiến trúc, đề tài đồng thời xét đối chứng Meta-LA giữ nguyên bộ gộp chú ý chính thức của Meta nhưng thay Sigmoid Focal sang Logit-Adjusted Cross-Entropy~\cite{menon2021longtail}. Nhằm giảm mạnh số tham số và chi phí huấn luyện, đề tài thiết kế họ bộ thăm dò thời gian gọn nhẹ CTP (Compact Temporal Probe) đặt trên lõi nút cổ chai $384$ chiều với các biến thể được ký hiệu trực tiếp theo phép cộng thành phần kiến trúc.
+\indent\indent Mô hình cơ sở Meta-Focal được xây dựng theo bộ gộp chú ý chính thức của V-JEPA~2.1~\cite{murlabadia2026vjepa2_1} gồm $4$ khối chú ý chiều $1\,024$ với $16$ đầu chú ý, chỉ nhận đặc trưng từ tầng cuối khối $23$ đối với nhánh AC hoặc nối thêm đầu ra bộ dự đoán tương lai đã cắt về $1\,024$ chiều đối với nhánh AA, huấn luyện bằng hàm mất mát Focal dạng sigmoid~\cite{lin2017focal}. Cấu trúc này xử lý toàn bộ token đầu ra không nén, dẫn đến kích thước lớn từ $49{,}35$ đến $51{,}45$ triệu tham số trên phòng máy và $53{,}39$ triệu tham số trên toàn bộ EK100. Để tách bạch tác động của hàm mất mát khỏi kiến trúc, đề tài đồng thời xét đối chứng Meta-LA giữ nguyên bộ gộp chú ý chính thức của Meta nhưng thay Sigmoid Focal sang Logit-Adjusted Cross-Entropy~\cite{menon2021longtail}. Nhằm giảm mạnh số tham số và chi phí huấn luyện, đề tài thiết kế họ bộ thăm dò thời gian gọn nhẹ CTP (Compact Temporal Probe) đặt trên lõi tầng nén đặc trưng $384$ chiều với các biến thể được ký hiệu trực tiếp theo phép cộng thành phần kiến trúc.
 
-\indent\indent Tiếp nối sơ đồ nguyên lý tại Hình~\ref{fig:vjepa21-overview} của Chương~1, kiến trúc đề xuất chiếu toàn bộ đặc trưng về nút cổ chai $384$ chiều với $6$ đầu chú ý để cắt giảm mạnh chi phí tính toán đồng thời bảo toàn tín hiệu động học cục bộ. Luồng xử lý tổng quát cho cả hai nhánh được minh họa tại Hình~\ref{fig:ch2-arch}, trong đó nhánh trái là lõi mã hóa dùng chung còn nhánh phải là phần mở rộng dành riêng cho dự đoán tương lai.
+\indent\indent Tiếp nối sơ đồ nguyên lý tại Hình~\ref{fig:vjepa21-overview} của Chương~1, kiến trúc đề xuất chiếu toàn bộ đặc trưng về tầng nén đặc trưng $384$ chiều với $6$ đầu chú ý để cắt giảm mạnh chi phí tính toán đồng thời bảo toàn tín hiệu động học cục bộ. Luồng xử lý tổng quát cho cả hai nhánh được minh họa tại Hình~\ref{fig:ch2-arch}, trong đó nhánh trái là lõi mã hóa dùng chung còn nhánh phải là phần mở rộng dành riêng cho dự đoán tương lai.
 
 \begin{figure}[H]
     \centering
@@ -49,7 +49,7 @@
             {Thích nghi thời gian theo trục chuỗi\\Mã hóa vị trí học được và tích chập sâu một chiều};
 
         \node[box, fill=colpred!70, draw=colpredbd, minimum width=5.8cm, minimum height=0.95cm] (baga) at (3.25, 1.95)
-            {Chú ý soi ngược từ tương lai về quá khứ\\Liên kết dự đoán tương lai với ngữ cảnh mã hóa};
+            {Chú ý dẫn hướng ngược về quá khứ\\Liên kết dự đoán tương lai với ngữ cảnh mã hóa};
 
         % Hang 5: Hai khoi giai ma rieng biet theo hai nhanh
         \node[box, fill=colin, draw=colencbd, minimum width=5.8cm, minimum height=0.95cm] (decac) at (-3.25, 0.55)
@@ -93,7 +93,7 @@
 \subsubsection{2.2. Các khối xử lý lõi dùng chung}
 \indent\indent Theo đúng thứ tự luồng dữ liệu trên nhánh trái của Hình~\ref{fig:ch2-arch}, kiến trúc lõi gồm năm khối xử lý nối tiếp nhau:
 
-\indent\indent Khối 1 -- Hợp nhất đa tầng có cổng thặng dư: Ngoài tầng cuối tại chỉ số khối $23$, hệ thống trích xuất thêm hai tầng trung gian tại chỉ số khối $5$ và $11$ của bộ mã hóa đóng băng nhằm bổ sung chi tiết biên của bàn tay và vật thể nhỏ, đồng thời loại bỏ khối thứ $17$ vốn đóng góp rất nhỏ để tiết kiệm một phần ba dung lượng lưu trữ đặc trưng trung gian. Mỗi tầng trung gian được chuẩn hóa lớp và chiếu qua nhánh hạng thấp $128$ chiều; một mạng truyền thẳng nhỏ sinh trọng số cổng mềm $g_i$ theo nội dung từng đoạn video, nội suy tam tuyến tính về lưới không-thời gian của tầng cuối rồi cộng thặng dư:
+\indent\indent Khối 1 -- Hợp nhất đa tầng qua cổng nhánh nối tắt: Ngoài tầng cuối tại chỉ số khối $23$, hệ thống trích xuất thêm hai tầng trung gian tại chỉ số khối $5$ và $11$ của bộ mã hóa đóng băng nhằm bổ sung chi tiết biên của bàn tay và vật thể nhỏ, đồng thời loại bỏ khối thứ $17$ vốn đóng góp rất nhỏ để tiết kiệm một phần ba dung lượng lưu trữ đặc trưng trung gian. Mỗi tầng trung gian được chuẩn hóa lớp và chiếu qua nhánh hạng thấp $128$ chiều; một mạng truyền thẳng nhỏ sinh trọng số cổng mềm $g_i$ theo nội dung từng đoạn video, nội suy tam tuyến tính về lưới không-thời gian của tầng cuối rồi cộng qua nhánh nối tắt:
 \begin{equation}
     H_{\text{enc}} = \phi_{\text{last}}(X_{\text{last}}) + \gamma_{\text{ml}}\, \mathcal{I}_{\text{trilin}}\!\left(\sum_{i=1}^{M} g_i\, \phi^{(i)}_{\text{mid}}\!\left(\operatorname{LN}_i(X^{(i)}_{\text{mid}})\right)\right),
     \label{eq:v5a-mlf}
@@ -106,16 +106,16 @@ trong đó $M = 2$ là số tầng trung gian và $\gamma_{\text{ml}}$ là hệ 
     \centering
     \includegraphics[width=0.96\linewidth]{images/part-02/chap-02/halotok_compression_demo.png}
     \vspace{0.12cm}
-    \caption[Minh họa điểm nổi bật $3 \times 3$ và mặt nạ giữ $50\%$ ô token trên lưới $24 \times 24$ từ checkpoint thật.]{Minh họa cơ chế nén không-thời gian trên một khung hình kiểm định thực tế (đã ẩn danh hóa khuôn mặt): (a) lưới $24 \times 24 = 576$ ô token đầu vào; (b) bản đồ điểm nổi bật sau lan truyền lân cận $3 \times 3$ theo thang màu \textit{inferno}, với khung nét đứt đánh dấu cụm đỉnh nổi bật tại vùng tương tác bàn tay--vật thể--bàn phím; (c) mặt nạ chọn token từ trọng số đã huấn luyện, trong đó ô sáng được giữ lại ($50\% = 288$ ô) và ô tối được gom về hai token tóm tắt nền ($50\% = 288$ ô).}
+    \caption[Minh họa điểm nổi bật $3 \times 3$ và mặt nạ giữ $50\%$ ô token trên lưới $24 \times 24$ từ checkpoint thật.]{Minh họa cơ chế nén không-thời gian trên một khung hình kiểm định thực tế (đã ẩn danh hóa khuôn mặt): (a) lưới $24 \times 24 = 576$ ô token đầu vào; (b) bản đồ điểm nổi bật sau lan truyền lân cận $3 \times 3$ theo thang màu inferno, với khung nét đứt đánh dấu cụm đỉnh nổi bật tại vùng tương tác bàn tay--vật thể--bàn phím; (c) mặt nạ chọn token từ trọng số đã huấn luyện, trong đó ô sáng được giữ lại ($50\% = 288$ ô) và ô tối được gom về hai token tóm tắt nền ($50\% = 288$ ô).}
     \label{fig:halotok-demo}
 \end{figure}
 
-\indent\indent Khối 3 -- Thích nghi thời gian theo trục chuỗi: Sau bước nén không-thời gian, các lát cắt quá khứ xa và gần có khoảng cách thời gian không đồng đều nên mô hình cần tăng cường liên kết động học cục bộ giữa các bước kế tiếp trước khi giải mã chú ý chéo. Biểu diễn đầu vào $H_{\text{enc}}$ trước hết được cộng với mã hóa vị trí thời gian học được $E_{\text{pos}}$ nhằm xác định rõ thứ tự trước sau theo trục thời gian. Tiếp đó, một tầng tích chập sâu một chiều kích thước cửa sổ $k = 3$ chạy độc lập trên từng vị trí không gian dọc trục thời gian, cho phép mỗi bước tổng hợp thông tin từ hai bước lân cận liền kề mà vẫn giữ nguyên cấu trúc không gian. Đầu ra đi qua chuẩn hóa lớp, hàm kích hoạt phi tuyến GELU và tầng chiếu điểm tuyến tính $W_{\text{pw}}$ để trộn thông tin giữa các kênh đặc trưng $384$ chiều, rồi cộng thặng dư với hệ số vô hướng học được $\gamma_{\text{mata}}$ khởi tạo bằng $0$:
+\indent\indent Khối 3 -- Thích nghi thời gian theo trục chuỗi: Sau bước nén không-thời gian, các lát cắt quá khứ xa và gần có khoảng cách thời gian không đồng đều nên mô hình cần tăng cường liên kết động học cục bộ giữa các bước kế tiếp trước khi giải mã chú ý chéo. Biểu diễn đầu vào $H_{\text{enc}}$ trước hết được cộng với mã hóa vị trí thời gian học được $E_{\text{pos}}$ nhằm xác định rõ thứ tự trước sau theo trục thời gian. Tiếp đó, một tầng tích chập sâu một chiều kích thước cửa sổ $k = 3$ chạy độc lập trên từng vị trí không gian dọc trục thời gian, cho phép mỗi bước tổng hợp thông tin từ hai bước lân cận liền kề mà vẫn giữ nguyên cấu trúc không gian. Đầu ra đi qua chuẩn hóa lớp, hàm kích hoạt phi tuyến GELU và tầng chiếu điểm tuyến tính $W_{\text{pw}}$ để trộn thông tin giữa các kênh đặc trưng $384$ chiều, rồi cộng qua nhánh nối tắt với hệ số vô hướng học được $\gamma_{\text{mata}}$ khởi tạo bằng $0$:
 \begin{equation}
     H_{\text{enc}} \leftarrow H_{\text{enc}} + \gamma_{\text{mata}}\, W_{\text{pw}}\!\left(\operatorname{GELU}\!\left(\operatorname{LN}\!\left(\operatorname{DWConv1d}_{k=3}(H_{\text{enc}} + E_{\text{pos}})\right)\right)\right).
     \label{eq:mata}
 \end{equation}
-Việc khởi tạo $\gamma_{\text{mata}} = 0$ giúp khối bắt đầu như một ánh xạ đồng nhất ở giai đoạn đầu huấn luyện, bảo toàn biểu diễn gốc từ nền V-JEPA~2.1 rồi mới mở dần đóng góp thích nghi thời gian. Trên nhánh nhận dạng hành động AC phòng máy và miền EK100 đầy đủ, khối thích nghi thời gian được cài đặt ở dạng rút gọn gồm tích chập sâu một chiều $k=3$, chuẩn hóa lớp và cổng thặng dư khởi tạo bằng $0$, lược bỏ $E_{\text{pos}}$, GELU và $W_{\text{pw}}$. Cấu trúc nhánh cộng thặng dư của Khối 3 được minh họa tại Hình~\ref{fig:mata-block}.
+Việc khởi tạo $\gamma_{\text{mata}} = 0$ giúp khối bắt đầu như một phép giữ nguyên đầu vào ở giai đoạn đầu huấn luyện, bảo toàn biểu diễn gốc từ nền V-JEPA~2.1 rồi mới mở dần đóng góp thích nghi thời gian. Trên nhánh nhận dạng hành động AC phòng máy và miền EK100 đầy đủ, khối thích nghi thời gian được cài đặt ở dạng rút gọn gồm tích chập sâu một chiều $k=3$, chuẩn hóa lớp và cổng nhánh nối tắt khởi tạo bằng $0$, lược bỏ $E_{\text{pos}}$, GELU và $W_{\text{pw}}$. Cấu trúc nhánh nối tắt của Khối 3 được minh họa tại Hình~\ref{fig:mata-block}.
 
 \begin{figure}[H]
     \centering
@@ -158,7 +158,7 @@ Việc khởi tạo $\gamma_{\text{mata}} = 0$ giúp khối bắt đầu như m�
         \node[font=\scriptsize, text=colinbd!90!black, fill=white, inner sep=2pt] at (6.0, 1.02) {Nhánh tắt bảo toàn biểu diễn gốc từ nền đóng băng};
     \end{tikzpicture}}
     \vspace{0.12cm}
-    \caption{Sơ đồ khối thích nghi thời gian theo trục chuỗi với nhánh tắt cộng thặng dư khởi tạo bằng $0$.}
+    \caption{Sơ đồ khối thích nghi thời gian theo trục chuỗi với nhánh nối tắt khởi tạo bằng $0$.}
     \label{fig:mata-block}
 \end{figure}
 

@@ -5,8 +5,8 @@
 
 \subsubsection{3.1. Nhánh nhận dạng hành động}
 \indent\indent Do bài toán nhận dạng hành động AC quan sát trực tiếp hành vi đang diễn ra, nhánh AC chỉ sử dụng nhánh trái bộ mã hóa của Hình~\ref{fig:ch2-arch} mà không kích hoạt bộ dự đoán tương lai. Bước nén bảo toàn chuyển động cắt giảm từ $4\,608$ xuống $1\,734$ token ở chế độ đoạn và từ $1\,152$ xuống $438$ token ở chế độ liên tục, đưa kích thước mô hình về $6{,}33$ đến $6{,}80$ triệu tham số, nhỏ hơn khoảng $7{,}6$ đến $8{,}1$ lần so với mô hình cơ sở. Chương~3 đánh giá bốn biến thể đối chứng gồm Meta-Focal chính chủ Meta ($51{,}45$ triệu tham số), CTP-AC lõi gọn chỉ dùng tầng cuối ($6{,}33$ triệu tham số), CTP-AC+ALF hợp nhất hai tầng $[5, 11]$ với TRS đối xứng ($6{,}80$ triệu tham số) và CTP-AC+ALF+ALiBi bổ sung thiên kiến suy giảm thời gian ($6{,}80$ triệu tham số). Nhánh AC được đánh giá qua hai chế độ:
-\begin{itemize}[label={--}, itemsep=2pt]
-    \item Phân loại đoạn hành động: Đánh giá trên $2\,096$ sự kiện hợp lệ theo kiểm định chéo 5-fold độc lập chủ thể tại Bảng~\ref{tab:phongmay-5fold}, giữ nguyên lưới $24 \times 24$ token mỗi lát cắt, ánh xạ sang một nhãn đơn trong $9$ hành vi mục tiêu và đo bằng Macro-F1 gộp ngoài mẫu, điểm F1 nhóm hành vi hiếm, độ chính xác cân bằng và độ chính xác Top-1.
+\begin{itemize}[itemsep=2pt]
+    \item Phân loại đoạn hành động: Đánh giá trên $2\,096$ sự kiện hợp lệ theo kiểm định chéo 5-fold độc lập chủ thể tại Bảng~\ref{tab:phongmay-5fold}, giữ nguyên lưới $24 \times 24$ token mỗi lát cắt, ánh xạ sang một nhãn đơn trong $9$ hành vi mục tiêu và đo bằng Macro-F1 gộp trên tập kiểm định, điểm F1 nhóm hành vi hiếm, độ chính xác cân bằng và độ chính xác Top-1.
     \item Nhận dạng liên tục theo cửa sổ trượt: Quét cửa sổ $2{,}0$ giây dọc toàn bộ video của $4$ chủ thể kiểm định trong tập chia cố định với bước trượt $6{,}0$ giây khi huấn luyện và $2{,}0$ giây khi đánh giá, hạ mẫu không gian hệ số $2$ về lưới $12 \times 12$ token. Cửa sổ nhận nhãn hành vi khi tỷ lệ chồng lấn đạt tối thiểu $50\%$ và nhận lớp nền thứ $10$ là IDLE trong trường hợp còn lại. Mô hình gọn nhẹ huấn luyện bằng softmax trên $10$ lớp đơn nhãn, còn chỉ số mAP khi đánh giá đối chiếu với nhãn đa nhãn của từng cửa sổ; xác suất đầu ra được làm mượt nhân quả bằng trung bình trượt mũ:
 \end{itemize}
 \begin{equation}
@@ -17,10 +17,10 @@ trong đó $\tilde{p}_c(t)$ là xác suất sau làm mượt của lớp $c$ t�
 
 \subsubsection{3.2. Nhánh dự đoán sớm hành động}
 \indent\indent Đối với bài toán dự đoán sớm hành động AA tại các tầm dự báo $0{,}25$, $0{,}50$ và $1{,}00$ giây~\cite{furnari2020rolling,girdhar2021anticipative}, ngoài nhánh trái dùng chung ở Mục~2, hệ thống kích hoạt thêm nhánh phải của Hình~\ref{fig:ch2-arch} dựa trên trọn vẹn $1\,664$ chiều đầu ra của bộ dự đoán tương lai V-JEPA~2.1 thay vì cắt về $1\,024$ chiều như mô hình cơ sở. Trên bộ dữ liệu phòng máy, nhánh mở rộng này giảm tổng số token xử lý từ $5\,184$ xuống $2\,030$ token với kích thước từ $7{,}29$ đến $9{,}25$ triệu tham số cho $9$ lớp hành vi. Trên toàn bộ EK100 với cửa sổ $4{,}0$ giây và hạ mẫu không gian hệ số $2$, tổng số token giảm từ $2\,448$ xuống $802$ token với kích thước từ $8{,}64$ đến $10{,}59$ triệu tham số, dự đoán đồng thời $97$ động từ, $300$ danh từ và $3\,806$ hành động tổ hợp tại tầm $\tau_a = 1{,}00$ giây. Nhánh phải bổ sung đúng ba thành phần đặc thù:
-\begin{itemize}[label={--}, itemsep=2pt]
+\begin{itemize}[itemsep=2pt]
     \item Đồng bộ mặt nạ nén không gian: Áp dụng cùng tập chỉ số vị trí không gian giữ lại từ khối nén của bộ mã hóa sang luồng dự đoán tương lai để duy trì sự căn hàng theo tọa độ giữa quá khứ và tương lai.
-    \item Tăng cường độ dịch chuyển tiềm ẩn: Cộng thặng dư độ lệch giữa đặc trưng dự đoán tương lai với lát cắt không gian cuối cùng ngay trước khoảng dự báo $\tau_a$ nhằm nhấn mạnh thay đổi động học sắp khởi phát.
-    \item Chú ý soi ngược từ tương lai về quá khứ: Dùng trực tiếp token dự đoán tương lai làm truy vấn chú ý chéo ngược về chuỗi token quá khứ của bộ mã hóa để liên kết trạng thái dự báo với các vùng bàn tay và vật thể tương tác trước đó.
+    \item Tăng cường độ dịch chuyển tiềm ẩn: Cộng qua nhánh nối tắt độ lệch giữa đặc trưng dự đoán tương lai với lát cắt không gian cuối cùng ngay trước khoảng dự báo $\tau_a$ nhằm nhấn mạnh thay đổi động học sắp khởi phát.
+    \item Chú ý dẫn hướng ngược từ dự đoán tương lai: Dùng trực tiếp token dự đoán tương lai làm truy vấn chú ý chéo ngược về chuỗi token quá khứ của bộ mã hóa để liên kết trạng thái dự báo với các vùng bàn tay và vật thể tương tác trước đó.
 \end{itemize}
 
 \indent\indent Bảng~\ref{tab:aa-probe-ladder} tổng hợp toàn bộ thang biến thể đối chứng nhánh AA được triển khai và báo cáo tại Chương~3, phân biệt rõ số tham số thực tế giữa bộ dữ liệu phòng máy (PM) và toàn bộ EK100.

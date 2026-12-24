@@ -1,7 +1,7 @@
 % [Phân công chính: Kiệt]
 \subsection{1. Tập dữ liệu}
 
-\indent\indent Bộ dữ liệu phòng máy được thu thập tại phòng thực hành máy tính bằng camera đặt cố định ở góc nhìn thứ ba, ghi lại các thao tác học tập và làm việc tự nhiên của $13$ người tham gia qua $24$ phiên quay với tổng thời lượng $20{,}82$ giờ, bao phủ cả nhóm dùng máy tính để bàn lẫn máy tính xách tay. Các phiên quay của cùng một người tham gia được gộp về chung một chủ thể độc lập để tránh rò rỉ danh tính giữa huấn luyện và kiểm định. Chín hành vi mục tiêu được gán nhãn mốc thời gian bắt đầu và kết thúc bằng phần mềm BORIS~\cite{friard2016boris}, thu được $2\,153$ sự kiện hành vi.
+\indent\indent Bộ dữ liệu phòng máy được thu thập tại phòng thực hành máy tính bằng camera đặt cố định ở góc nhìn thứ ba, ghi lại các thao tác học tập và làm việc tự nhiên của $13$ người tham gia qua $24$ phiên quay với tổng thời lượng $20{,}82$ giờ, bao phủ cả nhóm dùng máy tính để bàn lẫn máy tính xách tay. Các phiên quay của cùng một người tham gia được gộp về chung một chủ thể độc lập để tránh rò rỉ danh tính giữa huấn luyện và kiểm định. Chín hành vi mục tiêu được gán nhãn mốc thời gian bắt đầu và kết thúc bằng phần mềm BORIS~\cite{friard2016boris}, thu được $2\,153$ sự kiện hành vi theo quy ước gán nhãn tại Phụ lục~A.
 
 \indent\indent Đặc tả dữ liệu đầu vào và đầu ra của hệ thống gồm:
 \begin{itemize}[label={--}, itemsep=2pt]
@@ -83,4 +83,4 @@
     \end{tabular}}
 \end{table}
 
-\indent\indent Trong cách chia tại Bảng~\ref{tab:phongmay-5fold}, Fold~4 chỉ phủ $6$ trên $9$ lớp hành vi và Fold~2 có lớp hiếm nhất gồm $2$ sự kiện. Vì vậy, chỉ số đánh giá chính được tính bằng cách gộp toàn bộ dự đoán ngoài mẫu trên cả $5$ fold kiểm định, kết hợp báo cáo thêm trung bình và độ lệch chuẩn theo từng fold. Mọi mẫu dự đoán sớm đều bảo đảm điều kiện nhân quả $t_{\text{end}} < t_s$ theo dấu thời gian hiển thị PTS.
+\indent\indent Trong cách chia tại Bảng~\ref{tab:phongmay-5fold}, Fold~4 chỉ phủ $6$ trên $9$ lớp hành vi và Fold~2 có lớp hiếm nhất gồm $2$ sự kiện. Vì vậy, chỉ số đánh giá chính được tính bằng cách gộp toàn bộ dự đoán ngoài mẫu trên cả $5$ fold kiểm định, kết hợp báo cáo thêm trung bình và độ lệch chuẩn theo từng fold. Mọi mẫu dự đoán sớm đều bảo đảm điều kiện nhân quả $t_{\text{end}} < t_s$ theo dấu thời gian hiển thị PTS. Phân bố chi tiết theo từng hành vi của 5-fold và thiết bị nằm tại Phụ lục~B.

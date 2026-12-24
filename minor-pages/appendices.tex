@@ -1,2 +1,196 @@
 \chapter{PHỤ LỤC}
 \vspace*{-0.5cm}
+
+\subsection{Phụ lục A. Quy ước gán nhãn chín hành vi phòng máy trên BORIS}
+\label{app:boris}
+
+\indent\indent Chín hành vi mục tiêu của bộ dữ liệu phòng máy được ghi nhận dưới dạng sự kiện trạng thái có mốc bắt đầu và mốc kết thúc trên phần mềm BORIS~\cite{friard2016boris}. Đối với các thao tác lặp lại tại bàn làm việc, các nhịp cách nhau tối đa $1$ giây trong cùng một lượt được gộp thành một sự kiện liên tục. Bảng~\ref{tab:app-boris} tổng hợp nhóm hành vi, tiêu chí xác định mốc thời gian và quy tắc xử lý ngoại lệ áp dụng khi gán nhãn bộ dữ liệu phòng máy.
+
+\begin{table}[H]
+    \centering
+    \caption[Quy ước gán nhãn chín hành vi phòng máy trên BORIS.]{Quy ước gán nhãn chín hành vi mục tiêu trên bộ dữ liệu phòng máy bằng phần mềm BORIS.}
+    \label{tab:app-boris}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{5.0pt}
+    \renewcommand{\arraystretch}{1.28}
+    \footnotesize
+    \begin{tabular}{p{2.35cm}p{2.35cm}p{9.9cm}}
+        \hline
+        \textbf{Hành vi}\rule{0pt}{13pt} & \textbf{Nhóm hành vi} & \textbf{Quy ước mốc bắt đầu, kết thúc và ngoại lệ} \\
+        \hline
+        Gõ phím & Thao tác tại bàn & Bắt đầu ở khung hình đầu tiên ngón tay nhấn phím trong lượt gõ; kết thúc ở khung cuối của lần nhấn phím cuối; gộp các lần nhấn cách nhau tối đa $1$ giây trong cùng lượt. \\
+        Dùng chuột & Thao tác tại bàn & Bắt đầu ở lần di chuột, nhấn nút hoặc cuộn bánh xe đầu tiên quan sát được; kết thúc ở khung cuối của thao tác cuối; gộp các thao tác cách nhau tối đa $1$ giây trong cùng lượt. \\
+        Viết ghi chú & Thao tác tại bàn & Bắt đầu khi bút tạo nét viết hoặc vẽ đầu tiên trên giấy; kết thúc ở khung cuối của nét cuối; gộp các nét cách nhau tối đa $1$ giây; khi bàn tay che ngòi, rà chuyển động bút qua các khung liền kề. \\
+        Dùng điện thoại & Thao tác tại bàn & Bắt đầu khi nhấc điện thoại lên, hoặc khi điện thoại đặt trên bàn và tay bắt đầu chạm, vuốt màn hình hay nhấn nút tương tác trực tiếp với điện thoại; kết thúc ở khung cuối của thao tác cuối khi đặt máy xuống hoặc rời tay; gộp các thao tác cách nhau tối đa $1$ giây trong cùng lượt. \\
+        Tra tài liệu & Thao tác tại bàn & Bắt đầu khi nhấc tài liệu giấy lên, hoặc khi tài liệu đặt trên bàn và tay bắt đầu chạm, chỉ, dò dòng, mở hay lật trang tài liệu; kết thúc ở khung cuối của thao tác cuối khi đặt tài liệu xuống hoặc rời tay; gộp các thao tác cách nhau tối đa $1$ giây; bỏ qua chạm tình cờ, tì tay hay giữ giấy để viết; nếu một tay dò tài liệu trong lúc tay kia viết, gán đồng thời cả hai nhãn. \\
+        Rời vị trí & Di chuyển tại vị trí học & Bắt đầu khi người tham gia nhón người đứng dậy khỏi ghế; kết thúc khi rời khỏi vị trí ghế khoảng $1$ bước. \\
+        Quay lại vị trí & Di chuyển tại vị trí học & Bắt đầu khi người tham gia quay lại cách vị trí ghế khoảng $1$ bước; kết thúc khi đã ngồi hẳn xuống ghế. \\
+        Gục đầu nghỉ & Tư thế tại bàn & Bắt đầu ở khung đầu tiên đầu tựa lên mặt bàn hoặc cánh tay đang đặt trên bàn; kết thúc ở khung đầu tiên đầu nhấc khỏi điểm tựa; chỉ cúi nhìn giấy hoặc chống cằm khi ngồi thẳng chưa đủ để gán. \\
+        Uống nước & Uống & Áp dụng cho chai, ly, cốc hoặc bình cá nhân kể cả loại có vòi hay ống hút; bắt đầu khi tay nhấc vật chứa nước lên để uống; kết thúc khi đặt vật chứa xuống hoàn tất lượt uống; nếu thao tác bị khuất, ghi chú trạng thái chưa chắc chắn. \\
+        \hline
+    \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} Mọi hành vi đều cho phép rà từng khung hình để xác định chính xác biên bắt đầu và kết thúc; nhãn đồng thời được giữ lại khi hai thao tác thực tế diễn ra song song.
+\end{table}
+
+\clearpage
+\subsection{Phụ lục B. Phân bố chi tiết chín hành vi theo 5-fold và thiết bị}
+\label{app:fold-dist}
+
+\indent\indent Bảng~\ref{tab:app-fold-dist} mở rộng Bảng~\ref{tab:phongmay-5fold} ở Chương~2 bằng cách phân rã số lượng sự kiện hợp lệ của từng hành vi theo năm fold kiểm định chéo độc lập chủ thể và theo nhóm thiết bị máy tính để bàn PC với máy tính xách tay Laptop. Dữ liệu giữ ẩn danh hoàn toàn, không hiển thị mã định danh chủ thể.
+
+\begin{table}[H]
+    \centering
+    \caption[Phân bố chín hành vi theo 5-fold và thiết bị PC, Laptop.]{Phân bố số lượng sự kiện hợp lệ của chín hành vi theo 5-fold kiểm định và nhóm thiết bị PC, Laptop trên $13$ chủ thể sạch.}
+    \label{tab:app-fold-dist}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{5.0pt}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{lcccccccc}
+        \hline
+        \textbf{Hành vi}\rule{0pt}{14pt} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} & \textbf{Fold 4} & \textbf{Fold 5} & \textbf{Tổng} & \textbf{PC} & \textbf{Laptop} \\
+        \hline
+        Gõ phím & 275 & 80 & 147 & 87 & 158 & 747 & 670 & 77 \\
+        Dùng chuột & 256 & 176 & 192 & 107 & 167 & 898 & 818 & 80 \\
+        Viết ghi chú & 26 & 72 & 57 & 0 & 16 & 171 & 141 & 30 \\
+        Dùng điện thoại & 22 & 10 & 57 & 37 & 10 & 136 & 115 & 21 \\
+        Tra tài liệu & 6 & 4 & 9 & 0 & 5 & 24 & 16 & 8 \\
+        Rời vị trí & 9 & 5 & 9 & 4 & 5 & 32 & 29 & 3 \\
+        Quay lại vị trí & 4 & 5 & 9 & 4 & 4 & 26 & 25 & 1 \\
+        Gục đầu nghỉ & 14 & 2 & 8 & 0 & 5 & 29 & 20 & 9 \\
+        Uống nước & 12 & 5 & 8 & 2 & 7 & 34 & 34 & 0 \\
+        \hline
+        Tổng cộng & 624 & 359 & 496 & 241 & 377 & 2\,097 & 1\,868 & 229 \\
+        \hline
+    \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} Số liệu theo tập sự kiện hợp lệ của nhánh AA gồm $2\,097$ sự kiện; ở chế độ đoạn của nhánh AC, riêng lớp dùng điện thoại giảm $1$ mẫu tại Fold~3 còn $56$ sự kiện, dẫn tới $114$ sự kiện trên PC, $495$ sự kiện ở Fold~3 và tổng $2\,096$ sự kiện. Tám hành vi còn lại trùng khớp hoàn toàn giữa hai nhánh.
+\end{table}
+
+\indent\indent Bảng~\ref{tab:app-fold-dist} làm rõ hai nguồn dao động thống kê được phân tích ở Chương~3. Thứ nhất, Fold~4 không chứa mẫu nào ở ba lớp viết ghi chú, tra tài liệu và gục đầu nghỉ nên chỉ phủ $6$ trên $9$ hành vi, còn Fold~2 chỉ có $2$ sự kiện gục đầu nghỉ và $4$ sự kiện tra tài liệu. Thứ hai, tập con $229$ sự kiện trên nhóm ba chủ thể dùng Laptop hoàn toàn thiếu lớp uống nước và chỉ có duy nhất $1$ mẫu quay lại vị trí cùng $3$ mẫu rời vị trí; do đó, một sai sót duy nhất trên lớp quay lại vị trí làm Macro-F1 chín lớp sụt xấp xỉ $1/9$, tức khoảng $0{,}111$.
+
+\clearpage
+\subsection{Phụ lục C. Hiệu năng từng hành vi của nhánh AC}
+\label{app:ac-perclass}
+
+\indent\indent Nhằm cân bằng mức độ chi tiết số liệu giữa nhánh AC với Bảng~\ref{tab:phongmay-aa-perclass} của nhánh AA trong Chương~3, phụ lục này công bố đầy đủ điểm F1 từng hành vi ở chế độ phân loại đoạn và điểm AP từng hành vi ở chế độ nhận dạng liên tục nhân quả sau lọc mượt EMA hệ số $\beta = 0{,}6$ cho bốn mô hình AC.
+
+\begin{table}[H]
+    \centering
+    \caption[Điểm F1 từng hành vi nhánh AC ở chế độ phân loại đoạn.]{Điểm F1 từng hành vi của bốn mô hình nhánh AC ở chế độ phân loại đoạn trên $2\,096$ sự kiện thuộc $13$ chủ thể sạch.}
+    \label{tab:app-ac-clip-perclass}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{5.2pt}
+    \renewcommand{\arraystretch}{1.16}
+    \begin{tabular}{lrcccc}
+        \hline
+        \textbf{Hành vi}\rule{0pt}{14pt} & \textbf{Số đoạn} & \textbf{Meta-Focal} & \textbf{CTP-AC} & \textbf{CTP-AC+ALF} & \textbf{CTP-AC+ALF+ALiBi} \\
+        \hline
+        Gõ phím & 747 & 0,8905 & 0,9139 & 0,9006 & 0,9023 \\
+        Dùng chuột & 898 & 0,8864 & 0,9012 & 0,8941 & 0,8962 \\
+        Viết ghi chú & 171 & 0,9091 & 0,8889 & 0,8681 & 0,8950 \\
+        Dùng điện thoại & 135 & 0,6888 & 0,6835 & 0,6930 & 0,6914 \\
+        Tra tài liệu & 24 & 0,6939 & 0,6786 & 0,6061 & 0,6667 \\
+        Rời vị trí & 32 & 0,8485 & 0,9254 & 0,8955 & 0,8923 \\
+        Quay lại vị trí & 26 & 0,7451 & 0,7018 & 0,8000 & 0,7547 \\
+        Gục đầu nghỉ & 29 & 0,9333 & 0,9474 & 0,8889 & 0,9091 \\
+        Uống nước & 34 & 0,8197 & 0,8525 & 0,8857 & 0,8451 \\
+        \hline
+        Macro-F1 9 lớp & 2\,096 & 0,8239 & 0,8326 & 0,8258 & 0,8281 \\
+        \hline
+    \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} Điểm F1 tính gộp ngoài mẫu trên cả 5-fold ở bước gộp không gian $1$.
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption[Điểm AP từng hành vi nhánh AC ở chế độ liên tục sau EMA.]{Điểm AP từng hành vi của bốn mô hình nhánh AC ở chế độ nhận dạng liên tục nhân quả sau lọc EMA $\beta = 0{,}6$ trên bốn chủ thể kiểm định cố định.}
+    \label{tab:app-ac-cont-perclass}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{5.2pt}
+    \renewcommand{\arraystretch}{1.16}
+    \begin{tabular}{lcccc}
+        \hline
+        \textbf{Hành vi}\rule{0pt}{14pt} & \textbf{Meta-Focal} & \textbf{CTP-AC} & \textbf{CTP-AC+ALF} & \textbf{CTP-AC+ALF+ALiBi} \\
+        \hline
+        Gõ phím & 0,9551 & 0,9360 & 0,9389 & 0,9497 \\
+        Dùng chuột & 0,8658 & 0,8491 & 0,8195 & 0,7769 \\
+        Viết ghi chú & 0,9517 & 0,8929 & 0,9162 & 0,9197 \\
+        Dùng điện thoại & 0,8215 & 0,8669 & 0,8780 & 0,8693 \\
+        Tra tài liệu & 0,5185 & 0,5268 & 0,5486 & 0,3406 \\
+        Rời vị trí & 0,2617 & 0,1420 & 0,1534 & 0,1112 \\
+        Quay lại vị trí & 0,0162 & 0,0450 & 0,0382 & 0,0595 \\
+        Gục đầu nghỉ & 0,9715 & 0,9789 & 0,9853 & 0,9908 \\
+        Uống nước & 0,6763 & 0,6416 & 0,6760 & 0,6868 \\
+        \hline
+        mAP9 EMA 0,6 & 0,6709 & 0,6532 & 0,6616 & 0,6338 \\
+        \hline
+    \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} Điểm AP tính trên luồng trượt bước $2{,}0$ giây, ngưỡng chồng lấn $50\%$, tại bước gộp không gian $2$.
+\end{table}
+
+\indent\indent Đối chiếu Bảng~\ref{tab:app-ac-clip-perclass} và Bảng~\ref{tab:app-ac-cont-perclass} với Bảng~\ref{tab:phongmay-aa-perclass} của nhánh AA cho thấy hai quy luật khác biệt rõ. Khi quan sát trực tiếp hành vi ở chế độ đoạn, tra tài liệu và uống nước đạt F1 từ $0{,}6061$ đến $0{,}6939$ và từ $0{,}8197$ đến $0{,}8857$, cao hơn hẳn mức $0{,}0222$ đến $0{,}2500$ và $0{,}1138$ đến $0{,}3065$ ở dự đoán sớm AA do vật thể nhỏ chưa xuất hiện rõ trước mốc khởi phát. Ngược lại, lớp quay lại vị trí giữ F1 cao ở AA từ $0{,}8235$ đến $0{,}9216$ nhờ người tham gia đã bước dần về phía bàn trống trước khi vào vùng ghế, nhưng lại rơi xuống AP từ $0{,}0162$ đến $0{,}0595$ trên luồng trượt liên tục vì bước trượt $2{,}0$ giây thường cắt ngang đoạn chuyển tiếp ngắn trung vị $3{,}4$ giây.
+
+\clearpage
+\subsection{Phụ lục D. Độ dốc ALiBi và cổng hợp nhất đa tầng}
+\label{app:gates}
+
+\indent\indent Bảng~\ref{tab:app-alibi-slopes} và Bảng~\ref{tab:app-gate-weights} lưu giữ đầy đủ các giá trị tham số cổng sau huấn luyện đã được rút gọn trong văn xuôi Chương~3 trên cả hai miền dữ liệu phòng máy và toàn bộ EK100.
+
+\begin{table}[H]
+    \centering
+    \caption[So sánh sáu độ dốc ALiBi trước và sau huấn luyện.]{So sánh sáu độ dốc thời gian ALiBi giữa khởi tạo tuyến tính và sau huấn luyện trên bốn thiết lập thực nghiệm.}
+    \label{tab:app-alibi-slopes}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{4.6pt}
+    \renewcommand{\arraystretch}{1.14}
+    \begin{tabular}{lccccccc}
+        \hline
+        \textbf{Thiết lập và mô hình}\rule{0pt}{14pt} & \textbf{Đầu 1} & \textbf{Đầu 2} & \textbf{Đầu 3} & \textbf{Đầu 4} & \textbf{Đầu 5} & \textbf{Đầu 6} & \textbf{Lệch tối đa} \\
+        \hline
+        Khởi tạo tuyến tính & 0,080 & 0,174 & 0,268 & 0,362 & 0,456 & 0,550 & 0,000 \\
+        AC đoạn, CTP-AC+ALF+ALiBi & 0,076 & 0,168 & 0,256 & 0,352 & 0,447 & 0,543 & 0,012 \\
+        AC liên tục, CTP-AC+ALF+ALiBi & 0,075 & 0,158 & 0,247 & 0,360 & 0,437 & 0,539 & 0,021 \\
+        AA phòng máy, CTP+ALiBi-4Q & 0,083 & 0,183 & 0,283 & 0,386 & 0,476 & 0,582 & 0,032 \\
+        AA phòng máy, CTP+ALiBi-1Q & 0,083 & 0,186 & 0,289 & 0,387 & 0,475 & 0,572 & 0,025 \\
+        EK100, CTP+ALiBi-4Q & 0,072 & 0,166 & 0,284 & 0,368 & 0,516 & 0,598 & 0,060 \\
+        EK100, CTP+ALiBi-1Q & 0,071 & 0,163 & 0,270 & 0,411 & 0,515 & 0,633 & 0,083 \\
+        \hline
+    \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} Giá trị làm tròn ba chữ số thập phân để đồng nhất với nguồn EK100; lệch tối đa là sai lệch tuyệt đối lớn nhất trên sáu đầu so với khởi tạo tuyến tính, tính trước khi làm tròn.
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption[Trọng số cổng hợp nhất đa tầng và hệ số cổng hậu huấn luyện.]{Trọng số cổng hợp nhất hai tầng trung gian $[5, 11]$ và các hệ số cổng hậu huấn luyện trên hai miền dữ liệu.}
+    \label{tab:app-gate-weights}
+    \adjustbox{max width=\textwidth}{
+    \setlength{\tabcolsep}{4.6pt}
+    \renewcommand{\arraystretch}{1.14}
+    \begin{tabular}{lcccccc}
+        \hline
+        \textbf{Thiết lập và mô hình}\rule{0pt}{14pt} & \textbf{Tầng 5} & \textbf{Tầng 11} & \textbf{$\gamma_{\text{ml}}$} & \textbf{$\alpha_m$} & \textbf{$\gamma_{\text{disp}}$} & \textbf{Tỷ lệ giữ TRS} \\
+        \hline
+        AC đoạn, CTP-AC & -- & -- & -- & 0,5005 & -- & 0,0496 \\
+        AC đoạn, CTP-AC+ALF & 0,9805 & 0,0197 & 0,0663 & 0,4989 & -- & 0,0337 \\
+        AC đoạn, CTP-AC+ALF+ALiBi & 0,9961 & 0,0034 & 0,0734 & 0,5032 & -- & 0,0288 \\
+        AC liên tục, CTP-AC & -- & -- & -- & 0,5149 & -- & 0,0978 \\
+        AC liên tục, CTP-AC+ALF & 1,0000 & 0,0001 & 0,0954 & 0,5238 & -- & 0,1120 \\
+        AC liên tục, CTP-AC+ALF+ALiBi & 1,0000 & 0,0001 & 0,1073 & 0,5127 & -- & 0,1026 \\
+        AA phòng máy, CTP-Core & -- & -- & -- & 0,4885 & $+$0,0001 & 0,2679 \\
+        AA phòng máy, CTP+ALF-4Q & 1,0000 & 0,0001 & 0,1136 & 0,4655 & $-$0,0004 & 0,2164 \\
+        AA phòng máy, CTP+ALiBi-4Q & 1,0000 & 0,0000 & 0,1332 & 0,4714 & $-$0,0002 & 0,2782 \\
+        AA phòng máy, CTP+ALiBi-1Q & 1,0000 & 0,0001 & 0,1488 & 0,4844 & $-$0,0006 & 0,4030 \\
+        EK100, CTP+ALF-4Q & 0,273 & 0,727 & -- & -- & -- & -- \\
+        EK100, CTP+ALiBi-4Q & 0,371 & 0,629 & -- & -- & -- & -- \\
+        EK100, CTP+ALiBi-1Q & 0,375 & 0,625 & -- & -- & -- & -- \\
+        \hline
+    \end{tabular}}
+    \par\vspace{0.1cm}
+    \raggedright\footnotesize\textit{Ghi chú:} Tầng 5 và Tầng 11 là trọng số cổng hợp nhất trung bình, có thể lệch tổng $0{,}0001$ đến $0{,}0005$ do làm tròn từng phần tử trong tệp báo cáo gốc; $\gamma_{\text{ml}}$ là hệ số cộng phần bù đa tầng; $\alpha_m$ là hệ số cân bằng chuyển động; $\gamma_{\text{disp}}$ là hệ số dịch chuyển tiềm ẩn chỉ có trên nhánh AA; tỷ lệ giữ TRS là tỷ lệ token chọn giữ trung bình; dấu -- là thông số không có trong kiến trúc hoặc không được xuất trong báo cáo EK100 đầy đủ.
+\end{table}
+
+\indent\indent Hai bảng trên xác nhận hai xu hướng nhất quán xuyên suốt các thí nghiệm. Trên dữ liệu phòng máy tĩnh, sáu độ dốc ALiBi chỉ dịch chuyển tối đa $0{,}012$ đến $0{,}032$ so với khởi tạo tuyến tính và cổng hợp nhất hai tầng bão hòa gần như hoàn toàn về tầng $5$ từ $0{,}9805$ đến $1{,}0000$. Trên bộ EK100 góc nhìn thứ nhất có chuyển động camera liên tục, độ dốc ALiBi thay đổi mạnh hơn tới $0{,}060$ và $0{,}083$, đồng thời cổng hợp nhất đảo chiều nghiêng về tầng $11$ từ $0{,}625$ đến $0{,}727$; tuy nhiên, các biến thể thêm thành phần mở rộng vẫn chưa tạo chênh lệch có ý nghĩa thống kê so với bản lõi CTP-Core trên cả hai miền dữ liệu.
